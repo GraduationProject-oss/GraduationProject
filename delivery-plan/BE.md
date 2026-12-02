@@ -1,0 +1,119 @@
+# Pharma Finder Backend Team
+
+The team owns the database, authorization, request state, response ranking, and integrations. One of the two Backend developers can start with accounts and requests, while the other starts with distribution, AI, and notifications, then analytics.
+
+[Shared delivery plan and product decisions](README.md)
+
+## Phase 1 — User Journeys and Integration Contracts
+
+### BE-01 · Deliver the API contract and sample data
+
+Write an OpenAPI contract or equivalent request collection for the documented endpoints. Add endpoints for search, inbox, response selection, pharmacy profiles, administration, and reports. Specify duration, distance, timestamp, error formats, and role-specific fields. Share success, empty, and conflict examples with Web, Flutter, and AI.
+
+**Acceptance criteria** Both clients can display the same request with two responses, interpret 30 minutes correctly, and run request examples before the live service is ready.
+
+**Reference** SRS §§5, 9, Technical Design §3
+
+### BE-02 · Design the data model and request states
+
+Set up PostgreSQL, Prisma, and Express modules for accounts, pharmacies, requests, responses, reviews, notifications, analytics, and medications. Integrate AdminUsers, SystemSettings, and weekly schedules. Store the location at submission and an image reference, support pharmacy and Google authentication, and distinguish response expiration from request expiration.
+
+**Acceptance criteria** Migrations run on an empty database. Seed data from Sohag links a patient, request, two responses, selected pharmacy, and review. The service area is configurable for expansion to other cities and governorates.
+
+**Reference** SRS §§3–4, Technical Design ERD
+
+## Phase 2 — Accounts and Profiles
+
+### BE-03 · Implement accounts, authorization, and profiles
+
+Implement register, login, Google sign-in, and profile GET and PUT. Support patient email or phone with a password and Google sign-in, issued pharmacy credentials, and admin accounts. Normalize identifiers and enforce uniqueness, bcrypt, JWT, role, record ownership, and active account checks.
+
+**Acceptance criteria** Every sign-in method works. Normalized duplicates are rejected. A patient cannot read another patient’s profile and a pharmacy cannot access an admin route.
+
+**Reference** FR-01, FR-02, UC-01, UC-07, SRS §§5, 12
+
+### BE-04 · Create pharmacy accounts and manage profiles and schedules
+
+Allow admins to create pharmacy accounts, generate and send credentials, and track delivery. Implement user search, suspension and activation, and pharmacy status management. Save pharmacy name, address, contact channels, pin, and hours for each day.
+
+**Acceptance criteria** Issued credentials work and a pharmacy can save a closed day. Suspension takes effect on an existing session and reactivation restores access.
+
+**Reference** FR-13, UC-09, UC-10, UC-12
+
+## Phase 3 — Search, Prescriptions, and Request Distribution
+
+### BE-05 · Implement search, image extraction, and name correction
+
+Provide dictionary search, POST /api/ocr for images, and POST /api/drugs/correct for names. Validate file type and size and keep the Cloudinary image reference access-restricted. Integrate FastAPI through a contract that returns raw text and suggestions. Keep manual request entry available during a service failure.
+
+**Acceptance criteria** Search, correction, and OCR work on sample data. A corrupt image or timeout produces a clear error and the patient can still submit by name.
+
+**Reference** FR-03–05, UC-03, SRS §§9, 13
+
+### BE-06 · Create and retrieve medication requests
+
+Implement creation, the patient request list, and request details. Save the original and confirmed names, request coordinates at submission, server timestamp, and optional image. Make retries reuse the existing request before distributing notifications.
+
+**Acceptance criteria** One ID is returned in Pending state. Changing the profile leaves the historical request location intact. Patients can read their own requests.
+
+**Reference** FR-03, UC-02, SRS Requests API
+
+### BE-07 · Identify eligible pharmacies and distribute requests
+
+Compute distance from the request to each pharmacy eligible under the Sohag service area and proximity rule. Use recipient records to populate the pharmacy inbox. Store each notification and its recipient. Send Push using FCM and email through Nodemailer, retrying only the failed channel.
+
+**Acceptance criteria** An in-range pharmacy receives both channels. Out-of-range and suspended pharmacies are excluded, and retrying leaves one inbox entry.
+
+**Reference** FR-06, Maps Module, UC-02, UC-08
+
+## Phase 4 — Responses, Reservations, and Request Closure
+
+### BE-08 · Record availability and expire individual responses
+
+Check pharmacy eligibility, request state, and duration, including 30 minutes. Record response and expiration timestamps from the server clock and prevent duplicates. Move Pending to Responded on the first valid response. Provide a list of active responses for the pharmacy.
+
+**Acceptance criteria** One request has two independent responses. The shorter response expires on time and the other remains valid under the agreed policy.
+
+**Reference** FR-07, FR-14, UC-08
+
+### BE-09 · Rank responses and authorize contact details
+
+Return pharmacy name, distance, rating, hours, and reservation time. Sort shortest distance first, then highest rating, then earliest response. Expose contact details to the patient only for pharmacies that responded to their request and enforce this across read endpoints.
+
+**Acceptance criteria** A sample with distance and rating ties matches the expected order. Another patient cannot retrieve contact details associated with the request.
+
+**Reference** FR-08, FR-09, UC-04, UC-05
+
+### BE-10 · Implement reservation, completion, cancellation, and expiration
+
+Implement selection of a valid response and transition to Reserved under the agreed rule. Implement completion, cancellation, and expiration. Store the selected pharmacy and completion timestamp. Use a transaction to handle concurrent selection, cancellation, and expiration, and validate availability at write time between expiration checks.
+
+**Acceptance criteria** One request completes with exactly one selected pharmacy and a completion timestamp, another is cancelled, and a third expires under the agreed policy. Concurrent completion and cancellation produce a consistent final state.
+
+**Reference** FR-10, FR-11, FR-14, BRD §8, SRS §4
+
+### BE-11 · Accept ratings and return pharmacy reviews
+
+Implement POST for ratings and GET for pharmacy reviews. Tie a review to the completed request’s owner and selected pharmacy. Validate 1–5 stars and allow an optional comment. Update the average and handle repeat submissions.
+
+**Acceptance criteria** A completed request accepts a rating without a comment. Six stars and ratings on cancelled requests are rejected. Retrying leaves the average unchanged.
+
+**Reference** FR-12, UC-06, SRS Reviews API
+
+## Phase 5 — Administration, Measurement, and Release
+
+### BE-12 · Provide admin dashboard data and reports
+
+Serve admin data for requests, reviews, notifications, settings, and analytics under approved AdminUsers permissions. Implement metrics from the shared plan and generate period reports from the same data source. Provide a hand-calculated sample for each metric.
+
+**Acceptance criteria** Counts, rates, and drug and pharmacy rankings match the sample. The report agrees with the dashboard and handles zero denominators.
+
+**Reference** BRD §9 and success metrics, UC-11, Technical Design §7
+
+### BE-13 · Secure, measure, deploy, and operate the services
+
+Configure HTTPS, CORS, Helmet, rate limiting, input validation, and sanitization. Deploy Express on Render or a VPS with cloud PostgreSQL and connect FastAPI, Cloudinary, FCM, and email. Agree on load and the measurement window, then test API and search latency and record OCR latency separately.
+
+**Acceptance criteria** Report whether API latency meets the under-two-second target and search latency meets the under-one-second target at the agreed load. Monitor availability against the 99% target over the agreed window and report the measurements available at release.
+
+**Reference** BRD §§11, 13, SRS §§12–13

@@ -1,0 +1,103 @@
+# Pharma Finder Frontend Web Team
+
+The proposed web scope is the pharmacy and admin dashboards, built with Next.js, TypeScript, Tailwind CSS, and Shadcn UI. One of the two web developers can start with the pharmacy experience while the other starts with administration. Both use shared components and an API client.
+
+[Shared delivery plan and product decisions](README.md)
+
+## Phase 1 — User Journeys and Integration Contracts
+
+### WEB-01 · Set up the application and role-based navigation
+
+Set up both dashboard layouts, shared form, table, and map components, and the API client. Give pharmacy and admin their own routes and handle loading, access denied, and session expiration.
+
+**Acceptance criteria** Each test account opens its own dashboard. An expired session redirects to sign-in.
+
+**Reference** SRS §§1, 5, Technical Design §§5, 7
+
+### WEB-02 · Build screens against the mock API contract
+
+Use Backend’s sample profiles, requests, responses, and metrics. Include two pharmacies, a request with two responses, a request with no response, and an empty admin view.
+
+**Acceptance criteria** Both developers can run their flows with mock data and switch the data source through environment configuration.
+
+**Reference** SRS §9, Technical Design §3
+
+## Phase 2 — Accounts and Profiles
+
+### WEB-03 · Implement pharmacy and admin sign-in and pharmacy account creation
+
+Route each role to its dashboard after sign-in. Add an admin form for creating pharmacy accounts. Show account creation and credential delivery outcomes, and handle duplicate email or phone numbers and delivery failure.
+
+**Acceptance criteria** The pharmacy can sign in with the credentials issued by the admin, and the admin can see and follow up on a delivery failure.
+
+**Reference** FR-02, UC-07, UC-10
+
+### WEB-04 · Edit the pharmacy profile and operating hours
+
+Connect the profile form to Backend and use Google Maps for pin selection. Allow editing contact details, address, and each day’s hours, including closures. Show time and coordinate errors next to the relevant fields.
+
+**Acceptance criteria** Saved location, phone numbers, hours, and closed days are visible after reloading.
+
+**Reference** FR-13, UC-09
+
+## Phase 3 — Search, Prescriptions, and Request Distribution
+
+### WEB-05 · Receive requests and open notifications
+
+Display the eligible pharmacy’s inbox and request details. Handle Web Push permission, FCM token registration and renewal, and opening details from Push or email after verifying the session.
+
+**Acceptance criteria** The pharmacy can reach the correct request through both channels. The inbox still works if Push permission is denied.
+
+**Reference** FR-03, FR-06, UC-08
+
+### WEB-06 · Monitor requests from the admin dashboard
+
+Connect the Drug Requests page to the request list and detail APIs. Show ID, medication, creation time, status, and responses the admin can access. Cover empty results and retrieval failures.
+
+**Acceptance criteria** The admin can find the test request and see the same status as the API after a refresh.
+
+**Reference** SRS Admin, Technical Design §7
+
+## Phase 4 — Responses, Reservations, and Request Closure
+
+### WEB-07 · Submit an availability response and manage active responses
+
+Offer 30 minutes, 1 hour, 2 hours, 4 hours, and 24 hours. Submit the contract’s duration unit and display the server’s expiration time in the active list. Handle repeat clicks and requests that close while the page is open.
+
+**Acceptance criteria** Repeated submission yields one response. After expiration, the response leaves the active list and stays out after a refresh.
+
+**Reference** FR-07, FR-14, UC-08
+
+### WEB-08 · Refresh request details after patient selection
+
+Use server state for requests and responses. Update actions after reservation, completion, cancellation, or expiration. Refetch if a pharmacy attempts an action that has become unavailable.
+
+**Acceptance criteria** Patient cancellation appears in both dashboards, and the pharmacy can no longer submit a response to the closed request.
+
+**Reference** FR-08, FR-10, FR-11, FR-14
+
+## Phase 5 — Administration, Measurement, and Release
+
+### WEB-09 · Manage users, pharmacies, and platform activity
+
+Implement user search, suspension, reactivation, and pharmacy status management. Connect the Reviews, Notifications, and Settings pages to the approved actions and data for each permission. Show the result against the affected record.
+
+**Acceptance criteria** An admin can find, suspend, and reactivate a user and verify that a pharmacy’s status matches its eligibility to receive requests.
+
+**Reference** UC-10, UC-12, BRD §6, Technical Design §7
+
+### WEB-10 · Show analytics and generate reports
+
+Connect user, pharmacy, request, drug, and performance views to the shared metrics definitions. Show reporting periods, units, and missing data. Provide reports in the approved format.
+
+**Acceptance criteria** Dashboard and report values for the same period match Backend’s reference sample, including a period with no requests.
+
+**Reference** FR-12, UC-11, BRD §9 and success metrics
+
+### WEB-11 · Deliver the integrated web build
+
+Deploy to Vercel and connect to the integration environment over HTTPS. Test sign-in, notification deep links, saving, and reports in desktop and mobile-width browsers.
+
+**Acceptance criteria** Complete a pharmacy journey from account creation through a response that appears in the patient app, and record the admin test results.
+
+**Reference** SRS §§12–13, Technical Design §10
