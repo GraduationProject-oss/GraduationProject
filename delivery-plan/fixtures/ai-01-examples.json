@@ -1,0 +1,100 @@
+{
+  "_meta": {
+    "purpose": "Fixed request and response examples for AI-01, so Flutter can build upload and review screens before a live model exists. Backend passes these through unchanged.",
+    "used_by": "AI-01, AI-05, FL-06, BE-05",
+    "contract": "delivery-plan/openapi.yaml: POST /api/ocr and POST /api/drugs/correct",
+    "not_real": "The extracted text is written by hand to describe the cases; it is not model output."
+  },
+
+  "ocr": {
+    "successSingleName": {
+      "request": { "contentType": "multipart/form-data", "field": "image", "file": "prescription-single.jpg", "maxBytes": 8388608 },
+      "response": {
+        "text": "Rx\nPanadol Exrta 500mg\n1 tablet twice daily",
+        "suggestions": [
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1", "displayName": "Panadol Extra", "normalizedName": "panadol extra", "score": 0.91 }
+        ],
+        "imageUrl": "https://res.cloudinary.com/example/image/upload/v1/prescriptions/sample.jpg",
+        "imagePublicId": "prescriptions/sample",
+        "warning": null,
+        "latencyMs": 1840
+      }
+    },
+    "successMultipleNames": {
+      "request": { "contentType": "multipart/form-data", "field": "image", "file": "prescription-multiple.jpg", "maxBytes": 8388608 },
+      "response": {
+        "text": "Rx\nAugmentin 1g\nConcor 5mg\nPanadol Extra",
+        "suggestions": [
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd3", "displayName": "Augmentin 1g", "normalizedName": "augmentin 1g", "score": 0.96 },
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd4", "displayName": "Concor 5mg", "normalizedName": "concor 5mg", "score": 0.93 },
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1", "displayName": "Panadol Extra", "normalizedName": "panadol extra", "score": 0.88 }
+        ],
+        "imageUrl": "https://res.cloudinary.com/example/image/upload/v1/prescriptions/sample-multi.jpg",
+        "imagePublicId": "prescriptions/sample-multi",
+        "warning": "Several medication names were found. Ask the patient which one this request is for.",
+        "latencyMs": 2310
+      }
+    },
+    "unreadableImage": {
+      "request": { "contentType": "multipart/form-data", "field": "image", "file": "prescription-blurry.jpg", "maxBytes": 8388608 },
+      "response": {
+        "text": "",
+        "suggestions": [],
+        "imageUrl": "https://res.cloudinary.com/example/image/upload/v1/prescriptions/sample-blurry.jpg",
+        "imagePublicId": "prescriptions/sample-blurry",
+        "warning": "The image was unclear. Enter the medication name manually.",
+        "latencyMs": 1520
+      }
+    },
+    "serviceUnavailable": {
+      "status": 503,
+      "response": { "error": { "code": "AI_UNAVAILABLE", "message": "Text extraction is unavailable. Enter the medication name manually.", "requestId": "req_ai_01" } }
+    }
+  },
+
+  "correction": {
+    "misspelled": {
+      "request": { "drugName": "Panadol Exrta" },
+      "response": {
+        "input": "Panadol Exrta",
+        "suggestions": [
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1", "displayName": "Panadol Extra", "normalizedName": "panadol extra", "score": 0.94 }
+        ]
+      }
+    },
+    "correctSpelling": {
+      "request": { "drugName": "Augmentin 1g" },
+      "response": {
+        "input": "Augmentin 1g",
+        "suggestions": [
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd3", "displayName": "Augmentin 1g", "normalizedName": "augmentin 1g", "score": 1.0 }
+        ]
+      }
+    },
+    "arabicOrTransliterated": {
+      "request": { "drugName": "بانادول اكسترا" },
+      "response": {
+        "input": "بانادول اكسترا",
+        "suggestions": [
+          { "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1", "displayName": "Panadol Extra", "normalizedName": "panadol extra", "score": 0.81 }
+        ]
+      }
+    },
+    "noMatch": {
+      "request": { "drugName": "Xyzzycillin" },
+      "response": { "input": "Xyzzycillin", "suggestions": [] }
+    },
+    "emptyInput": {
+      "status": 422,
+      "response": { "error": { "code": "VALIDATION_ERROR", "message": "Check the highlighted fields.", "requestId": "req_ai_02", "details": [ { "field": "drugName", "message": "Enter a medication name." } ] } }
+    }
+  },
+
+  "expectedContractChecks": [
+    "Every response above validates against the schemas in openapi.yaml.",
+    "An unreadable image is a 200 with empty text and a warning, not an error.",
+    "No match is an empty suggestions list, never a 404.",
+    "The correction endpoint always echoes the input so the app can show original next to suggestion (FL-05).",
+    "Both endpoints fail with AI_UNAVAILABLE (503) rather than hanging, and manual entry stays available."
+  ]
+}

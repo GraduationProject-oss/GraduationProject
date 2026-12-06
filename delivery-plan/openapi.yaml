@@ -1,0 +1,1583 @@
+openapi: 3.0.3
+info:
+  title: Pharma Finder API
+  version: 1.0.0
+  description: |
+    The API contract for Pharma Finder release 1 (Sohag Governorate).
+
+    This file is the source of truth for the shapes the Web, Flutter, and AI teams build against.
+    It supersedes the "API Contract" section in `Pharma Finder.md` (TD §3) and completes the endpoint
+    list in SRS §9 with the endpoints the task plan requires (BE-01, BE-04 to BE-13, WEB-05, FL-09).
+
+    Conventions that apply to every endpoint:
+
+    * **Auth**: `Authorization: Bearer <accessToken>` with a JWT. Access tokens expire in
+      `expiresIn` seconds (900 by default); call `POST /api/auth/refresh` with the refresh token
+      before or after that moment. Refresh tokens expire in `refreshExpiresIn` seconds (2592000 by
+      default, 30 days). Both values are contract defaults and may be changed by environment
+      configuration without changing this document's shapes.
+    * **Roles**: `PATIENT`, `PHARMACY`, `ADMIN`. Admin endpoints accept `SUPER_ADMIN`, `ADMIN`, or
+      `SUPPORT` where noted; the exact permission matrix for those three roles is an open decision
+      (DEC-06).
+    * **Time**: every timestamp is ISO 8601 in UTC with a `Z` suffix. Durations are integer minutes.
+      Distances are integer meters.
+    * **Pagination**: list endpoints take `limit` (default 20, max 100) and an opaque `cursor`, and
+      return `{ "data": [...], "pageInfo": { "nextCursor": string|null, "hasMore": boolean } }`.
+    * **Errors**: every failure returns the `Error` schema with a stable `code`, a human-readable
+      `message`, and `requestId` for correlation. See `components/schemas/Error`.
+    * **Idempotency**: `POST /api/requests` and `POST /api/responses` accept an `Idempotency-Key`
+      header. Repeating a request with the same key returns the original result instead of creating
+      a second record.
+    * **Language**: responses carry English machine-readable values (`status`, `code`) and
+      human-readable text that the client localizes. `Accept-Language` is accepted; Arabic (`ar-EG`)
+      is the expected default. RTL layout, Arabic data, and locale rules are an open decision (DEC-01).
+  contact:
+    name: Pharma Finder delivery plan
+    url: https://github.com/GraduationProject-oss/GraduationProject
+  x-google-client-ids:
+    description: |
+      Google sign-in validates the `idToken` audience against the client ID for the platform that
+      sent it. Values are configured per environment, never committed. Owners and the source of each
+      key are an open decision (DEC-03).
+    web: ${GOOGLE_CLIENT_ID_WEB}
+    android: ${GOOGLE_CLIENT_ID_ANDROID}
+    ios: ${GOOGLE_CLIENT_ID_IOS}
+servers:
+  - url: http://localhost:3000
+    description: Local backend
+  - url: https://api.pharma-finder.example
+    description: Integration environment (hostname to be set by Backend, DEC-03)
+tags:
+  - name: Auth
+  - name: Users
+  - name: Drugs
+  - name: AI
+  - name: Requests
+  - name: Responses
+  - name: Pharmacy
+  - name: Reviews
+  - name: Devices
+  - name: Admin
+  - name: Ops
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a patient
+      description: Creates a patient account with email or phone plus a password, or with a Google ID token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              email: { value: { fullName: "ياسا جابر", email: "patient@example.com", phone: "+201000000001", password: "Str0ng-Pass" } }
+              google: { value: { fullName: "ياسا جابر", googleIdToken: "eyJhbGciOi..." } }
+      responses:
+        '201':
+          description: Account created and signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '409': { $ref: '#/components/responses/DuplicateIdentifier' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in with a password
+      description: |
+        One endpoint for every role. The account type is resolved from the identifier, so a pharmacy
+        signs in with the credentials the admin issued and lands on the pharmacy dashboard.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            examples:
+              email: { value: { email: "patient@example.com", password: "Str0ng-Pass" } }
+              phone: { value: { phone: "+201000000001", password: "Str0ng-Pass" } }
+      responses:
+        '200':
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The account is suspended.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: ACCOUNT_SUSPENDED, message: "This account is suspended.", requestId: "req_01" } }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/auth/google:
+    post:
+      tags: [Auth]
+      summary: Sign in or register with Google
+      description: Verifies the Google ID token against the client ID for the platform that sent it.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [googleIdToken, platform]
+              properties:
+                googleIdToken: { type: string }
+                platform: { type: string, enum: [WEB, ANDROID, IOS] }
+      responses:
+        '200':
+          description: Signed in, or a new account created and signed in.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/DuplicateIdentifier' }
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Exchange a refresh token for a new access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: New access token. The refresh token is rotated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current refresh token
+      responses:
+        '204': { description: Signed out. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/users/profile:
+    get:
+      tags: [Users]
+      summary: Read the signed-in patient profile
+      description: Patients only. A pharmacy or admin caller receives 403; their profile lives on `/api/pharmacy/profile` or `/api/admin/*`.
+      responses:
+        '200':
+          description: The profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientProfile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Users]
+      summary: Update the signed-in patient profile
+      description: Partial update. Editing the profile never changes the location stored on an existing request (BE-06).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PatientProfileUpdate' }
+      responses:
+        '200':
+          description: Updated profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PatientProfile' }
+        '409': { $ref: '#/components/responses/DuplicateIdentifier' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/drugs/search:
+    get:
+      tags: [Drugs]
+      summary: Search the medication dictionary
+      description: |
+        Type-ahead search over `DRUG_DICTIONARY`. Called on every keystroke by FL-05, so it must stay
+        under one second (BRD §11). `q` shorter than two characters returns an empty list.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 60 } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: Matches, best first.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/DrugSuggestion' } }
+              example: { data: [ { drugId: "8d1f...", displayName: "Panadol Extra", normalizedName: "panadol extra", score: 0.98 } ], pageInfo: { nextCursor: null, hasMore: false } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/drugs/correct:
+    post:
+      tags: [Drugs]
+      summary: Suggest the intended medication name
+      description: |
+        Name correction for a typed or extracted name (FR-05). Returns the original input plus zero or
+        more suggestions, highest score first. A name with no match returns an empty list, not an
+        error, so the patient can still submit manually.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [drugName]
+              properties:
+                drugName: { type: string, maxLength: 255, example: "Panadol Exrta" }
+      responses:
+        '200':
+          description: Suggestions.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugCorrection' }
+              example: { input: "Panadol Exrta", suggestions: [ { drugId: "8d1f...", displayName: "Panadol Extra", normalizedName: "panadol extra", score: 0.94 } ] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503':
+          description: The correction service is unavailable. The client keeps manual entry available.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: AI_UNAVAILABLE, message: "Name correction is unavailable. Enter the name manually.", requestId: "req_02" } }
+  /api/ocr:
+    post:
+      tags: [AI]
+      summary: Extract text from a prescription image
+      description: |
+        Multipart upload. Backend validates type and size, stores the image in Cloudinary as a
+        restricted asset, and returns the extracted text plus any medication names it could read.
+        The request itself is not created here: the patient reviews the text and submits
+        `POST /api/requests`. An unreadable image returns 200 with `text: ""` and a `warning`, so the
+        app can offer manual entry.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG, or HEIC. Maximum 8 MB.
+      responses:
+        '200':
+          description: Extraction result, possibly empty.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OcrResult' }
+        '413':
+          description: The image is larger than the limit.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: FILE_TOO_LARGE, message: "Image must be 8 MB or smaller.", requestId: "req_03" } }
+        '415':
+          description: Unsupported file type.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: UNSUPPORTED_MEDIA_TYPE, message: "Upload a JPEG, PNG, or HEIC image.", requestId: "req_04" } }
+        '503': { $ref: '#/components/responses/AiUnavailable' }
+  /api/requests:
+    post:
+      tags: [Requests]
+      summary: Create a medication request
+      description: |
+        The patient submits the confirmed medication name, the submission location, and optionally an
+        image reference returned by `POST /api/ocr`. The request is created in `PENDING` and
+        distributed to eligible pharmacies (BE-06, BE-07). A retry with the same `Idempotency-Key`
+        returns the existing request with 200 instead of creating a second one.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateRequest' }
+            examples:
+              typed:
+                value: { drugName: "Augmentin 1g", location: { latitude: 26.5569, longitude: 31.6948 } }
+              withImage:
+                value: { drugName: "Panadol Extra", location: { latitude: 26.5569, longitude: 31.6948 }, imageUrl: "https://res.cloudinary.com/.../prescription.jpg", imagePublicId: "prescriptions/abc123" }
+      responses:
+        '201':
+          description: Created, in `PENDING`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequest' }
+        '200':
+          description: A request with this idempotency key already exists and is returned unchanged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    get:
+      tags: [Requests]
+      summary: List my requests
+      description: The signed-in patient's own requests, newest first. Each item carries a response count so the app can show the empty state.
+      parameters:
+        - { name: status, in: query, required: false, schema: { $ref: '#/components/schemas/RequestStatus' } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of requests.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/DrugRequestSummary' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/requests/{requestId}:
+    get:
+      tags: [Requests]
+      summary: Read one request
+      description: The owning patient, an eligible pharmacy, or an admin with access. Another patient receives 404, not 403, so the existence of a request is not disclosed.
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+      responses:
+        '200':
+          description: The request with its responses, ordered by distance, rating, then earliest response (BE-09).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequestDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/requests/{requestId}/select:
+    post:
+      tags: [Requests]
+      summary: Select a pharmacy response
+      description: |
+        The reservation action. Moves the request from `RESPONDED` to `RESERVED` and marks one
+        response as selected (state-machine T5). The SRS endpoint list left this action open; this is
+        the contract for it (BE-10, FL-09). A request that is not `RESPONDED`, or a response that has
+        already expired, is rejected.
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [responseId]
+              properties:
+                responseId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Reserved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequestDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The response expired, or the request is no longer `RESPONDED`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                expired: { value: { error: { code: RESPONSE_EXPIRED, message: "This offer has expired.", requestId: "req_05" } } }
+                closed: { value: { error: { code: REQUEST_CLOSED, message: "This request is already closed.", requestId: "req_06" } } }
+  /api/requests/{requestId}/cancel:
+    put:
+      tags: [Requests]
+      summary: Cancel a request
+      description: Allowed from `PENDING`, `RESPONDED`, and `RESERVED` (DEC-09). Not allowed after completion or expiry.
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500, nullable: true }
+      responses:
+        '200':
+          description: Cancelled.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequestDetail' }
+        '409':
+          description: The request is already in a terminal state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: REQUEST_CLOSED, message: "This request is already closed.", requestId: "req_07" } }
+  /api/requests/{requestId}/complete:
+    put:
+      tags: [Requests]
+      summary: Mark a reserved request completed
+      description: Allowed only from `RESERVED` and before the reservation expires. Records `completedAt` and keeps the selected pharmacy (FR-10).
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+      responses:
+        '200':
+          description: Completed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequestDetail' }
+        '409':
+          description: The request is not `RESERVED`, or the reservation has expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                notReserved: { value: { error: { code: INVALID_STATE, message: "Only a reserved request can be completed.", requestId: "req_08" } } }
+                expired: { value: { error: { code: RESERVATION_EXPIRED, message: "The reservation has expired.", requestId: "req_09" } } }
+  /api/responses:
+    post:
+      tags: [Responses]
+      summary: Respond that the medication is available
+      description: |
+        A pharmacy submits availability with a reservation duration. The first valid response moves the
+        request to `RESPONDED` (T2). A repeat submission by the same pharmacy for the same request
+        returns the existing response with 200; a different duration returns 409.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requestId, reservationMinutes]
+              properties:
+                requestId: { type: string, format: uuid }
+                reservationMinutes:
+                  type: integer
+                  enum: [30, 60, 120, 240, 1440]
+                  description: The five durations offered in the dashboard. Integer minutes, not hours (DEC-05).
+      responses:
+        '201':
+          description: Response recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PharmacyResponse' }
+        '200':
+          description: This pharmacy already responded to this request; the existing response is returned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PharmacyResponse' }
+        '403':
+          description: The pharmacy is not eligible for this request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: NOT_ELIGIBLE, message: "This pharmacy did not receive the request.", requestId: "req_10" } }
+        '409':
+          description: The request is closed, or this pharmacy already responded with another duration.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                closed: { value: { error: { code: REQUEST_CLOSED, message: "This request is already closed.", requestId: "req_11" } } }
+                duplicate: { value: { error: { code: DUPLICATE_RESPONSE, message: "This pharmacy already responded to this request.", requestId: "req_12" } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    get:
+      tags: [Responses]
+      summary: List my active responses
+      description: The signed-in pharmacy's own responses, active first, with the request each one answers (WEB-07 "manage active responses").
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [ACTIVE, EXPIRED, SELECTED] } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of responses.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/PharmacyResponse' } }
+  /api/responses/request/{requestId}:
+    get:
+      tags: [Responses]
+      summary: List the responses to a request, ranked
+      description: |
+        The patient's offer list (FR-08). Order is shortest distance, then highest rating, then
+        earliest response (BE-09). Expired offers stay in the list with `status: EXPIRED` so the app
+        can show them next to active ones, and each carries its own `expiresAt`.
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+        - { name: includeExpired, in: query, required: false, schema: { type: boolean, default: true } }
+      responses:
+        '200':
+          description: Ranked responses.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/PharmacyResponse' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/responses/{responseId}:
+    delete:
+      tags: [Responses]
+      summary: Withdraw a response
+      description: The pharmacy withdraws an active offer that has not been selected.
+      parameters:
+        - { name: responseId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Withdrawn. }
+        '409':
+          description: The response was already selected or has expired.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: INVALID_STATE, message: "A selected or expired response cannot be withdrawn.", requestId: "req_13" } }
+  /api/pharmacy/inbox:
+    get:
+      tags: [Pharmacy]
+      summary: List the requests this pharmacy received
+      description: |
+        The pharmacy inbox (WEB-05). Only requests distributed to this pharmacy appear, so an
+        out-of-range or suspended pharmacy sees nothing (BE-07). Each item carries the fields the
+        pharmacy may see before responding (UX-06): request id, medication name, distance, submitted
+        time, status, and whether this pharmacy already responded.
+      parameters:
+        - { name: status, in: query, required: false, schema: { $ref: '#/components/schemas/RequestStatus' } }
+        - { name: responded, in: query, required: false, schema: { type: boolean } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of inbox items, newest first.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/InboxItem' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/pharmacy/inbox/{requestId}:
+    get:
+      tags: [Pharmacy]
+      summary: Read one inbox item
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+      responses:
+        '200':
+          description: The request as this pharmacy may see it, plus its own response if it already submitted one.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InboxItemDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/pharmacy/profile:
+    get:
+      tags: [Pharmacy]
+      summary: Read my pharmacy profile
+      responses:
+        '200':
+          description: Profile with weekly schedule.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PharmacyProfile' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Pharmacy]
+      summary: Update my pharmacy profile
+      description: Name, address, contact channels, and map pin (FR-13, WEB-04). Hours are set through `PUT /api/pharmacy/schedule`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PharmacyProfileUpdate' }
+      responses:
+        '200':
+          description: Updated profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PharmacyProfile' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/pharmacy/schedule:
+    put:
+      tags: [Pharmacy]
+      summary: Set the weekly opening hours
+      description: |
+        Seven entries, one per day, each either open with an opening and closing time or closed.
+        `dayOfWeek` is 0 for Sunday through 6 for Saturday. Times are local wall-clock `HH:mm` in the
+        pharmacy's timezone, which is `Africa/Cairo` in release 1 (DEC-01).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [days]
+              properties:
+                days:
+                  type: array
+                  minItems: 1
+                  maxItems: 7
+                  items: { $ref: '#/components/schemas/ScheduleDay' }
+      responses:
+        '200':
+          description: Saved schedule.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ScheduleDay' } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/reviews:
+    post:
+      tags: [Reviews]
+      summary: Rate the pharmacy of a completed request
+      description: |
+        One review per completed request, 1 to 5 stars, optional comment (FR-12). Repeating the call
+        returns the existing review with 200 and leaves the average unchanged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requestId, rating]
+              properties:
+                requestId: { type: string, format: uuid }
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string, maxLength: 1000, nullable: true }
+      responses:
+        '201':
+          description: Review recorded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '200':
+          description: This request was already reviewed; the existing review is returned.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '409':
+          description: The request is not completed, or already reviewed by another user.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                notCompleted: { value: { error: { code: REQUEST_NOT_COMPLETED, message: "Only a completed request can be rated.", requestId: "req_14" } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/reviews/pharmacy/{pharmacyId}:
+    get:
+      tags: [Reviews]
+      summary: List a pharmacy's reviews
+      parameters:
+        - { name: pharmacyId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: Reviews, newest first, with the average and count.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Review' } }
+                      summary:
+                        type: object
+                        properties:
+                          averageRating: { type: number, example: 4.3 }
+                          reviewCount: { type: integer, example: 27 }
+  /api/devices/tokens:
+    post:
+      tags: [Devices]
+      summary: Register or renew a push token
+      description: |
+        Web Push and app push both go through FCM, so each device registers its token and renews it
+        when FCM rotates it (WEB-05, FL-03). Registering an existing token updates that row instead of
+        adding one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string, maxLength: 512 }
+                platform: { type: string, enum: [WEB, ANDROID, IOS] }
+                userAgent: { type: string, maxLength: 255, nullable: true }
+      responses:
+        '201':
+          description: Token stored.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceToken' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/devices/tokens/{token}:
+    delete:
+      tags: [Devices]
+      summary: Remove a push token
+      description: Called on sign-out, on permission withdrawal, or when FCM reports the token invalid.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        '204': { description: Removed. }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/admin/users:
+    get:
+      tags: [Admin]
+      summary: Search users
+      description: |
+        Search by name, email, or phone. Every admin endpoint requires one of `SUPER_ADMIN`, `ADMIN`,
+        or `SUPPORT`; which of the three may suspend, create, or change settings is DEC-06 and is
+        declared per operation with `x-required-admin-roles`.
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, required: false, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of users.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/AdminUserRow' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/admin/users/{userId}/status:
+    patch:
+      tags: [Admin]
+      summary: Suspend or reactivate a user
+      description: Suspension takes effect on an existing session, not only at next sign-in (BE-04).
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN]
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive: { type: boolean }
+                reason: { type: string, maxLength: 500, nullable: true }
+      responses:
+        '200':
+          description: Updated user.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserRow' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/admin/pharmacies:
+    get:
+      tags: [Admin]
+      summary: List pharmacies
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, required: false, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of pharmacies.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/AdminPharmacyRow' } }
+    post:
+      tags: [Admin]
+      summary: Create a pharmacy account
+      description: |
+        Creates the pharmacy, generates its credentials, and emails them (UC-10, BE-04). The delivery
+        outcome is returned so the admin can follow up when email fails.
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, phone]
+              properties:
+                name: { type: string, maxLength: 255 }
+                email: { type: string, format: email }
+                phone: { type: string, maxLength: 20 }
+                whatsapp: { type: string, maxLength: 20, nullable: true }
+                address: { type: string, nullable: true }
+                latitude: { type: number, nullable: true }
+                longitude: { type: number, nullable: true }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AdminPharmacyRow'
+                  - type: object
+                    properties:
+                      credentialsDelivery:
+                        type: object
+                        properties:
+                          channel: { type: string, enum: [EMAIL] }
+                          status: { type: string, enum: [SENT, FAILED] }
+                          attemptedAt: { type: string, format: date-time }
+        '409': { $ref: '#/components/responses/DuplicateIdentifier' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/admin/pharmacies/{pharmacyId}/status:
+    patch:
+      tags: [Admin]
+      summary: Suspend or reactivate a pharmacy
+      description: A suspended pharmacy stops being eligible for new requests and its inbox stops updating.
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN]
+      parameters:
+        - { name: pharmacyId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive: { type: boolean }
+                reason: { type: string, maxLength: 500, nullable: true }
+      responses:
+        '200':
+          description: Updated pharmacy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminPharmacyRow' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/admin/requests:
+    get:
+      tags: [Admin]
+      summary: Monitor requests
+      description: The Drug Requests page (WEB-06). Same filter shape as the patient list, across all users.
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: status, in: query, required: false, schema: { $ref: '#/components/schemas/RequestStatus' } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 100 } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of requests.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/DrugRequestSummary' } }
+  /api/admin/requests/{requestId}:
+    get:
+      tags: [Admin]
+      summary: Read one request as an admin
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { $ref: '#/components/parameters/RequestId' }
+      responses:
+        '200':
+          description: The request with all responses, including expired ones.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrugRequestDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/admin/reviews:
+    get:
+      tags: [Admin]
+      summary: List reviews
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: pharmacyId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date-time } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of reviews.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/Review' } }
+  /api/admin/notifications:
+    get:
+      tags: [Admin]
+      summary: Inspect notification delivery
+      description: Shows what was sent, to whom, on which channel, and whether it failed, so a failed email can be retried (BE-07).
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [PENDING, SENT, FAILED] } }
+        - { name: channel, in: query, required: false, schema: { type: string, enum: [PUSH, EMAIL] } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of notifications.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/NotificationRecord' } }
+  /api/admin/settings:
+    get:
+      tags: [Admin]
+      summary: Read platform settings
+      description: Service area, distribution radius, and the request timeout live here rather than in code (BE-02).
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      responses:
+        '200':
+          description: Settings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemSettings' }
+    put:
+      tags: [Admin]
+      summary: Update platform settings
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SystemSettings' }
+      responses:
+        '200':
+          description: Updated settings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemSettings' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/admin/analytics:
+    get:
+      tags: [Admin]
+      summary: Dashboard metrics for a reporting period
+      description: |
+        Every metric in the shared definitions (delivery-plan/README.md, "Admin dashboard metrics"),
+        for the period `from` to `to`. A rate whose denominator is zero returns `null` and
+        `dataAvailable: false` for that block, so the dashboard can show "No data" instead of a
+        misleading zero.
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Metrics.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Analytics' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/admin/reports:
+    get:
+      tags: [Admin]
+      summary: Download a period report
+      description: CSV of the same numbers the dashboard shows, for the same period, from the same source (BE-12).
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: format, in: query, required: false, schema: { type: string, enum: [csv], default: csv } }
+      responses:
+        '200':
+          description: The report.
+          content:
+            text/csv:
+              schema: { type: string }
+  /api/health:
+    get:
+      tags: [Ops]
+      summary: Health check
+      description: Reports the API, database, and AI service separately so a monitoring probe can tell which one is down.
+      security: []
+      responses:
+        '200':
+          description: Healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [ok, degraded] }
+                  checks:
+                    type: object
+                    properties:
+                      database: { type: string, enum: [ok, fail] }
+                      ai: { type: string, enum: [ok, fail, unknown] }
+                      time: { type: string, format: date-time }
+        '503':
+          description: Degraded or down.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [degraded, fail] }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access token from `/api/auth/login`, `/api/auth/register`, `/api/auth/google`, or
+        `/api/auth/refresh`. Expiry is carried in the token's `exp` claim and mirrored in
+        `AuthSession.expiresIn`. A request with an expired token returns `401 TOKEN_EXPIRED`; the
+        client refreshes and retries once.
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema: { type: string }
+      description: Opaque cursor from `pageInfo.nextCursor`.
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: Missing, malformed, or expired credentials.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            missing: { value: { error: { code: UNAUTHORIZED, message: "Sign in to continue.", requestId: "req_20" } } }
+            expired: { value: { error: { code: TOKEN_EXPIRED, message: "Your session expired.", requestId: "req_21" } } }
+    Forbidden:
+      description: Signed in, but this role may not do this.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: FORBIDDEN, message: "This action is not available for your role.", requestId: "req_22" } }
+    NotFound:
+      description: Not found, or not visible to this caller.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: NOT_FOUND, message: "Not found.", requestId: "req_23" } }
+    ValidationError:
+      description: One or more fields are invalid. `details` names each field.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: VALIDATION_ERROR, message: "Check the highlighted fields.", requestId: "req_24", details: [ { field: "phone", message: "Enter a valid Egyptian phone number." } ] } }
+    DuplicateIdentifier:
+      description: The email or phone is already registered.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            email: { value: { error: { code: DUPLICATE_IDENTIFIER, message: "This email is already registered.", requestId: "req_25", details: [ { field: "email", message: "Already registered." } ] } } }
+            phone: { value: { error: { code: DUPLICATE_IDENTIFIER, message: "This phone number is already registered.", requestId: "req_26", details: [ { field: "phone", message: "Already registered." } ] } } }
+    RateLimited:
+      description: Too many attempts. Retry after the `Retry-After` header.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: RATE_LIMITED, message: "Too many attempts. Try again shortly.", requestId: "req_27" } }
+    AiUnavailable:
+      description: The AI service did not answer in time. Manual entry stays available.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: AI_UNAVAILABLE, message: "Text extraction is unavailable. Enter the medication name manually.", requestId: "req_28" } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+              description: Stable machine-readable code. Clients branch on this, never on `message`.
+              enum:
+                - VALIDATION_ERROR
+                - UNAUTHORIZED
+                - TOKEN_EXPIRED
+                - FORBIDDEN
+                - NOT_FOUND
+                - CONFLICT
+                - DUPLICATE_IDENTIFIER
+                - ACCOUNT_SUSPENDED
+                - NOT_ELIGIBLE
+                - REQUEST_CLOSED
+                - REQUEST_NOT_COMPLETED
+                - INVALID_STATE
+                - RESPONSE_EXPIRED
+                - RESERVATION_EXPIRED
+                - DUPLICATE_RESPONSE
+                - FILE_TOO_LARGE
+                - UNSUPPORTED_MEDIA_TYPE
+                - AI_UNAVAILABLE
+                - RATE_LIMITED
+                - INTERNAL_ERROR
+            message: { type: string, description: Human-readable, safe to log, localizable by the client. }
+            requestId: { type: string, description: Correlates with server logs. }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+    Paginated:
+      type: object
+      required: [data, pageInfo]
+      properties:
+        data: { type: array, items: {} }
+        pageInfo:
+          type: object
+          required: [nextCursor, hasMore]
+          properties:
+            nextCursor: { type: string, nullable: true }
+            hasMore: { type: boolean }
+    RequestStatus:
+      type: string
+      enum: [PENDING, RESPONDED, RESERVED, COMPLETED, EXPIRED, CANCELLED]
+    RegisterRequest:
+      type: object
+      properties:
+        fullName: { type: string, maxLength: 100 }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, maxLength: 20, nullable: true, description: "E.164, for example +201000000001." }
+        password: { type: string, minLength: 8, nullable: true, description: "Required unless googleIdToken is sent." }
+        googleIdToken: { type: string, nullable: true }
+      description: At least one of `email` or `phone`, or a `googleIdToken`.
+    LoginRequest:
+      type: object
+      properties:
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, maxLength: 20, nullable: true }
+        password: { type: string }
+      description: Send exactly one of `email` or `phone`, with `password`.
+    AuthSession:
+      type: object
+      required: [accessToken, expiresIn, refreshToken, refreshExpiresIn, user]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, example: 900, description: Seconds until the access token expires. }
+        refreshToken: { type: string }
+        refreshExpiresIn: { type: integer, example: 2592000, description: Seconds until the refresh token expires. }
+        tokenType: { type: string, enum: [Bearer], default: Bearer }
+        user: { $ref: '#/components/schemas/SessionUser' }
+    SessionUser:
+      type: object
+      required: [id, role]
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, enum: [PATIENT, PHARMACY, ADMIN] }
+        fullName: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        adminRole:
+          type: string
+          nullable: true
+          enum: [SUPER_ADMIN, ADMIN, SUPPORT, null]
+        pharmacyId: { type: string, format: uuid, nullable: true, description: Set when role is PHARMACY. }
+    PatientProfile:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        locale: { type: string, example: ar-EG }
+        timezone: { type: string, example: Africa/Cairo }
+        createdAt: { type: string, format: date-time }
+    PatientProfileUpdate:
+      type: object
+      properties:
+        fullName: { type: string, maxLength: 100 }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, maxLength: 20, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        locale: { type: string }
+    DrugSuggestion:
+      type: object
+      required: [drugId, displayName, normalizedName, score]
+      properties:
+        drugId: { type: string, format: uuid }
+        displayName: { type: string, example: Panadol Extra }
+        normalizedName: { type: string, example: panadol extra }
+        score: { type: number, minimum: 0, maximum: 1, description: "Match confidence. 1 is an exact match." }
+    DrugCorrection:
+      type: object
+      required: [input, suggestions]
+      properties:
+        input: { type: string, example: Panadol Exrta }
+        suggestions:
+          type: array
+          description: Empty when nothing matches; the client then keeps manual entry.
+          items: { $ref: '#/components/schemas/DrugSuggestion' }
+    OcrResult:
+      type: object
+      required: [text, suggestions]
+      properties:
+        text: { type: string, description: Raw extracted text, empty when nothing could be read. }
+        suggestions:
+          type: array
+          items: { $ref: '#/components/schemas/DrugSuggestion' }
+        imageUrl: { type: string, nullable: true, description: Restricted Cloudinary reference to attach to the request. }
+        imagePublicId: { type: string, nullable: true }
+        warning:
+          type: string
+          nullable: true
+          description: Present when the text was unreadable or partially read, for example "The image was unclear. Enter the name manually."
+        latencyMs: { type: integer }
+    CreateRequest:
+      type: object
+      required: [drugName, location]
+      properties:
+        drugName: { type: string, maxLength: 255, description: The name the patient confirmed, after any correction. }
+        originalDrugName: { type: string, maxLength: 255, nullable: true, description: What was typed or read from the image, kept for review (AI-07). }
+        location:
+          type: object
+          required: [latitude, longitude]
+          properties:
+            latitude: { type: number, example: 26.5569 }
+            longitude: { type: number, example: 31.6948 }
+          description: Submission location. Kept even if the profile changes later (BE-06).
+        imageUrl: { type: string, nullable: true }
+        imagePublicId: { type: string, nullable: true }
+    DrugRequest:
+      type: object
+      required: [id, drugName, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        drugName: { type: string }
+        originalDrugName: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        location:
+          type: object
+          properties:
+            latitude: { type: number }
+            longitude: { type: number }
+        imageUrl: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    DrugRequestSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        drugName: { type: string }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        createdAt: { type: string, format: date-time }
+        responseCount: { type: integer, description: Total responses received, including expired ones. }
+        activeResponseCount: { type: integer, description: Offers that can still be selected. }
+        selectedPharmacyName: { type: string, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true, description: Reservation deadline once RESERVED. }
+    DrugRequestDetail:
+      allOf:
+        - $ref: '#/components/schemas/DrugRequest'
+        - type: object
+          properties:
+            completedAt: { type: string, format: date-time, nullable: true }
+            cancelledAt: { type: string, format: date-time, nullable: true }
+            selectedPharmacyId: { type: string, format: uuid, nullable: true }
+            selectedResponseId: { type: string, format: uuid, nullable: true }
+            expiresAt: { type: string, format: date-time, nullable: true }
+            responses:
+              type: array
+              description: Ranked by distance, then rating, then earliest response (BE-09).
+              items: { $ref: '#/components/schemas/PharmacyResponse' }
+            review:
+              nullable: true
+              description: Present once the request is completed and rated.
+              allOf: [ { $ref: '#/components/schemas/Review' } ]
+    PharmacySummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        rating: { type: number, example: 4.3 }
+        reviewCount: { type: integer }
+        address: { type: string, nullable: true }
+        latitude: { type: number }
+        longitude: { type: number }
+        distanceMeters: { type: integer, nullable: true, description: Distance from the request location. }
+        phone: { type: string, nullable: true, description: Only present for a pharmacy that responded to this request (BE-09). }
+        whatsapp: { type: string, nullable: true, description: Only present for a pharmacy that responded to this request (BE-09). }
+        isOpenNow: { type: boolean, nullable: true }
+        todayHours: { $ref: '#/components/schemas/ScheduleDay' }
+    PharmacyResponse:
+      type: object
+      required: [id, requestId, pharmacyId, reservationMinutes, respondedAt, expiresAt, status]
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        pharmacyId: { type: string, format: uuid }
+        pharmacy: { $ref: '#/components/schemas/PharmacySummary' }
+        reservationMinutes: { type: integer, enum: [30, 60, 120, 240, 1440] }
+        respondedAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time, description: Server-computed. Clients count down from this, never from their own clock. }
+        status: { type: string, enum: [ACTIVE, EXPIRED, SELECTED] }
+        isSelected: { type: boolean }
+    InboxItem:
+      type: object
+      properties:
+        requestId: { type: string, format: uuid }
+        drugName: { type: string }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        createdAt: { type: string, format: date-time }
+        distanceMeters: { type: integer }
+        patientArea: { type: string, nullable: true, description: Coarse area for context, never the patient's contact details. }
+        hasImage: { type: boolean }
+        myResponse:
+          nullable: true
+          description: This pharmacy's own response, when it already submitted one.
+          allOf: [ { $ref: '#/components/schemas/PharmacyResponse' } ]
+    InboxItemDetail:
+      allOf:
+        - $ref: '#/components/schemas/InboxItem'
+        - type: object
+          properties:
+            imageUrl: { type: string, nullable: true, description: Restricted reference, available to the eligible pharmacy only. }
+            originalDrugName: { type: string, nullable: true }
+            allowedDurations: { type: array, items: { type: integer }, example: [30, 60, 120, 240, 1440] }
+            otherResponseCount: { type: integer, description: How many other pharmacies responded. Present only after this pharmacy responds. }
+    ScheduleDay:
+      type: object
+      required: [dayOfWeek, isClosed]
+      properties:
+        dayOfWeek: { type: integer, minimum: 0, maximum: 6, description: "0 = Sunday, 6 = Saturday." }
+        openingTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: "09:00" }
+        closingTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: "23:00" }
+        isClosed: { type: boolean, default: false }
+    PharmacyProfile:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        isActive: { type: boolean }
+        schedule:
+          type: array
+          items: { $ref: '#/components/schemas/ScheduleDay' }
+    PharmacyProfileUpdate:
+      type: object
+      properties:
+        name: { type: string, maxLength: 255 }
+        phone: { type: string, maxLength: 20 }
+        whatsapp: { type: string, maxLength: 20, nullable: true }
+        address: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+      description: Email is changed by an admin, not by the pharmacy, because it is the sign-in identifier.
+    Review:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        requestId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        pharmacyId: { type: string, format: uuid }
+        pharmacyName: { type: string, nullable: true }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    DeviceToken:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        ownerType: { type: string, enum: [USER, PHARMACY, ADMIN] }
+        ownerId: { type: string, format: uuid }
+        platform: { type: string, enum: [WEB, ANDROID, IOS] }
+        lastSeenAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    AdminUserRow:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        isActive: { type: boolean }
+        requestCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        lastActiveAt: { type: string, format: date-time, nullable: true }
+    AdminPharmacyRow:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        isActive: { type: boolean }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        responseCount: { type: integer }
+        credentialsSentAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    NotificationRecord:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        recipientType: { type: string, enum: [USER, PHARMACY] }
+        recipientId: { type: string, format: uuid }
+        requestId: { type: string, format: uuid, nullable: true }
+        channel: { type: string, enum: [PUSH, EMAIL] }
+        status: { type: string, enum: [PENDING, SENT, FAILED] }
+        title: { type: string }
+        body: { type: string }
+        isRead: { type: boolean }
+        attempts: { type: integer }
+        sentAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    SystemSettings:
+      type: object
+      description: Stored as key/value rows in SYSTEM_SETTINGS and returned as typed fields.
+      properties:
+        serviceAreaCity: { type: string, example: Sohag }
+        serviceAreaCenter:
+          type: object
+          properties:
+            latitude: { type: number, example: 26.5569 }
+            longitude: { type: number, example: 31.6948 }
+        distributionRadiusMeters: { type: integer, example: 5000, description: "Radius used to pick eligible pharmacies (README, product decisions)." }
+        requestTimeoutMinutes: { type: integer, nullable: true, description: "Timeout for a request that receives no response. Null means a request stays PENDING until cancelled (DEC-07)." }
+        defaultTimezone: { type: string, example: Africa/Cairo }
+    Analytics:
+      type: object
+      required: [period, users, pharmacies, requests, medications, performance]
+      properties:
+        period:
+          type: object
+          properties:
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+        users:
+          type: object
+          properties:
+            total: { type: integer }
+            new: { type: integer }
+            active: { type: integer }
+            monthlyActive: { type: integer }
+            dataAvailable: { type: boolean }
+        pharmacies:
+          type: object
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            participating: { type: integer, description: Pharmacies with at least one response in the period. }
+            topRated:
+              type: array
+              items:
+                type: object
+                properties:
+                  pharmacyId: { type: string, format: uuid }
+                  name: { type: string }
+                  rating: { type: number }
+                  reviewCount: { type: integer }
+            mostActive:
+              type: array
+              items:
+                type: object
+                properties:
+                  pharmacyId: { type: string, format: uuid }
+                  name: { type: string }
+                  responseCount: { type: integer }
+            dataAvailable: { type: boolean }
+        requests:
+          type: object
+          properties:
+            total: { type: integer }
+            completed: { type: integer }
+            cancelled: { type: integer }
+            expired: { type: integer }
+            dataAvailable: { type: boolean }
+        medications:
+          type: object
+          properties:
+            mostRequested:
+              type: array
+              items: { $ref: '#/components/schemas/MedicationCount' }
+            mostReserved:
+              type: array
+              items: { $ref: '#/components/schemas/MedicationCount' }
+            mostUnavailable:
+              type: array
+              description: Requests with no valid response within the agreed window. A proxy for difficulty, not inventory.
+              items: { $ref: '#/components/schemas/MedicationCount' }
+            dataAvailable: { type: boolean }
+        performance:
+          type: object
+          properties:
+            averageResponseSeconds: { type: integer, nullable: true, description: "Creation to first response, for requests that received one." }
+            successRate: { type: number, nullable: true, description: "Requests with at least one valid response divided by total requests." }
+            completionRate: { type: number, nullable: true, description: "Completed requests divided by total requests." }
+            dataAvailable: { type: boolean, description: "False when a denominator is zero; the rates above are then null." }
+    MedicationCount:
+      type: object
+      properties:
+        name: { type: string }
+        count: { type: integer }
