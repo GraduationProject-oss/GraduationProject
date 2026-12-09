@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Analytics & reports — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="analytics" data-title="التحليلات والتقارير" data-sub="كل رقم يوضح وحدته وفترته — نفس التعريفات تُستخدم في التقرير" data-search="off">
+<template id="top-extra">
+  <span class="select"><i data-i="calendar"></i>1 – 31 يناير 2026<i data-i="chevron-down"></i></span>
+  <span class="select">مقارنة بـ: ديسمبر 2025<i data-i="chevron-down"></i></span>
+</template>
+<main id="content">
+  <div class="seg" style="align-self:flex-start"><span>المستخدمون</span><span>الصيدليات</span><span class="on">الطلبات والأداء</span><span>الأدوية</span><span>أثر المشروع</span></div>
+
+  <div class="row g16 top">
+    <div class="card grow g6"><div class="row"><span class="m14 t-muted grow">معدل النجاح</span><i data-i="info" style="width:16px;height:16px;color:var(--muted)"></i></div><div class="stat num">78%</div><div class="c12">طلبات حصلت على رد صالح ÷ كل الطلبات</div><div class="row g4 cs12 t-ok"><i data-i="trending-up" style="width:14px;height:14px"></i>+4 نقاط عن ديسمبر</div></div>
+    <div class="card grow g6"><div class="row"><span class="m14 t-muted grow">معدل الإكمال</span><i data-i="info" style="width:16px;height:16px;color:var(--muted)"></i></div><div class="stat num">61%</div><div class="c12">طلبات مكتملة ÷ كل الطلبات</div><div class="row g4 cs12 t-ok"><i data-i="trending-up" style="width:14px;height:14px"></i>+2 نقطة</div></div>
+    <div class="card grow g6"><div class="row"><span class="m14 t-muted grow">متوسط وقت أول رد</span><i data-i="info" style="width:16px;height:16px;color:var(--muted)"></i></div><div class="stat num">6.4 <span class="h3">دقيقة</span></div><div class="c12">للطلبات التي حصلت على رد فقط</div><div class="row g4 cs12 t-ok"><i data-i="trending-down" style="width:14px;height:14px"></i>أسرع بـ 1.4 دقيقة</div></div>
+    <div class="card grow g6"><div class="row"><span class="m14 t-muted grow">طلبات ملغاة بعد الحجز</span><i data-i="info" style="width:16px;height:16px;color:var(--muted)"></i></div><div class="stat num">0</div><div class="c12">صفر فعلي — لا توجد حالات في الفترة</div><div class="row g4 cs12 t-muted">بدون تغيير</div></div>
+    <div class="card grow g6" style="background:var(--subtle);border-style:dashed"><div class="row"><span class="m14 t-muted grow">رضا المستخدمين</span><i data-i="info" style="width:16px;height:16px;color:var(--muted)"></i></div><div class="stat t-muted" style="color:var(--muted)">—</div><div class="c12">لا توجد بيانات — الاستبيان لم يُطلق بعد</div><span class="tag bg-neutral50" style="align-self:flex-start">لا توجد بيانات</span></div>
+  </div>
+
+  <div class="row g20 top">
+    <div class="card grow g12">
+      <div class="row"><div class="col g0 grow"><div class="h3">الطلبات حسب اليوم</div><div class="c12">عدد الطلبات المنشأة · الأسبوع الثاني من يناير</div></div><span class="row g6 c12 t-body"><span class="dotc" style="background:#123B50"></span>أعلى يوم</span></div>
+      <div data-bars='{"w":620,"h":172,"v":[142,168,155,190,231,176,149],"hi":4,"bw":44}'></div>
+      <div class="row between c12" style="padding:0 18px"><span>السبت</span><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span></div>
+    </div>
+    <div class="card g12" style="width:400px">
+      <div class="col g0"><div class="h3">الأدوية الأقل توفرًا</div><div class="c12">طلبات لم تحصل على رد صالح خلال 24 ساعة</div></div>
+      <div class="row g10"><span class="m14 t-strong grow">Mixtard 30 Insulin</span><span class="tag bg-danger50">41 طلب</span></div>
+      <div class="row g10"><span class="m14 t-strong grow">Euthyrox 100mcg</span><span class="tag bg-danger50">27 طلب</span></div>
+      <div class="row g10"><span class="m14 t-strong grow">Concor 5mg</span><span class="tag bg-warn50">18 طلب</span></div>
+      <div class="row g10"><span class="m14 t-strong grow">Nexium 40mg</span><span class="tag bg-warn50">12 طلب</span></div>
+      <div class="note neutral"><i data-i="info"></i><span>مؤشر تقريبي لصعوبة إيجاد الدواء — النظام لا يتتبع المخزون.</span></div>
+    </div>
+  </div>
+
+  <div class="row g20 top">
+    <div class="card grow g14">
+      <div class="row"><div class="col g0 grow"><div class="h3">إنشاء تقرير</div><div class="c12">التقرير يطابق الأرقام المعروضة لنفس الفترة</div></div><span class="tag bg-sec50">CSV</span></div>
+      <div class="row g12 top">
+        <div class="field grow"><label>الفترة</label><div class="input"><i data-i="calendar"></i><span class="v">1 – 31 يناير 2026</span></div></div>
+        <div class="field grow"><label>الأقسام</label><div class="row g8 wrap" style="min-height:48px">
+          <span class="chip soft active"><i data-i="check"></i>المستخدمون</span><span class="chip soft active"><i data-i="check"></i>الصيدليات</span><span class="chip soft active"><i data-i="check"></i>الطلبات</span><span class="chip soft active"><i data-i="check"></i>الأدوية</span><span class="chip">الأداء</span>
+        </div></div>
+      </div>
+      <div class="row g12"><span class="btn btn-primary"><i data-i="download"></i>إنشاء وتنزيل التقرير</span><span class="c12">يستغرق عادة أقل من 10 ثوانٍ</span></div>
+    </div>
+    <div class="card g0" style="width:400px;padding:0;overflow:hidden">
+      <div class="h3" style="padding:16px 20px 8px">تقارير سابقة</div>
+      <div class="row g12" style="padding:12px 20px;border-top:1px solid var(--border)"><span class="tile sm bg-sec50"><i data-i="file-text" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">تقرير ديسمبر 2025</div><div class="c12">أحمد سمير · 1 يناير</div></div><span class="icbtn sm"><i data-i="download"></i></span></div>
+      <div class="row g12" style="padding:12px 20px;border-top:1px solid var(--border)"><span class="tile sm bg-sec50"><i data-i="file-text" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">الأسبوع الأول — يناير</div><div class="c12">أحمد سمير · 8 يناير</div></div><span class="icbtn sm"><i data-i="download"></i></span></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

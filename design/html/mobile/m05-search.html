@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 05 Search medicine (auto-correct) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-phone="white">
+<div id="screen">
+  <div class="appbar"><span class="icbtn"><i data-i="chevron-right"></i></span><div class="grow"><div class="h3">طلب دواء جديد</div><div class="c12">الخطوة 1 من 2 · اختيار الدواء</div></div></div>
+  <div class="row g6" style="padding:0 20px 4px;flex:none"><span class="grow" style="height:4px;border-radius:2px;background:var(--sec)"></span><span class="grow" style="height:4px;border-radius:2px;background:var(--border)"></span></div>
+  <div class="mbody" style="padding:14px 20px 16px;gap:16px">
+    <div class="seg" style="display:flex"><span class="on grow row center g6"><i data-i="pill" style="width:16px;height:16px"></i>اكتب الاسم</span><span class="grow row center g6"><i data-i="camera" style="width:16px;height:16px"></i>صوّر الروشتة</span></div>
+
+    <div class="field"><label>اسم الدواء</label>
+      <div class="input focus"><i data-i="search"></i><span class="v ltr tl" style="font-weight:500">Panadol Exrta</span><i data-i="x-circle" style="width:18px;height:18px"></i></div>
+    </div>
+
+    <div class="note info" style="align-items:center"><i data-i="info"></i><span class="grow">هل تقصد <b class="ltr" style="unicode-bidi:isolate">Panadol Extra</b>؟ صححنا الاسم تلقائيًا.</span><a class="link">استخدمه</a></div>
+
+    <div class="col g8">
+      <div class="c12" style="font-weight:600">اقتراحات</div>
+      <div class="card g0" style="padding:0;overflow:hidden">
+        <div class="row g12" style="padding:12px 14px;background:var(--sec-50)"><span class="tile sm bg-sec"><i data-i="pill" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14 ltr tl">Panadol Extra</div><div class="c12">باراسيتامول 500 مجم + كافيين 65 مجم</div></div><span class="check on"><i data-i="check"></i></span></div>
+        <div class="row g12" style="padding:12px 14px;border-top:1px solid var(--border)"><span class="tile sm bg-subtle t-muted"><i data-i="pill" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14 ltr tl">Panadol Advance</div><div class="c12">باراسيتامول 500 مجم</div></div></div>
+        <div class="row g12" style="padding:12px 14px;border-top:1px solid var(--border)"><span class="tile sm bg-subtle t-muted"><i data-i="pill" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14 ltr tl">Panadol Cold &amp; Flu</div><div class="c12">باراسيتامول + سودوإيفيدرين</div></div></div>
+      </div>
+    </div>
+
+    <div class="col g8">
+      <div class="c12" style="font-weight:600">الاسم اللي هيتبعت للصيدليات</div>
+      <div class="box row g10" style="border:1px dashed var(--sec);background:#fff"><i data-i="send" style="width:18px;height:18px;color:var(--sec)"></i><span class="title grow ltr tl">Panadol Extra</span><a class="link">تعديل</a></div>
+      <span class="hint">الصيدلي هيشوف الاسم ده بالظبط، فاتأكد إنه صح قبل ما تكمل.</span>
+    </div>
+  </div>
+  <div class="mfoot"><span class="btn btn-primary lg block">التالي: تحديد الموقع<i data-i="arrow-left"></i></span></div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

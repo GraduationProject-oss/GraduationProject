@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Drug requests — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="requests" data-title="طلبات الأدوية" data-sub="متابعة كل الطلبات وحالاتها كما يراها الخادم" data-search="ابحث برقم الطلب أو اسم الدواء…">
+<template id="top-extra"><span class="btn btn-outline"><i data-i="refresh"></i>تحديث</span></template>
+<main id="content">
+  <div class="row g8 wrap">
+    <span class="chip active">الكل<span class="count">1,276</span></span>
+    <span class="chip">قيد الانتظار<span class="count">58</span></span>
+    <span class="chip">تم الرد<span class="count">71</span></span>
+    <span class="chip">محجوز<span class="count">75</span></span>
+    <span class="chip">مكتمل<span class="count">778</span></span>
+    <span class="chip">ملغي<span class="count">115</span></span>
+    <span class="chip">منتهي<span class="count">179</span></span>
+    <span class="grow"></span>
+    <span class="select"><i data-i="calendar"></i>1 – 31 يناير 2026<i data-i="chevron-down"></i></span>
+  </div>
+
+  <div class="row g20 top" style="flex:1;min-height:0">
+    <div class="table grow" style="align-self:stretch">
+      <table>
+        <thead><tr><th>رقم الطلب</th><th>الدواء</th><th>وقت الإنشاء</th><th>الردود</th><th>الحالة</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="strong ltr tl">REQ-7F3A</td><td><div class="row g8"><span class="l14">Augmentin 1g</span><span class="tag bg-subtle t-muted">بالاسم</span></div></td><td>14 يناير · 09:12 ص</td><td><span class="row g4"><b class="t-strong">3</b><span class="c12">(2 منتهي)</span></span></td><td><span class="badge b-reserved">محجوز</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-91C2</td><td><div class="row g8"><span class="l14">Panadol Extra</span><span class="tag bg-sec50">روشتة</span></div></td><td>14 يناير · 09:31 ص</td><td><b class="t-strong">2</b></td><td><span class="badge b-responded">تم الرد</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-44D8</td><td><span class="l14">Concor 5mg</span></td><td>14 يناير · 08:40 ص</td><td><b class="t-strong">1</b></td><td><span class="badge b-responded">تم الرد</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-0D4B</td><td><span class="l14">Ventolin Inhaler</span></td><td>14 يناير · 06:02 ص</td><td><b class="t-strong">3</b></td><td><span class="badge b-completed">مكتمل</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-C7A9</td><td><span class="l14">Euthyrox 100mcg</span></td><td>14 يناير · 06:50 ص</td><td><b class="t-strong">1</b></td><td><span class="badge b-cancelled">ملغي</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-5E21</td><td><span class="l14">Nexium 40mg</span></td><td>14 يناير · 07:15 ص</td><td><span class="row g4"><b class="t-strong">1</b><span class="c12">(منتهي)</span></span></td><td><span class="badge b-expired">منتهي</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-1B0E</td><td><div class="row g8"><span class="l14">Mixtard 30 Insulin</span><span class="tag bg-sec50">روشتة</span></div></td><td>13 يناير · 11:48 م</td><td><b class="t-strong">2</b></td><td><span class="badge b-completed">مكتمل</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-8A3F</td><td><span class="l14">Glucophage 1000mg</span></td><td>13 يناير · 08:40 م</td><td><b class="t-strong">2</b></td><td><span class="badge b-completed">مكتمل</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-2C91</td><td><span class="l14">Brufen 600mg</span></td><td>13 يناير · 05:12 م</td><td><span class="c12">لا توجد ردود</span></td><td><span class="badge b-expired">منتهي</span></td></tr>
+          <tr><td class="strong ltr tl">REQ-77E0</td><td><span class="l14">Cataflam 50mg</span></td><td>13 يناير · 01:30 م</td><td><b class="t-strong">4</b></td><td><span class="badge b-completed">مكتمل</span></td></tr>
+        </tbody>
+      </table>
+      <div class="foot"><span class="c12">عرض 1–10 من 1,276</span><span class="grow"></span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="icbtn sm"><i data-i="chevron-left"></i></span></div>
+    </div>
+
+    <!-- detail -->
+    <div class="card g14" style="width:430px;align-self:stretch">
+      <div class="row top">
+        <div class="col g0 grow"><span class="cs12 t-sec ltr" style="text-align:right">REQ-7F3A</span><div class="h2">Augmentin 1g</div><div class="c12">الاسم الأصلي: Augmentin · موقع الإرسال: حي الكوثر</div></div>
+        <span class="badge b-reserved">محجوز</span>
+      </div>
+      <div class="row g8">
+        <div class="box grow"><div class="c12">الصيدلية المختارة</div><div class="l14">صيدلية النور</div></div>
+        <div class="box grow"><div class="c12">ينتهي الحجز</div><div class="l14 num">11:14 ص</div></div>
+      </div>
+      <div class="col g10">
+        <div class="l13 t-strong">الردود</div>
+        <div class="row g10" style="border:1.5px solid var(--primary);border-radius:12px;padding:10px 12px"><span class="av sm navy">صن</span><div class="grow"><div class="l14">صيدلية النور · 420 م</div><div class="c12">رد 09:14 ص · حجز ساعتان · حتى 11:14 ص</div></div><span class="badge b-selected">تم اختياره</span></div>
+        <div class="row g10" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px"><span class="av sm navy">صش</span><div class="grow"><div class="l14">صيدلية الشفاء · 1.2 كم</div><div class="c12">رد 09:24 ص · حجز 30 دقيقة · انتهى 09:54 ص</div></div><span class="badge b-expired">منتهي</span></div>
+        <div class="row g10" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px"><span class="av sm navy">صح</span><div class="grow"><div class="l14">صيدلية الحياة · 2.1 كم</div><div class="c12">رد 09:15 ص · حجز 30 دقيقة · انتهى 09:45 ص</div></div><span class="badge b-expired">منتهي</span></div>
+      </div>
+      <div class="col g0">
+        <div class="l13 t-strong" style="margin-bottom:10px">سجل الطلب (بتوقيت الخادم)</div>
+        <div class="row g12 top"><div class="col g0 center" style="width:12px"><span class="dotc" style="background:var(--warn)"></span><span style="width:2px;height:22px;background:var(--border)"></span></div><div class="grow"><div class="m14 t-strong">أُنشئ الطلب ووُزّع على 6 صيدليات</div><div class="c12">09:12 ص</div></div></div>
+        <div class="row g12 top"><div class="col g0 center" style="width:12px"><span class="dotc" style="background:var(--sec)"></span><span style="width:2px;height:22px;background:var(--border)"></span></div><div class="grow"><div class="m14 t-strong">أول رد — صيدلية النور (ساعتان)</div><div class="c12">09:14 ص · أول رد بعد دقيقتين</div></div></div>
+        <div class="row g12 top"><div class="col g0 center" style="width:12px"><span class="dotc" style="background:var(--sec)"></span><span style="width:2px;height:22px;background:var(--border)"></span></div><div class="grow"><div class="m14 t-strong">ردّت الحياة والشفاء (30 دقيقة لكل منهما)</div><div class="c12">09:15 ص · 09:24 ص</div></div></div>
+        <div class="row g12 top"><div class="col g0 center" style="width:12px"><span class="dotc" style="background:var(--danger)"></span><span style="width:2px;height:22px;background:var(--border)"></span></div><div class="grow"><div class="m14 t-strong">انتهى عرض صيدلية الحياة (لم يُختر)</div><div class="c12">09:45 ص</div></div></div>
+        <div class="row g12 top"><div class="col g0 center" style="width:12px"><span class="dotc" style="background:var(--primary)"></span><span style="width:2px;height:22px;background:var(--border)"></span></div><div class="grow"><div class="m14 t-strong">اختار المريض صيدلية النور</div><div class="c12">09:51 ص · أصبح الطلب محجوزًا</div></div></div>
+        <div class="row g12 top"><div class="col g0 center" style="width:12px"><span class="dotc" style="background:var(--danger)"></span></div><div class="grow"><div class="m14 t-strong">انتهى عرض صيدلية الشفاء (لم يُختر)</div><div class="c12">09:54 ص · لا يؤثر على الحجز</div></div></div>
+      </div>
+      <div class="note info" style="margin-top:auto"><i data-i="shield"></i><span>الإدارة تشاهد الطلب فقط — الإلغاء والإكمال من صلاحيات المريض.</span></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

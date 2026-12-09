@@ -1,0 +1,259 @@
+// Pharma Finder — release 1 data model.
+// Source of truth: delivery-plan/erd.md (canonical ERD). Keep this file in step with it.
+// Table and column names are snake_case in PostgreSQL; Prisma fields are camelCase.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RequestStatus {
+  PENDING
+  RESPONDED
+  RESERVED
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum ResponseStatus {
+  ACTIVE
+  EXPIRED
+  SELECTED
+}
+
+enum RecipientType {
+  USER
+  PHARMACY
+}
+
+enum OwnerType {
+  USER
+  PHARMACY
+  ADMIN
+}
+
+enum NotificationChannel {
+  PUSH
+  EMAIL
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum DevicePlatform {
+  WEB
+  ANDROID
+  IOS
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  SUPPORT
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  fullName     String   @map("full_name") @db.VarChar(100)
+  email        String?  @unique @db.VarChar(255)
+  phone        String?  @unique @db.VarChar(20)
+  passwordHash String?  @map("password_hash")
+  googleSub    String?  @unique @map("google_sub") @db.VarChar(255)
+  latitude     Decimal? @db.Decimal(10, 8)
+  longitude    Decimal? @db.Decimal(11, 8)
+  locale       String   @default("ar-EG") @db.VarChar(10)
+  timezone     String   @default("Africa/Cairo") @db.VarChar(64)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  requests DrugRequest[]
+  reviews  Review[]
+
+  @@map("users")
+}
+
+model Pharmacy {
+  id                String    @id @default(uuid()) @db.Uuid
+  name              String    @db.VarChar(255)
+  email             String    @unique @db.VarChar(255)
+  phone             String    @unique @db.VarChar(20)
+  whatsapp          String?   @db.VarChar(20)
+  passwordHash      String    @map("password_hash")
+  address           String
+  latitude          Decimal   @db.Decimal(10, 8)
+  longitude         Decimal   @db.Decimal(11, 8)
+  rating            Decimal   @default(0) @db.Decimal(2, 1)
+  isActive          Boolean   @default(true) @map("is_active")
+  credentialsSentAt DateTime? @map("credentials_sent_at") @db.Timestamptz
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  schedule         PharmacySchedule[]
+  responses        PharmacyResponse[]
+  reviews          Review[]
+  selectedRequests DrugRequest[]      @relation("SelectedPharmacy")
+
+  @@map("pharmacies")
+}
+
+model PharmacySchedule {
+  id          String    @id @default(uuid()) @db.Uuid
+  pharmacyId  String    @map("pharmacy_id") @db.Uuid
+  dayOfWeek   Int       @map("day_of_week") @db.SmallInt // 0 Sunday .. 6 Saturday
+  openingTime DateTime? @map("opening_time") @db.Time(0)
+  closingTime DateTime? @map("closing_time") @db.Time(0)
+  isClosed    Boolean   @default(false) @map("is_closed")
+
+  pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([pharmacyId, dayOfWeek])
+  @@map("pharmacy_schedule")
+}
+
+model DrugRequest {
+  id                 String        @id @default(uuid()) @db.Uuid
+  userId             String        @map("user_id") @db.Uuid
+  drugName           String        @map("drug_name") @db.VarChar(255)
+  correctedDrugName  String?       @map("corrected_drug_name") @db.VarChar(255)
+  dictionaryId       String?       @map("dictionary_id") @db.Uuid
+  status             RequestStatus @default(PENDING)
+  requestLatitude    Decimal       @map("request_latitude") @db.Decimal(10, 8)
+  requestLongitude   Decimal       @map("request_longitude") @db.Decimal(11, 8)
+  imageUrl           String?       @map("image_url") @db.VarChar(512)
+  imagePublicId      String?       @map("image_public_id") @db.VarChar(255)
+  idempotencyKey     String?       @unique @map("idempotency_key") @db.VarChar(100)
+  selectedPharmacyId String?       @map("selected_pharmacy_id") @db.Uuid
+  selectedResponseId String?       @unique @map("selected_response_id") @db.Uuid
+  firstResponseAt    DateTime?     @map("first_response_at") @db.Timestamptz
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  completedAt        DateTime?     @map("completed_at") @db.Timestamptz
+  cancelledAt        DateTime?     @map("cancelled_at") @db.Timestamptz
+
+  user             User               @relation(fields: [userId], references: [id])
+  dictionaryEntry  DrugDictionary?    @relation(fields: [dictionaryId], references: [id])
+  selectedPharmacy Pharmacy?          @relation("SelectedPharmacy", fields: [selectedPharmacyId], references: [id])
+  selectedResponse PharmacyResponse?  @relation("SelectedResponse", fields: [selectedResponseId], references: [id])
+  responses        PharmacyResponse[] @relation("RequestResponses")
+  review           Review?
+  notifications    Notification[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("drug_requests")
+}
+
+model PharmacyResponse {
+  id                 String         @id @default(uuid()) @db.Uuid
+  requestId          String         @map("request_id") @db.Uuid
+  pharmacyId         String         @map("pharmacy_id") @db.Uuid
+  reservationMinutes Int            @map("reservation_minutes") @db.SmallInt // 30 60 120 240 1440
+  respondedAt        DateTime       @default(now()) @map("responded_at") @db.Timestamptz
+  expiresAt          DateTime       @map("expires_at") @db.Timestamptz
+  isSelected         Boolean        @default(false) @map("is_selected")
+  status             ResponseStatus @default(ACTIVE)
+
+  request           DrugRequest  @relation("RequestResponses", fields: [requestId], references: [id])
+  pharmacy          Pharmacy     @relation(fields: [pharmacyId], references: [id])
+  selectedByRequest DrugRequest? @relation("SelectedResponse")
+
+  @@unique([requestId, pharmacyId])
+  @@index([status, expiresAt])
+  @@map("pharmacy_responses")
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  pharmacyId String   @map("pharmacy_id") @db.Uuid
+  requestId  String   @unique @map("request_id") @db.Uuid
+  rating     Int      @db.SmallInt // CHECK 1..5 added in the migration
+  comment    String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user     User        @relation(fields: [userId], references: [id])
+  pharmacy Pharmacy    @relation(fields: [pharmacyId], references: [id])
+  request  DrugRequest @relation(fields: [requestId], references: [id])
+
+  @@map("reviews")
+}
+
+model Notification {
+  id            String              @id @default(uuid()) @db.Uuid
+  recipientType RecipientType       @map("recipient_type")
+  recipientId   String              @map("recipient_id") @db.Uuid
+  requestId     String?             @map("request_id") @db.Uuid
+  channel       NotificationChannel
+  status        NotificationStatus  @default(PENDING)
+  title         String              @db.VarChar(255)
+  body          String
+  isRead        Boolean             @default(false) @map("is_read")
+  attempts      Int                 @default(0) @db.SmallInt
+  sentAt        DateTime?           @map("sent_at") @db.Timestamptz
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz
+
+  request DrugRequest? @relation(fields: [requestId], references: [id])
+
+  @@unique([recipientType, recipientId, requestId, channel])
+  @@index([recipientType, recipientId, createdAt])
+  @@map("notifications")
+}
+
+model DeviceToken {
+  id         String         @id @default(uuid()) @db.Uuid
+  ownerType  OwnerType      @map("owner_type")
+  ownerId    String         @map("owner_id") @db.Uuid
+  token      String         @unique @db.VarChar(512)
+  platform   DevicePlatform
+  userAgent  String?        @map("user_agent") @db.VarChar(255)
+  isActive   Boolean        @default(true) @map("is_active")
+  lastSeenAt DateTime       @default(now()) @map("last_seen_at") @db.Timestamptz
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([ownerType, ownerId])
+  @@map("device_tokens")
+}
+
+model DrugDictionary {
+  id             String   @id @default(uuid()) @db.Uuid
+  drugName       String   @map("drug_name") @db.VarChar(255)
+  normalizedName String   @map("normalized_name") @db.VarChar(255)
+  source         String   @db.VarChar(100)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  requests DrugRequest[]
+
+  @@index([normalizedName])
+  @@map("drug_dictionary")
+}
+
+model AdminUser {
+  id           String    @id @default(uuid()) @db.Uuid
+  fullName     String    @map("full_name") @db.VarChar(100)
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @map("password_hash")
+  role         AdminRole
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_users")
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @db.VarChar(100)
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("system_settings")
+}

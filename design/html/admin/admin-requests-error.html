@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Admin / Drug requests (loading + error) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="requests" data-title="طلبات الأدوية" data-sub="متابعة كل الطلبات وحالاتها كما يراها الخادم" data-search="ابحث برقم الطلب أو اسم الدواء…">
+<template id="top-extra"><span class="btn btn-outline" style="opacity:.5"><i data-i="refresh"></i>بيحدّث…</span></template>
+<main id="content">
+  <div class="row g8 wrap">
+    <span class="chip active">الكل<span class="sk" style="width:34px;height:16px"></span></span><span class="chip">قيد الانتظار<span class="sk" style="width:22px;height:16px"></span></span><span class="chip">تم الرد<span class="sk" style="width:22px;height:16px"></span></span><span class="chip">محجوز<span class="sk" style="width:22px;height:16px"></span></span><span class="chip">مكتمل<span class="sk" style="width:28px;height:16px"></span></span><span class="chip">ملغي<span class="sk" style="width:22px;height:16px"></span></span><span class="chip">منتهي<span class="sk" style="width:22px;height:16px"></span></span>
+    <span class="grow"></span><span class="select"><i data-i="calendar"></i>1 – 31 يناير 2026<i data-i="chevron-down"></i></span>
+  </div>
+  <div class="row g20 top" style="flex:1;min-height:0;align-items:stretch">
+    <div class="col g16 grow">
+      <div class="table">
+        <table><thead><tr><th>رقم الطلب</th><th>الدواء</th><th>وقت الإنشاء</th><th>الردود</th><th>الحالة</th></tr></thead><tbody><tr><td><span class="sk" style="width:70px;height:12px"></span></td><td><span class="sk" style="width:120px;height:12px"></span></td><td><span class="sk" style="width:110px;height:12px"></span></td><td><span class="sk" style="width:30px;height:12px"></span></td><td><span class="sk" style="width:64px;height:22px"></span></td></tr><tr><td><span class="sk" style="width:70px;height:12px"></span></td><td><span class="sk" style="width:120px;height:12px"></span></td><td><span class="sk" style="width:110px;height:12px"></span></td><td><span class="sk" style="width:30px;height:12px"></span></td><td><span class="sk" style="width:64px;height:22px"></span></td></tr></tbody></table>
+        <div class="col center g12 tc" style="padding:48px 40px;border-top:1px solid var(--border)">
+          <span class="tile lg" style="border-radius:50%;background:var(--danger-50);color:var(--danger)"><i data-i="alert-triangle" style="width:26px;height:26px"></i></span>
+          <div class="h3">مقدرناش نحمّل الطلبات</div>
+          <div class="b14 t-muted" style="max-width:440px">الخادم مردّش في الوقت المحدد. البيانات اللي ظاهرة قبل كده ممكن تكون قديمة، فمش هنعرضها لحد ما التحميل ينجح.</div>
+          <div class="box row g10 ltr c12" style="font-family:Consolas,monospace">GET /api/v1/admin/requests · 503 Service Unavailable · 10:02:14</div>
+          <div class="row g10"><span class="btn btn-primary"><i data-i="refresh"></i>إعادة المحاولة</span><span class="btn btn-outline">نسخ تفاصيل الخطأ</span></div>
+        </div>
+      </div>
+      <div class="note info" style="align-items:center"><i data-i="info"></i><span class="grow">لو البحث مرجّعش نتايج هيظهر «مفيش طلبات بالرقم ده» — ده مختلف عن فشل التحميل.</span></div>
+    </div>
+    <div class="card g16" style="width:430px;flex:none">
+      <div class="row top"><div class="col g8 grow"><span class="sk" style="width:70px;height:12px"></span><span class="sk" style="width:180px;height:24px"></span><span class="sk" style="width:240px;height:12px"></span></div><span class="sk" style="width:64px;height:24px"></span></div>
+      <div class="row g8"><div class="box grow col g6"><span class="sk" style="width:80px;height:12px"></span><span class="sk" style="width:110px;height:16px"></span></div><div class="box grow col g6"><span class="sk" style="width:80px;height:12px"></span><span class="sk" style="width:70px;height:16px"></span></div></div>
+      <div class="col g10"><span class="sk" style="width:60px;height:14px"></span><div class="row g10" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px"><span class="sk" style="width:36px;height:36px"></span><div class="col g6 grow"><span class="sk" style="width:150px;height:12px"></span><span class="sk" style="width:220px;height:10px"></span></div><span class="sk" style="width:56px;height:22px"></span></div><div class="row g10" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px"><span class="sk" style="width:36px;height:36px"></span><div class="col g6 grow"><span class="sk" style="width:150px;height:12px"></span><span class="sk" style="width:220px;height:10px"></span></div><span class="sk" style="width:56px;height:22px"></span></div><div class="row g10" style="border:1px solid var(--border);border-radius:12px;padding:10px 12px"><span class="sk" style="width:36px;height:36px"></span><div class="col g6 grow"><span class="sk" style="width:150px;height:12px"></span><span class="sk" style="width:220px;height:10px"></span></div><span class="sk" style="width:56px;height:22px"></span></div></div>
+      <div class="col g12"><span class="sk" style="width:140px;height:14px"></span><div class="row g12"><span class="sk" style="width:10px;height:10px"></span><div class="col g6 grow"><span class="sk" style="width:200px;height:12px"></span><span class="sk" style="width:90px;height:10px"></span></div></div><div class="row g12"><span class="sk" style="width:10px;height:10px"></span><div class="col g6 grow"><span class="sk" style="width:200px;height:12px"></span><span class="sk" style="width:90px;height:10px"></span></div></div><div class="row g12"><span class="sk" style="width:10px;height:10px"></span><div class="col g6 grow"><span class="sk" style="width:200px;height:12px"></span><span class="sk" style="width:90px;height:10px"></span></div></div><div class="row g12"><span class="sk" style="width:10px;height:10px"></span><div class="col g6 grow"><span class="sk" style="width:200px;height:12px"></span><span class="sk" style="width:90px;height:10px"></span></div></div></div>
+      <div class="c12 row g6" style="margin-top:auto"><i data-i="clock" style="width:14px;height:14px"></i>بيحمّل تفاصيل الطلب…</div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

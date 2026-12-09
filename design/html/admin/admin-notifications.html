@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Notifications — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="notifications" data-title="الإشعارات" data-sub="سجل إرسال إشعارات Push والبريد الإلكتروني لكل الطلبات والحسابات" data-search="ابحث برقم الطلب أو المستلم…">
+<main id="content">
+  <div class="row g16">
+    <div class="card grow g4" style="padding:16px 18px"><div class="c12">أُرسلت اليوم</div><div class="h2 num">1,842</div></div>
+    <div class="card grow g4" style="padding:16px 18px"><div class="c12">نسبة التسليم</div><div class="h2 num t-ok">98.6%</div></div>
+    <div class="card grow g4" style="padding:16px 18px"><div class="c12">فُتحت من الإشعار</div><div class="h2 num">61%</div></div>
+    <div class="card grow g4" style="padding:16px 18px;border-color:var(--danger)"><div class="c12">فشلت وتحتاج متابعة</div><div class="h2 num t-danger">3</div></div>
+  </div>
+
+  <div class="row g8">
+    <span class="chip active">الكل</span><span class="chip"><i data-i="bell"></i>Push</span><span class="chip"><i data-i="mail"></i>البريد</span>
+    <span class="chip">فشلت<span class="count">3</span></span>
+    <span class="grow"></span>
+    <span class="select">النوع: الكل<i data-i="chevron-down"></i></span>
+  </div>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>النوع</th><th>المستلم</th><th>القناة</th><th>مرتبط بـ</th><th>الوقت</th><th>الحالة</th><th></th></tr></thead>
+      <tbody>
+        <tr class="hl-danger"><td><div class="row g10"><span class="tile sm bg-danger50"><i data-i="key" style="width:18px;height:18px"></i></span><span class="l14">بيانات دخول صيدلية جديدة</span></div></td><td>صيدلية الفتح</td><td><span class="row g6"><i data-i="mail" style="width:16px;height:16px;color:var(--muted)"></i>البريد</span></td><td class="c12">حساب جديد</td><td>14 يناير · 08:02 ص</td><td><span class="badge b-failed">فشل</span></td><td><span class="btn btn-danger-outline xs"><i data-i="send"></i>إعادة الإرسال</span></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-warn50"><i data-i="inbox" style="width:18px;height:18px"></i></span><span class="l14">طلب جديد</span></div></td><td>6 صيدليات</td><td><span class="row g6"><i data-i="bell" style="width:16px;height:16px;color:var(--muted)"></i>Push + البريد</span></td><td class="ltr tl l13 t-sec">REQ-7F3A</td><td>14 يناير · 09:12 ص</td><td><span class="badge b-completed">تم التسليم</span></td><td></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-sec50"><i data-i="check-circle" style="width:18px;height:18px"></i></span><span class="l14">رد صيدلية على طلبك</span></div></td><td>ياسا جابر</td><td><span class="row g6"><i data-i="bell" style="width:16px;height:16px;color:var(--muted)"></i>Push</span></td><td class="ltr tl l13 t-sec">REQ-7F3A</td><td>14 يناير · 09:14 ص</td><td><span class="badge b-reserved">فُتح</span></td><td></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-primary50"><i data-i="user-check" style="width:18px;height:18px"></i></span><span class="l14">اختارك المريض</span></div></td><td>صيدلية النور</td><td><span class="row g6"><i data-i="bell" style="width:16px;height:16px;color:var(--muted)"></i>Push + البريد</span></td><td class="ltr tl l13 t-sec">REQ-7F3A</td><td>14 يناير · 09:51 ص</td><td><span class="badge b-completed">تم التسليم</span></td><td></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-danger50"><i data-i="timer" style="width:18px;height:18px"></i></span><span class="l14">اقتراب انتهاء الحجز</span></div></td><td>ياسا جابر</td><td><span class="row g6"><i data-i="bell" style="width:16px;height:16px;color:var(--muted)"></i>Push</span></td><td class="ltr tl l13 t-sec">REQ-7F3A</td><td>14 يناير · 11:04 ص</td><td><span class="badge b-pending">مجدول</span></td><td></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-warn50"><i data-i="inbox" style="width:18px;height:18px"></i></span><span class="l14">طلب جديد</span></div></td><td>صيدلية الحياة</td><td><span class="row g6"><i data-i="bell" style="width:16px;height:16px;color:var(--muted)"></i>Push</span></td><td class="ltr tl l13 t-sec">REQ-91C2</td><td>14 يناير · 09:31 ص</td><td><span class="badge b-failed">رمز الجهاز منتهي</span></td><td><span class="c12">وصل بالبريد</span></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-neutral50"><i data-i="x-circle" style="width:18px;height:18px"></i></span><span class="l14">إلغاء طلب</span></div></td><td>صيدلية الشفاء</td><td><span class="row g6"><i data-i="bell" style="width:16px;height:16px;color:var(--muted)"></i>Push</span></td><td class="ltr tl l13 t-sec">REQ-C7A9</td><td>14 يناير · 07:31 ص</td><td><span class="badge b-completed">تم التسليم</span></td><td></td></tr>
+        <tr><td><div class="row g10"><span class="tile sm bg-warn50"><i data-i="star" style="width:18px;height:18px"></i></span><span class="l14">تقييم جديد</span></div></td><td>صيدلية النور</td><td><span class="row g6"><i data-i="mail" style="width:16px;height:16px;color:var(--muted)"></i>البريد</span></td><td class="ltr tl l13 t-sec">REQ-0D4B</td><td>14 يناير · 07:02 ص</td><td><span class="badge b-completed">تم التسليم</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note info"><i data-i="info"></i><span>كل إشعار يحمل رقم الطلب نفسه في Push والبريد، ويفتح نفس الطلب بعد التحقق من الجلسة.</span></div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

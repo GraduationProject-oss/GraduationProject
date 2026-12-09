@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 08 Location &amp; confirm (permission denied) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-phone="">
+<div id="screen">
+  <div style="position:relative;flex:1;min-height:0">
+    <div class="map" style="position:absolute;inset:0;border-radius:0" data-map='[{"k":"me","x":0.5,"y":0.33},{"k":"ph","x":0.27,"y":0.2,"l":"النور"},{"k":"ph","x":0.72,"y":0.24},{"k":"ph","x":0.36,"y":0.42},{"k":"ph","x":0.66,"y":0.4,"l":"الشفاء"},{"k":"ph","x":0.56,"y":0.15},{"k":"ph","x":0.2,"y":0.34},{"k":"off","x":0.9,"y":0.48},{"k":"off","x":0.1,"y":0.08}]'>
+      <div style="position:absolute;left:50%;top:33%;width:290px;height:290px;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed var(--sec);background:rgba(21,154,145,.08);z-index:1"></div>
+    </div>
+    <div style="position:absolute;top:8px;left:16px;right:16px;z-index:3" class="col g10">
+      <div class="row g10"><span class="icbtn" style="border-radius:12px;box-shadow:var(--sh-md)"><i data-i="chevron-right"></i></span><div class="input grow" style="height:40px;box-shadow:var(--sh-md)"><i data-i="map-pin" style="color:var(--sec)"></i><span class="v">حي الكوثر، سوهاج</span></div></div>
+      <div class="note warn" style="box-shadow:var(--sh-md);background:#FFF7EC;border:1px solid #F6D3A3;align-items:center;padding:10px 12px"><i data-i="alert-triangle"></i><div class="col g0 grow"><b style="font-size:13px">إذن الموقع مقفول</b><span>بنستخدم آخر عنوان محفوظ ليك</span></div><span class="btn btn-outline xs" style="color:var(--warn-700);border-color:#F6D3A3">تفعيل</span></div>
+    </div>
+  </div>
+</div>
+<div id="over">
+  <span class="icbtn" style="position:absolute;left:16px;bottom:352px;z-index:6;border-radius:12px;box-shadow:var(--sh-md)"><i data-i="locate"></i></span>
+  <div class="sheet">
+    <span class="grab"></span>
+    <div class="row between"><div class="h3">تأكيد الطلب</div><span class="c12">الخطوة 2 من 2</span></div>
+    <div class="box row g12" style="padding:12px 14px"><span class="tile sm bg-sec50"><i data-i="pill" style="width:18px;height:18px"></i></span><div class="grow"><div class="title ltr tl">Augmentin 1g</div><div class="c12">أموكسيسيلين + كلافولانيك · مكتوب يدويًا</div></div><a class="link">تعديل</a></div>
+    <div class="row g12"><span class="tile sm bg-primary50"><i data-i="map-pin" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">حي الكوثر، سوهاج</div><div class="c12">موقع تقريبي — آخر عنوان محفوظ</div></div><a class="link">تغيير</a></div>
+    <div class="row g12"><span class="tile sm bg-primary50"><i data-i="square-plus" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">هيتبعت لـ 6 صيدليات مفتوحة</div><div class="c12">في نطاق 5 كم من موقعك</div></div></div>
+    <span class="btn btn-secondary lg block"><i data-i="send"></i>إرسال الطلب</span>
+  </div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

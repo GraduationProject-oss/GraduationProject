@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Reviews — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="reviews" data-title="التقييمات" data-sub="تقييمات المرضى للصيدليات بعد إكمال الطلب" data-search="ابحث باسم الصيدلية أو المريض…">
+<main id="content">
+  <div class="row g20 top" style="flex:1;min-height:0">
+    <!-- summary -->
+    <div class="col g20" style="width:360px">
+      <div class="card g14">
+        <div class="h3">ملخص التقييمات</div>
+        <div class="row g16">
+          <div class="col g0 center"><div class="display num">4.5</div><span data-stars="5"></span><div class="c12">من 612 تقييم</div></div>
+          <div class="col g6 grow">
+            <div class="row g8"><span class="c12 num" style="width:12px">5</span><div class="progress grow"><span style="width:68%;background:var(--warn)"></span></div><span class="c12 num" style="width:30px">68%</span></div>
+            <div class="row g8"><span class="c12 num" style="width:12px">4</span><div class="progress grow"><span style="width:19%;background:var(--warn)"></span></div><span class="c12 num" style="width:30px">19%</span></div>
+            <div class="row g8"><span class="c12 num" style="width:12px">3</span><div class="progress grow"><span style="width:7%;background:var(--warn)"></span></div><span class="c12 num" style="width:30px">7%</span></div>
+            <div class="row g8"><span class="c12 num" style="width:12px">2</span><div class="progress grow"><span style="width:4%;background:var(--warn)"></span></div><span class="c12 num" style="width:30px">4%</span></div>
+            <div class="row g8"><span class="c12 num" style="width:12px">1</span><div class="progress grow"><span style="width:2%;background:var(--warn)"></span></div><span class="c12 num" style="width:30px">2%</span></div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row between"><span class="b14">تقييمات بتعليق</span><span class="l14">231</span></div>
+        <div class="row between"><span class="b14">تعليقات مخفية</span><span class="l14">4</span></div>
+      </div>
+      <div class="card g12">
+        <div class="h3">الأعلى تقييمًا</div>
+        <div class="row g10"><span class="av sm navy">صح</span><div class="grow"><div class="l14">صيدلية الحياة</div><div class="c12">52 تقييم</div></div><span class="row g4 l14">4.8<i data-i="star-fill" style="width:16px;height:16px;color:var(--warn)"></i></span></div>
+        <div class="row g10"><span class="av sm navy">صن</span><div class="grow"><div class="l14">صيدلية النور</div><div class="c12">38 تقييم</div></div><span class="row g4 l14">4.6<i data-i="star-fill" style="width:16px;height:16px;color:var(--warn)"></i></span></div>
+        <div class="row g10"><span class="av sm navy">صم</span><div class="grow"><div class="l14">صيدلية د. منى</div><div class="c12">17 تقييم</div></div><span class="row g4 l14">4.4<i data-i="star-fill" style="width:16px;height:16px;color:var(--warn)"></i></span></div>
+      </div>
+      <div class="note info"><i data-i="shield"></i><span>صلاحية <b>SUPPORT</b>: إخفاء التعليق فقط. حذف التقييم نهائيًا متاح لـ SUPER_ADMIN.</span></div>
+    </div>
+
+    <!-- list -->
+    <div class="col g12 grow">
+      <div class="row g8">
+        <span class="chip active">الكل<span class="count">612</span></span>
+        <span class="chip">بتعليق<span class="count">231</span></span>
+        <span class="chip">منخفضة (1–2)<span class="count">37</span></span>
+        <span class="chip">مخفية<span class="count">4</span></span>
+        <span class="grow"></span>
+        <span class="select">كل الصيدليات<i data-i="chevron-down"></i></span>
+      </div>
+
+      <div class="card g10" style="padding:18px 20px">
+        <div class="row g12"><span class="av sm">يج</span><div class="grow"><div class="row g8"><span class="l14">ياسا جابر</span><i data-i="arrow-left" style="width:14px;height:14px;color:var(--muted)"></i><span class="l14 t-sec">صيدلية النور</span></div><div class="c12">14 يناير 2026 · طلب REQ-0D4B · Ventolin Inhaler</div></div><span data-stars="5"></span></div>
+        <div class="b14 t-strong">تعامل ممتاز والدواء كان جاهز أول ما وصلت. شكرًا جدًا.</div>
+        <div class="row g8"><span class="btn btn-ghost xs"><i data-i="eye-hide"></i>إخفاء التعليق</span><span class="btn btn-ghost xs"><i data-i="file-text"></i>عرض الطلب</span></div>
+      </div>
+      <div class="card g10" style="padding:18px 20px;border-color:var(--danger)">
+        <div class="row g12"><span class="av sm">كع</span><div class="grow"><div class="row g8"><span class="l14">كريم عادل</span><i data-i="arrow-left" style="width:14px;height:14px;color:var(--muted)"></i><span class="l14 t-sec">صيدلية الرحمة</span></div><div class="c12">13 يناير 2026 · طلب REQ-B0C4 · Zithromax 500mg</div></div><span data-stars="1"></span></div>
+        <div class="b14 t-strong">وصلت قبل ميعاد انتهاء الحجز وقالوا الدواء خلص. ضيعت مشوار.</div>
+        <div class="row g8"><span class="tag bg-danger50">تقييم منخفض — يحتاج متابعة</span><span class="grow"></span><span class="btn btn-ghost xs"><i data-i="eye-hide"></i>إخفاء التعليق</span><span class="btn btn-soft xs"><i data-i="message-square"></i>تواصل مع الصيدلية</span></div>
+      </div>
+      <div class="card g10" style="padding:18px 20px">
+        <div class="row g12"><span class="av sm">سإ</span><div class="grow"><div class="row g8"><span class="l14">سارة إبراهيم</span><i data-i="arrow-left" style="width:14px;height:14px;color:var(--muted)"></i><span class="l14 t-sec">صيدلية الحياة</span></div><div class="c12">13 يناير 2026 · طلب REQ-77E0 · Cataflam 50mg</div></div><span data-stars="4"></span></div>
+        <div class="b14 t-strong">رد سريع جدًا، بس الزحمة عند الصيدلية كانت كبيرة.</div>
+        <div class="row g8"><span class="btn btn-ghost xs"><i data-i="eye-hide"></i>إخفاء التعليق</span><span class="btn btn-ghost xs"><i data-i="file-text"></i>عرض الطلب</span></div>
+      </div>
+      <div class="card g10" style="padding:18px 20px;background:var(--subtle)">
+        <div class="row g12"><span class="av sm">من</span><div class="grow"><div class="row g8"><span class="l14">منى نبيل</span><i data-i="arrow-left" style="width:14px;height:14px;color:var(--muted)"></i><span class="l14 t-sec">صيدلية الشفاء</span></div><div class="c12">12 يناير 2026 · طلب REQ-8A3F · Glucophage 1000mg</div></div><span data-stars="5"></span></div>
+        <div class="row g8 c12"><i data-i="eye-hide" style="width:16px;height:16px"></i>تعليق مخفي بواسطة أحمد سمير — يحتوي على رقم هاتف شخصي</div>
+        <div class="row g8"><span class="btn btn-ghost xs"><i data-i="eye"></i>إظهار التعليق</span></div>
+      </div>
+      <div class="card g10" style="padding:18px 20px">
+        <div class="row g12"><span class="av sm">مر</span><div class="grow"><div class="row g8"><span class="l14">مريم رضا</span><i data-i="arrow-left" style="width:14px;height:14px;color:var(--muted)"></i><span class="l14 t-sec">صيدلية النور</span></div><div class="c12">12 يناير 2026 · طلب REQ-3E18 · Concor 5mg</div></div><span data-stars="4"></span></div>
+        <div class="c12">بدون تعليق</div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

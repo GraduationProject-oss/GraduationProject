@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharma Finder — Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{background:var(--bg);padding:40px 48px 64px}
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:8px}.hero>div{min-width:0}
+.shot{min-width:0}
+.sec{margin-top:40px}
+.grid{display:grid;gap:28px 24px;margin-top:18px}
+.grid.gw{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.grid.ga{grid-template-columns:repeat(auto-fill,minmax(195px,1fr))}
+.shot{display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none}
+.frame{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--border);background:#fff;box-shadow:var(--sh-md);transition:box-shadow .15s,transform .15s}
+.shot:hover .frame{box-shadow:var(--sh-lg);transform:translateY(-2px)}
+.frame iframe{position:absolute;top:0;right:0;border:0;transform-origin:top right;pointer-events:none}
+.gw .frame{width:360px;height:256px}.gw iframe{width:1440px;height:1024px;transform:scale(.25)}
+.ga .frame{width:195px;height:422px;border-radius:24px}.ga iframe{width:390px;height:844px;transform:scale(.5)}
+.sw{width:28px;height:28px;border-radius:8px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="hero"><span data-logo="52"></span><div><div class="h1">Pharma Finder — كل الشاشات</div><div class="b14 t-muted">نسخة HTML ثابتة من التصميم · لوحة الإدارة (1440×1024) وتطبيق المريض Flutter (390×844) · اضغط على أي شاشة لفتحها بالحجم الكامل</div></div></div>
+<div class="row wrap g16 c12" style="margin-top:14px">
+  <span class="row g6"><span class="sw" style="background:#123B50"></span>Primary #123B50</span>
+  <span class="row g6"><span class="sw" style="background:#159A91"></span>Secondary #159A91</span>
+  <span class="row g6"><span class="sw" style="background:#EAF4F4"></span>Background #EAF4F4</span>
+  <span class="row g6"><span class="sw" style="background:#D9534F"></span>Danger #D9534F</span>
+  <span class="row g6"><span class="sw" style="background:#F0A54A"></span>Warning #F0A54A</span>
+  <span class="grow"></span>
+  <span>46 شاشة · Web: دخول + صيدلية + إدارة · App: Flutter</span>
+</div>
+
+<div class="sec"><div class="row g10"><span class="tile sm bg-primary50"><i data-i="lock" style="width:18px;height:18px"></i></span><div class="h2">الدخول والصلاحيات — Web</div><span class="tag bg-subtle t-muted">5 شاشات</span></div>
+<div class="grid gw" id="auth"></div></div>
+
+<div class="sec"><div class="row g10"><span class="tile sm bg-sec50"><i data-i="square-plus" style="width:18px;height:18px"></i></span><div class="h2">لوحة الصيدلية — Web</div><span class="tag bg-subtle t-muted">6 شاشات</span></div>
+<div class="grid gw" id="pharmacy"></div></div>
+
+<div class="sec"><div class="row g10"><span class="tile sm bg-primary50"><i data-i="layout-dashboard" style="width:18px;height:18px"></i></span><div class="h2">لوحة الإدارة — Web</div><span class="tag bg-subtle t-muted">9 شاشات</span></div>
+<div class="grid gw" id="web"></div></div>
+
+<div class="sec"><div class="row g10"><span class="tile sm bg-sec50"><i data-i="smartphone" style="width:18px;height:18px"></i></span><div class="h2">تطبيق المريض — Flutter</div><span class="tag bg-subtle t-muted">26 شاشة</span></div>
+<div class="grid ga" id="app"></div></div>
+
+<script>
+const WEB=[['admin-dashboard','لوحة التحكم'],['admin-users','المستخدمون · تعليق حساب'],['admin-pharmacies','الصيدليات · إنشاء حساب'],['admin-requests','طلبات الأدوية · تفاصيل الطلب'],['admin-reviews','التقييمات'],['admin-analytics','التحليلات والتقارير'],['admin-notifications','سجل الإشعارات'],['admin-settings','الإعدادات'],['admin-requests-error','طلبات الأدوية · تحميل وفشل']];
+const APP=[['m01-onboarding','البداية'],['m02-sign-in','تسجيل الدخول'],['m03-register','إنشاء حساب · رقم مكرر'],['m04-home','الرئيسية'],['m05-search','البحث · تصحيح الاسم'],['m06-prescription','الروشتة · نتيجة القراءة'],['m07-ocr-failed','فشل قراءة الروشتة'],['m08-location','الموقع وتأكيد الطلب'],['m09-pending','الطلب قيد الانتظار'],['m10-responses','ردود الصيدليات'],['m11-reserved','الطلب محجوز'],['m12-complete-confirm','تأكيد الاستلام'],['m13-cancel-confirm','إلغاء الحجز'],['m14-rating','تقييم الصيدلية'],['m15-my-requests','طلباتي'],['m16-profile','حسابي · بريد مكرر'],['m17-notifications','الإشعارات'],['m18-forgot-password','استرجاع كلمة المرور'],['m19-suspended','دخول · حساب موقوف'],['m20-google-cancelled','دخول · إلغاء جوجل'],['m21-session-expired','انتهاء الجلسة'],['m22-camera-denied','إذن الكاميرا مرفوض'],['m23-whatsapp-missing','واتساب مش متسطب'],['m24-profile-save-failed','حسابي · فشل الحفظ'],['m25-responses-map','الردود على الخريطة'],['m26-rating-success','تم إرسال التقييم']];
+const AUTH=[['auth-sign-in','تسجيل الدخول'],['auth-session-expired','انتهاء الجلسة'],['auth-access-denied','غير مسموح بالدخول (403)'],['auth-first-sign-in','أول دخول للصيدلية · كلمة مرور جديدة'],['auth-first-setup','أول دخول للصيدلية · البيانات والمواعيد']];
+const PH=[['ph-inbox','الطلبات الواردة · الرد على طلب'],['ph-active','الردود النشطة'],['ph-history','سجل الطلبات'],['ph-profile','الملف ومواعيد العمل'],['ph-notifications','الإشعارات'],['ph-inbox-empty','الطلبات الواردة · فاضية']];
+const card=(dir,f,t,i)=>'<a class="shot" href="'+dir+'/'+f+'.html" target="_blank"><div class="frame"><iframe src="'+dir+'/'+f+'.html" loading="lazy" tabindex="-1"></iframe></div><div class="row g6"><span class="cs12 t-sec ltr">'+String(i+1).padStart(2,'0')+'</span><span class="l14">'+t+'</span></div></a>';
+document.getElementById('auth').innerHTML=AUTH.map((x,i)=>card('auth',x[0],x[1],i)).join('');
+document.getElementById('pharmacy').innerHTML=PH.map((x,i)=>card('pharmacy',x[0],x[1],i)).join('');
+document.getElementById('web').innerHTML=WEB.map((x,i)=>card('admin',x[0],x[1],i)).join('');
+document.getElementById('app').innerHTML=APP.map((x,i)=>card('mobile',x[0],x[1],i)).join('');
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

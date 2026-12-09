@@ -173,6 +173,18 @@ Every change below comes from a task in the plan, not from a new product idea.
 | `ADMIN_USERS` and `SYSTEM_SETTINGS` exist in the model | Admin roles govern access, and the service area, radius, and request timeout are settings, not code | BE-02, BE-12, README product decisions |
 | `DRUG_DICTIONARY` gains `source` | A dictionary must be reproducible and versioned, so the record says which source and version produced it | AI-02, DEC-02 |
 
+### Added during BE-02 implementation
+
+These columns are in `backend/prisma/schema.prisma` but not in the diagram above. Each fills a gap a task requires.
+
+| Change | Why | Source |
+|---|---|---|
+| `PHARMACIES` gains `password_hash` | Pharmacies sign in with credentials the admin issues; the ERD had nowhere to store them | BE-03, BE-04, WEB-03 |
+| `DRUG_REQUESTS` gains `idempotency_key` (unique, nullable) | A retried `POST /api/requests` with the same `Idempotency-Key` must return the existing request | BE-06, state-machine T1 |
+| `DRUG_REQUESTS` gains `first_response_at` | The average-response-time metric needs the first valid response time even after later responses expire | BE-08, BE-12 |
+| `DRUG_REQUESTS` gains `dictionary_id` FK (nullable) | Implements the `DRUG_DICTIONARY matches DRUG_REQUESTS` relation in the diagram | BE-05 |
+| Every table has RLS enabled with no policies | The database is hosted on Supabase, whose REST API would otherwise expose the `public` schema; the API connects as the owner and is unaffected | BE-13 |
+
 ## Constraints that are not visible in the diagram
 
 - `PHARMACY_RESPONSES` is unique on `(request_id, pharmacy_id)`.

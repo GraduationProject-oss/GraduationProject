@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharmacy / Notifications — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.nt{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;position:relative}
+.nt+.nt{border-top:1px solid var(--border)}
+.nt .tile i{width:20px;height:20px}
+.nt.un{background:#F5FBFA}
+.nt.un::after{content:"";position:absolute;right:8px;top:24px;width:6px;height:6px;border-radius:50%;background:var(--sec)}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--border)}
+.ch .tile i{width:18px;height:18px}
+</style>
+</head>
+<body data-web="pharmacy" data-active="notifications" data-title="الإشعارات" data-sub="كل تنبيهات الطلبات والحجوزات والتقييمات">
+<template id="top-extra"><span class="btn btn-outline"><i data-i="check"></i>تعليم الكل كمقروء</span></template>
+<main id="content">
+  <div class="row g20 top" style="flex:1;min-height:0;align-items:stretch">
+    <div class="col g16 grow">
+      <div class="row g8"><span class="chip active">الكل<span class="count">24</span></span><span class="chip">غير مقروءة<span class="count">3</span></span><span class="chip">طلبات جديدة</span><span class="chip">الحجوزات</span><span class="chip">التقييمات</span></div>
+      <div class="c12" style="font-weight:600">النهارده · 14 يناير</div>
+      <div class="card g0" style="padding:0;overflow:hidden;margin-top:-6px">
+        <div class="nt un"><span class="tile bg-primary50"><i data-i="user-check"></i></span><div class="grow"><div class="l14">المريض اختار عرضك على <span class="ltr" style="unicode-bidi:isolate">REQ-7F3A · Augmentin 1g</span></div><div class="c12">جهّز الدواء — الحجز ساري لحد 11:14 ص.</div><div class="row g8 c12" style="margin-top:4px"><span>09:51 ص</span>·<span class="row g4"><i data-i="bell" style="width:12px;height:12px"></i>Push</span><span class="row g4"><i data-i="mail" style="width:12px;height:12px"></i>بريد</span></div></div><span class="btn btn-soft sm">فتح الطلب</span></div>
+        <div class="nt un"><span class="tile bg-neutral50"><i data-i="x-circle"></i></span><div class="grow"><div class="l14">المريض ألغى طلب <span class="ltr" style="unicode-bidi:isolate">REQ-C7A9 · Euthyrox 100mcg</span></div><div class="c12">عرضك اتشال من الردود النشطة.</div><div class="row g8 c12" style="margin-top:4px"><span>09:48 ص</span>·<span class="row g4"><i data-i="bell" style="width:12px;height:12px"></i>Push</span></div></div><span class="btn btn-outline sm">فتح الطلب</span></div>
+        <div class="nt un"><span class="tile bg-warn50"><i data-i="inbox"></i></span><div class="grow"><div class="l14">طلب جديد: <span class="ltr" style="unicode-bidi:isolate">Panadol Extra</span> · مع صورة روشتة</div><div class="c12">REQ-91C2 · على بعد 650 م · حي الكوثر</div><div class="row g8 c12" style="margin-top:4px"><span>09:31 ص</span>·<span class="row g4"><i data-i="bell" style="width:12px;height:12px"></i>Push</span><span class="row g4"><i data-i="mail" style="width:12px;height:12px"></i>بريد</span></div></div><span class="btn btn-secondary sm">رد دلوقتي</span></div>
+        <div class="nt"><span class="tile bg-danger50"><i data-i="timer"></i></span><div class="grow"><div class="l14">عرضك على <span class="ltr" style="unicode-bidi:isolate">REQ-5E21 · Nexium 40mg</span> انتهى</div><div class="c12">المريض مختارش أي صيدلية خلال 30 دقيقة.</div><div class="row g8 c12" style="margin-top:4px"><span>07:50 ص</span></div></div><span class="btn btn-outline sm">فتح الطلب</span></div>
+        <div class="nt"><span class="tile bg-neutral50"><i data-i="users"></i></span><div class="grow"><div class="l14">المريض اختار صيدلية تانية لطلب <span class="ltr" style="unicode-bidi:isolate">REQ-0D4B · Ventolin</span></div><div class="c12">الطلب اتقفل عندك.</div><div class="row g8 c12" style="margin-top:4px"><span>06:40 ص</span></div></div><span class="btn btn-outline sm">فتح الطلب</span></div>
+      </div>
+      <div class="c12" style="font-weight:600">أمس · 13 يناير</div>
+      <div class="card g0" style="padding:0;overflow:hidden;margin-top:-6px">
+        <div class="nt"><span class="tile bg-warn50"><i data-i="star"></i></span><div class="grow"><div class="row g8"><span class="l14">تقييم جديد على <span class="ltr" style="unicode-bidi:isolate">REQ-8A3F</span></span><span data-stars="5"></span></div><div class="c12">«الدواء كان جاهز أول ما وصلت، شكرًا.» — منى ع.</div><div class="row g8 c12" style="margin-top:4px"><span>10:20 م</span></div></div><span class="btn btn-outline sm">عرض التقييم</span></div>
+      </div>
+    </div>
+
+    <div class="col g16" style="width:400px;flex:none">
+      <div class="card g8" style="padding:22px">
+        <div class="title">قنوات الإشعارات</div>
+        <div class="c12" style="margin-bottom:4px">الطلبات بتظهر في الصفحة دايمًا، حتى لو الإشعارات مقفولة.</div>
+        <div class="ch"><span class="tile sm bg-danger50"><i data-i="bell"></i></span><div class="grow"><div class="l14">إشعارات المتصفح (Push)</div><div class="c12 t-danger">الإذن مرفوض من المتصفح</div></div><span class="btn btn-soft xs">تفعيل</span></div>
+        <div class="ch"><span class="tile sm bg-sec50"><i data-i="mail"></i></span><div class="grow"><div class="l14">البريد الإلكتروني</div><div class="c12 ltr" style="text-align:right">alnour.pharmacy@example.com</div></div><span class="toggle on"></span></div>
+        <div class="ch"><span class="tile sm bg-sec50"><i data-i="activity"></i></span><div class="grow"><div class="l14">صوت مع الطلب الجديد</div><div class="c12">وانت فاتح اللوحة</div></div><span class="toggle on"></span></div>
+      </div>
+
+      <div class="card g12" style="padding:22px">
+        <div class="title">الأجهزة المسجّلة</div>
+        <div class="row g12"><span class="tile sm bg-subtle t-muted"><i data-i="globe" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">Chrome · Windows</div><div class="c12">الجهاز ده · محتاج إذن الإشعارات</div></div><span class="badge b-failed">مرفوض</span></div>
+        <div class="divider"></div>
+        <div class="row g12"><span class="tile sm bg-subtle t-muted"><i data-i="smartphone" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">Chrome · Android</div><div class="c12">آخر تجديد للتوكن 12 يناير</div></div><span class="badge b-active">نشط</span></div>
+      </div>
+
+      <div class="note info"><i data-i="info"></i><span>لما تفتح إشعار من الموبايل أو البريد، هنتأكد إنك داخل الأول وبعدين نوديك على الطلب نفسه.</span></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

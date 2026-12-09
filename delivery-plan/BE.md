@@ -16,6 +16,8 @@ Write an OpenAPI contract or equivalent request collection for the documented en
 
 ### BE-02 · Design the data model and request states
 
+> **Status:** ✅ Done — `backend/prisma/schema.prisma` follows erd.md; the init migration (with CHECK constraints) and the RLS migration run on an empty PostgreSQL; `npm run db:seed` (re-runnable) links a patient, a request with two responses, a completed request with its selected pharmacy, and a review. Service area, radius, and timeout live in `system_settings`. Applied and seeded on the team Supabase project (eu-west-1) on 2026-12-09; all 12 tables have RLS on. To apply to another database: `npm run db:deploy && npm run db:seed`.
+
 Set up PostgreSQL, Prisma, and Express modules for accounts, pharmacies, requests, responses, reviews, notifications, analytics, and medications. Integrate AdminUsers, SystemSettings, and weekly schedules. Store the location at submission and an image reference, support pharmacy and Google authentication, and distinguish response expiration from request expiration.
 
 **Acceptance criteria** Migrations run on an empty database. Seed data from Sohag links a patient, request, two responses, selected pharmacy, and review. The service area is configurable for expansion to other cities and governorates.
@@ -25,6 +27,8 @@ Set up PostgreSQL, Prisma, and Express modules for accounts, pharmacies, request
 ## Phase 2 — Accounts and Profiles
 
 ### BE-03 · Implement accounts, authorization, and profiles
+
+> **Status:** 🟡 Started — JWT `authenticate` middleware, `requireRole` guard, and the TOKEN_EXPIRED/UNAUTHORIZED errors exist. Register, login, Google, refresh, and profile endpoints are not built yet.
 
 Implement register, login, Google sign-in, and profile GET and PUT. Support patient email or phone with a password and Google sign-in, issued pharmacy credentials, and admin accounts. Normalize identifiers and enforce uniqueness, bcrypt, JWT, role, record ownership, and active account checks.
 
@@ -111,6 +115,8 @@ Serve admin data for requests, reviews, notifications, settings, and analytics u
 **Reference** BRD §9 and success metrics, UC-11, Technical Design §7
 
 ### BE-13 · Secure, measure, deploy, and operate the services
+
+> **Status:** 🟡 Started — Helmet, CORS allow-list, rate limiting in the contract error shape, zod body validation, request IDs, and `GET /api/health` are in place. Deployment, HTTPS, and latency measurement are not done.
 
 Configure HTTPS, CORS, Helmet, rate limiting, input validation, and sanitization. Deploy Express on Render or a VPS with cloud PostgreSQL and connect FastAPI, Cloudinary, FCM, and email. Agree on load and the measurement window, then test API and search latency and record OCR latency separately.
 

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharmacy / History — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.kpi{flex:1;padding:16px 20px;gap:6px}.kpi .tile i{width:20px;height:20px}</style>
+</head>
+<body data-web="pharmacy" data-active="history" data-title="سجل الطلبات" data-sub="كل الطلبات اللي وصلتك ورديت عليها">
+<template id="top-extra"><span class="btn btn-outline"><i data-i="download"></i>تصدير CSV</span></template>
+<main id="content">
+  <div class="row g16">
+    <div class="card kpi"><div class="row between"><span class="c12">ردودك في يناير</span><span class="tile sm bg-sec50"><i data-i="send"></i></span></div><div class="row g8"><span class="stat">214</span><span class="c12 row g4 t-ok"><i data-i="trending-up" style="width:14px;height:14px"></i>18%</span></div></div>
+    <div class="card kpi"><div class="row between"><span class="c12">المرضى اختاروك</span><span class="tile sm bg-primary50"><i data-i="user-check"></i></span></div><div class="row g8"><span class="stat">82</span><span class="c12">38% من ردودك</span></div></div>
+    <div class="card kpi"><div class="row between"><span class="c12">متوسط سرعة الرد</span><span class="tile sm bg-warn50"><i data-i="timer"></i></span></div><div class="row g8"><span class="stat">3.2</span><span class="c12">دقيقة</span></div></div>
+    <div class="card kpi"><div class="row between"><span class="c12">تقييم الصيدلية</span><span class="tile sm bg-warn50"><i data-i="star"></i></span></div><div class="row g8"><span class="stat">4.8</span><span data-stars="5"></span><span class="c12">(126)</span></div></div>
+  </div>
+
+  <div class="row g12">
+    <div class="input" style="width:220px"><i data-i="search"></i><span class="v ph">رقم الطلب أو الدواء…</span></div>
+    <span class="chip active">الكل<span class="count">214</span></span>
+    <span class="chip">مكتمل<span class="count">82</span></span>
+    <span class="chip">اختار صيدلية تانية<span class="count">61</span></span>
+    <span class="chip">انتهى عرضك<span class="count">39</span></span>
+    <span class="chip">ألغاه المريض<span class="count">14</span></span>
+    <span class="grow"></span>
+    <span class="select"><i data-i="calendar"></i>يناير 2026<i data-i="chevron-down"></i></span>
+  </div>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>التاريخ</th><th>رقم الطلب</th><th>الدواء</th><th>ردك</th><th>النتيجة</th><th>تقييم المريض</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>14 يناير · 06:52 ص</td><td class="strong ltr tl">REQ-C7A9</td><td class="strong ltr tl">Euthyrox 100mcg</td><td>متوفر · 4 ساعات</td><td><span class="badge b-cancelled">ألغاه المريض</span></td><td class="c12">—</td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>14 يناير · 07:20 ص</td><td class="strong ltr tl">REQ-5E21</td><td class="strong ltr tl">Nexium 40mg</td><td>متوفر · 30 دقيقة</td><td><span class="badge b-expired">انتهى عرضك</span></td><td class="c12">—</td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>14 يناير · 06:05 ص</td><td class="strong ltr tl">REQ-0D4B</td><td class="strong ltr tl">Ventolin Inhaler</td><td>متوفر · ساعة</td><td><span class="badge b-closed">اختار صيدلية تانية</span></td><td class="c12">—</td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>13 يناير · 11:52 م</td><td class="strong ltr tl">REQ-1B0E</td><td class="strong ltr tl">Mixtard 30 Insulin</td><td><span class="tag bg-subtle t-muted">غير متوفر</span></td><td><span class="badge b-closed">مغلق</span></td><td class="c12">—</td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr class="hl"><td>13 يناير · 08:44 م</td><td class="strong ltr tl">REQ-8A3F</td><td class="strong ltr tl">Glucophage 1000mg</td><td>متوفر · ساعتين</td><td><span class="badge b-completed">مكتمل</span></td><td><span data-stars="5"></span></td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>13 يناير · 01:33 م</td><td class="strong ltr tl">REQ-77E0</td><td class="strong ltr tl">Cataflam 50mg</td><td>متوفر · ساعة</td><td><span class="badge b-completed">مكتمل</span></td><td><span data-stars="4"></span></td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>12 يناير · 07:10 م</td><td class="strong ltr tl">REQ-3D19</td><td class="strong ltr tl">Concor 5mg</td><td>متوفر · 24 ساعة</td><td><span class="badge b-completed">مكتمل</span></td><td><span data-stars="5"></span></td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>12 يناير · 02:25 م</td><td class="strong ltr tl">REQ-6E02</td><td class="strong ltr tl">Omez 20mg</td><td><span class="tag bg-subtle t-muted">غير متوفر</span></td><td><span class="badge b-closed">مغلق</span></td><td class="c12">—</td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>12 يناير · 11:02 ص</td><td class="strong ltr tl">REQ-9F44</td><td class="strong ltr tl">Augmentin 625mg</td><td>متوفر · 30 دقيقة</td><td><span class="badge b-expired">انتهى عرضك</span></td><td class="c12">—</td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+        <tr><td>11 يناير · 09:48 م</td><td class="strong ltr tl">REQ-A210</td><td class="strong ltr tl">Lipitor 20mg</td><td>متوفر · ساعتين</td><td><span class="badge b-completed">مكتمل</span></td><td><span data-stars="4"></span></td><td><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></td></tr>
+      </tbody>
+    </table>
+    <div class="foot"><span class="c12">عرض 1–10 من 214</span><span class="grow"></span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="c12">…</span><span class="pg">22</span><span class="icbtn sm"><i data-i="chevron-left"></i></span></div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

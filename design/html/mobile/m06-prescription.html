@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 06 Prescription (OCR result) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-phone="white">
+<div id="screen">
+  <div class="appbar"><span class="icbtn"><i data-i="chevron-right"></i></span><div class="grow"><div class="h3">صورة الروشتة</div><div class="c12">الخطوة 1 من 2 · اختيار الدواء</div></div></div>
+  <div class="row g6" style="padding:0 20px 4px;flex:none"><span class="grow" style="height:4px;border-radius:2px;background:var(--sec)"></span><span class="grow" style="height:4px;border-radius:2px;background:var(--border)"></span></div>
+  <div class="mbody" style="padding:10px 20px 8px;gap:12px">
+    <div class="row g12">
+      <div style="width:84px;height:104px;border-radius:12px;background:#FBFAF5;border:1px solid var(--border);position:relative;overflow:hidden;flex:none;box-shadow:var(--sh-sm)">
+        <svg width="84" height="104" viewBox="0 0 96 120"><text x="10" y="20" font-size="13" font-family="serif" font-style="italic" fill="#123B50">Rx</text><path d="M10 34c10-3 22 2 34-1s18 1 30-2" stroke="#3D5A6C" stroke-width="1.6" fill="none"/><path d="M10 52c14-2 20 2 36-1s14 2 26-1" stroke="#3D5A6C" stroke-width="1.6" fill="none"/><path d="M10 70c9-2 24 1 32-2s16 2 20 0" stroke="#3D5A6C" stroke-width="1.6" fill="none"/><path d="M50 98c6-6 12 4 18-2s10 3 16-3" stroke="#123B50" stroke-width="1.4" fill="none"/><rect x="6" y="44" width="84" height="16" rx="4" fill="#159A91" fill-opacity=".14" stroke="#159A91" stroke-width="1.2"/></svg>
+      </div>
+      <div class="col g6 grow">
+        <span class="badge b-completed" style="align-self:flex-start"><i data-i="check" style="width:14px;height:14px"></i>تمت القراءة</span>
+        <div class="title">لقينا 3 أدوية في الروشتة</div>
+        <div class="c12">اختار دواء واحد للطلب ده. تقدر تعمل طلب تاني لأي دواء بعد كده.</div>
+      </div>
+    </div>
+
+    <div class="col g6">
+      <div class="c12" style="font-weight:600">النص المقروء</div>
+      <div class="box ltr tl" style="font-family:Consolas,monospace;font-size:12px;line-height:18px;padding:8px 12px;color:var(--body)">Rx<br>Concor 5mg &nbsp;1×1 after breakfast<br>Augmentin 1g &nbsp;1×2 for 7 days<br>Omez 20mg &nbsp;1×1 before meals</div>
+    </div>
+
+    <div class="col g8">
+      <div class="c12" style="font-weight:600">اختار الدواء</div>
+      <div class="row g12 card" style="padding:10px 14px;border:1.5px solid var(--sec);background:var(--sec-50);gap:12px"><span class="radio on"></span><div class="grow"><div class="l14 ltr tl">Concor 5mg</div><div class="c12">بيسوبرولول · قرص يوميًا بعد الفطار</div></div><span class="tag" style="background:#fff;color:var(--sec-700)">مختار</span></div>
+      <div class="row g12 card" style="padding:10px 14px;gap:12px"><span class="radio"></span><div class="grow"><div class="l14 ltr tl">Augmentin 1g</div><div class="c12">أموكسيسيلين + كلافولانيك · مرتين يوميًا</div></div></div>
+      <div class="row g12 card" style="padding:10px 14px;gap:12px"><span class="radio"></span><div class="grow"><div class="l14 ltr tl">Omez 20mg</div><div class="c12">أوميبرازول · قبل الأكل</div></div></div>
+    </div>
+    <div class="row g8 c12"><span class="check on" style="width:18px;height:18px"><i data-i="check" style="width:12px;height:12px"></i></span>إرفاق صورة الروشتة مع الطلب عشان الصيدلي يراجعها</div>
+  </div>
+  <div class="mfoot"><span class="btn btn-primary lg block">التالي: تحديد الموقع<i data-i="arrow-left"></i></span></div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

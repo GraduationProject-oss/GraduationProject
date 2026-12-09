@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Users — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="users" data-title="المستخدمون" data-sub="إدارة حسابات المرضى والصيدليات والمشرفين" data-search="off">
+<template id="top-extra"><span class="btn btn-outline"><i data-i="download"></i>تصدير</span></template>
+<main id="content">
+  <div class="row g12">
+    <div class="input" style="width:360px"><i data-i="search"></i><span class="v ph">ابحث بالاسم أو البريد أو رقم الهاتف…</span></div>
+    <span class="chip active">الكل<span class="count">3,482</span></span>
+    <span class="chip">مرضى<span class="count">3,428</span></span>
+    <span class="chip">صيدليات<span class="count">48</span></span>
+    <span class="chip">إدارة<span class="count">6</span></span>
+    <span class="grow"></span>
+    <span class="select">الحالة: الكل<i data-i="chevron-down"></i></span>
+    <span class="select">الأحدث أولًا<i data-i="chevron-down"></i></span>
+  </div>
+
+  <div class="note err" style="align-items:center;font-size:14px;font-weight:500">
+    <i data-i="ban"></i><span class="grow">تم إيقاف حساب <b>محمود علي حسن</b>. لن يتمكن من تسجيل الدخول أو إنشاء طلبات حتى تعيد تفعيله.</span>
+    <span class="btn btn-ghost sm" style="color:var(--danger-700)"><i data-i="refresh"></i>تراجع</span>
+  </div>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>المستخدم</th><th>الدور</th><th>رقم الهاتف</th><th>تاريخ التسجيل</th><th>آخر نشاط</th><th>الحالة</th><th style="width:190px">الإجراءات</th></tr></thead>
+      <tbody>
+        <tr><td><div class="row g10"><span class="av sm">يج</span><div><div class="l14">ياسا جابر</div><div class="c12">patient@example.com</div></div></div></td><td><span class="tag bg-sec50">مريض</span></td><td class="ltr tl num">+20 100 000 0001</td><td>2 يناير 2026</td><td>منذ 5 دقائق</td><td><span class="badge b-active">نشط</span></td><td><div class="row g6"><span class="btn btn-danger-outline sm"><i data-i="ban"></i>إيقاف</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صن</span><div><div class="l14">صيدلية النور</div><div class="c12">pharmacy.alnour@example.com</div></div></div></td><td><span class="tag bg-primary50">صيدلية</span></td><td class="ltr tl num">+20 100 000 0101</td><td>28 ديسمبر 2025</td><td>منذ دقيقة</td><td><span class="badge b-active">نشط</span></td><td><div class="row g6"><span class="btn btn-danger-outline sm"><i data-i="ban"></i>إيقاف</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr class="hl-danger"><td><div class="row g10"><span class="av sm">مع</span><div><div class="l14">محمود علي حسن</div><div class="c12">m.ali@example.com</div></div></div></td><td><span class="tag bg-sec50">مريض</span></td><td class="ltr tl num">+20 100 000 0044</td><td>11 ديسمبر 2025</td><td>منذ 3 أيام</td><td><span class="badge b-suspended">موقوف</span></td><td><div class="row g6"><span class="btn btn-soft sm"><i data-i="refresh"></i>إعادة التفعيل</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr><td><div class="row g10"><span class="av sm">سإ</span><div><div class="l14">سارة إبراهيم</div><div class="c12">sara.i@example.com</div></div></div></td><td><span class="tag bg-sec50">مريض</span></td><td class="ltr tl num">+20 100 000 0087</td><td>9 يناير 2026</td><td>أمس</td><td><span class="badge b-active">نشط</span></td><td><div class="row g6"><span class="btn btn-danger-outline sm"><i data-i="ban"></i>إيقاف</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صش</span><div><div class="l14">صيدلية الشفاء</div><div class="c12">alshefa@example.com</div></div></div></td><td><span class="tag bg-primary50">صيدلية</span></td><td class="ltr tl num">+20 100 000 0102</td><td>28 ديسمبر 2025</td><td>منذ ساعة</td><td><span class="badge b-active">نشط</span></td><td><div class="row g6"><span class="btn btn-danger-outline sm"><i data-i="ban"></i>إيقاف</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr><td><div class="row g10"><span class="av sm" style="background:var(--warn-50);color:var(--warn-700)">أس</span><div><div class="l14">أحمد سمير</div><div class="c12">admin@example.com</div></div></div></td><td><span class="tag bg-warn50">مشرف عام</span></td><td class="ltr tl num">+20 100 000 0900</td><td>1 ديسمبر 2025</td><td>الآن</td><td><span class="badge b-active">نشط</span></td><td><span class="c12">حسابك</span></td></tr>
+        <tr><td><div class="row g10"><span class="av sm">من</span><div><div class="l14">منى نبيل</div><div class="c12">mona.n@example.com</div></div></div></td><td><span class="tag bg-sec50">مريض</span></td><td class="ltr tl num">+20 100 000 0131</td><td>5 يناير 2026</td><td>منذ أسبوع</td><td><span class="badge b-active">نشط</span></td><td><div class="row g6"><span class="btn btn-danger-outline sm"><i data-i="ban"></i>إيقاف</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صف</span><div><div class="l14">صيدلية الفتح</div><div class="c12">alfath@example.com</div></div></div></td><td><span class="tag bg-primary50">صيدلية</span></td><td class="ltr tl num">+20 100 000 0109</td><td>3 يناير 2026</td><td>لم يسجّل الدخول بعد</td><td><span class="badge b-suspended">موقوف</span></td><td><div class="row g6"><span class="btn btn-soft sm"><i data-i="refresh"></i>إعادة التفعيل</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+        <tr><td><div class="row g10"><span class="av sm">كع</span><div><div class="l14">كريم عادل</div><div class="c12">karim.a@example.com</div></div></div></td><td><span class="tag bg-sec50">مريض</span></td><td class="ltr tl num">+20 100 000 0156</td><td>12 يناير 2026</td><td>منذ يومين</td><td><span class="badge b-active">نشط</span></td><td><div class="row g6"><span class="btn btn-danger-outline sm"><i data-i="ban"></i>إيقاف</span><span class="icbtn sm"><i data-i="more-vertical"></i></span></div></td></tr>
+      </tbody>
+    </table>
+    <div class="foot"><span class="c12">عرض 1–9 من 3,482 مستخدم</span><span class="grow"></span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="c12">…</span><span class="pg">387</span><span class="icbtn sm"><i data-i="chevron-left"></i></span></div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

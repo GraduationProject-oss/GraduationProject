@@ -8,7 +8,7 @@ The five phases are already defined in `delivery-plan/README.md`, with the work 
 
 | Phase | Milestone name | Tasks in this phase | Target date | Estimate | Status |
 |---|---|---|---|---|---|
-| 1 | Contracts and design signed off | UX-01–02, BE-01–02, AI-01–02, WEB-01–02, FL-01–02 | `TODO(team)` | `TODO(team)` | Not started |
+| 1 | Contracts and design signed off | UX-01–02, BE-01–02, AI-01–02, WEB-01–02, FL-01–02 | `TODO(team)` | `TODO(team)` | In progress (BE-02 done; WEB-01, WEB-02 started) |
 | 2 | Accounts and profiles working end to end | UX-03–04, BE-03–04, WEB-03–04, FL-03–04, AI-03–04 | `TODO(team)` | `TODO(team)` | Not started |
 | 3 | A request reaches a pharmacy and both channels fire | UX-05–06, FL-05–07, WEB-05–06, BE-05–07, AI-05–06 | `TODO(team)` | `TODO(team)` | Not started |
 | 4 | Responses, reservation, completion, cancellation, expiry | UX-07–08, WEB-07–08, FL-08–10, BE-08–11, AI-07 | `TODO(team)` | `TODO(team)` | Not started |

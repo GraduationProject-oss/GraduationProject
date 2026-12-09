@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Web / Pharmacy first sign-in (2 · profile) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.dy{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border)}.dy .nm{width:70px;font-weight:600;font-size:13px;color:var(--text)}.dy .input{height:36px;width:110px;font-size:13px}.dy .input i{width:14px;height:14px}</style>
+</head>
+<body>
+<div class="web" style="align-items:center;justify-content:center;flex-direction:column;gap:20px">
+  <div class="row g12"><span data-logo="36"></span><div class="title">Pharma Finder</div></div>
+  <div class="card g20" style="width:1040px;padding:32px 40px;box-shadow:var(--sh-lg);border:none">
+    <div class="row g24"><div class="col g4" style="width:420px;flex:none"><div class="h2">كمّل بيانات الصيدلية</div><div class="b14 t-muted">المرضى هيشوفوا البيانات دي بعد ما ترد على طلباتهم. تقدر تعدّلها بعدين من «الملف ومواعيد العمل».</div></div><div class="grow"><div class="steps" style="width:100%"><span class="st done"><b>✓</b>كلمة مرور جديدة</span><span class="ln" style="background:var(--sec)"></span><span class="st on"><b>2</b>بيانات الصيدلية</span></div></div></div>
+    <div class="divider"></div>
+    <div class="row g32 top">
+      <div class="col g14 grow">
+        <div class="row g12"><div class="field grow"><label>رقم التليفون</label><div class="input"><i data-i="phone"></i><span class="v ltr tl">093 234 5678</span></div></div><div class="field grow"><label>رقم الواتساب</label><div class="input focus"><i data-i="whatsapp"></i><span class="v ltr tl">+20 101 234 5678</span></div></div></div>
+        <div class="field"><label>العنوان</label><div class="input"><i data-i="map-pin"></i><span class="v">شارع الجمهورية، حي الكوثر، سوهاج</span></div></div>
+        <div class="field"><label>حدد مكان الصيدلية على الخريطة</label>
+          <div class="map" style="height:250px" data-map='[{"k":"sel","x":0.5,"y":0.58,"l":"اسحب الدبوس"}]'><span class="btn btn-outline xs" style="position:absolute;left:10px;bottom:10px;z-index:3;box-shadow:var(--sh-md)"><i data-i="locate"></i>موقعي الحالي</span></div>
+          <div class="row between"><span class="hint">الطلبات بتوصلك حسب المسافة من النقطة دي</span><span class="hint ltr">26.5591° N, 31.6957° E</span></div></div>
+      </div>
+      <div class="col g8" style="width:440px;flex:none">
+        <div class="row between"><div class="title">مواعيد العمل</div><span class="btn btn-soft xs"><i data-i="repeat"></i>نفس الميعاد لكل الأيام</span></div>
+        <div class="col g0">
+          <div class="dy"><span class="nm">السبت</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+          <div class="dy"><span class="nm">الأحد</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+          <div class="dy"><span class="nm">الاثنين</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+          <div class="dy"><span class="nm">الثلاثاء</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+          <div class="dy"><span class="nm">الأربعاء</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+          <div class="dy"><span class="nm">الخميس</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">02:00 ص</span></div></div>
+          <div class="dy"><span class="nm" style="color:var(--muted)">الجمعة</span><span class="toggle"></span><span class="badge b-closed">مقفولة</span></div>
+        </div>
+        <div class="note info" style="margin-top:6px"><i data-i="info"></i><span>وإنت مقفول مش هتوصلك طلبات، والمرضى مش هيشوفوك في النتايج.</span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="row g12"><span class="btn btn-ghost lg" style="color:var(--body)"><i data-i="arrow-right"></i>رجوع</span><span class="grow"></span><span class="c12">تقدر تكمّل بعدين — هنحفظ اللي كتبته</span><span class="btn btn-secondary lg" style="min-width:260px"><i data-i="check"></i>حفظ وابدأ استقبال الطلبات</span></div>
+  </div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

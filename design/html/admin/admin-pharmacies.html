@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Pharmacies + Create account — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="pharmacies" data-title="الصيدليات" data-sub="48 صيدلية في سوهاج · الصيدلية النشطة فقط تستقبل الطلبات" data-search="off">
+<template id="top-extra"><span class="btn btn-primary"><i data-i="plus"></i>إنشاء حساب صيدلية</span></template>
+<main id="content">
+  <div class="row g12">
+    <div class="input" style="width:340px"><i data-i="search"></i><span class="v ph">ابحث باسم الصيدلية أو العنوان…</span></div>
+    <span class="chip active">الكل<span class="count">48</span></span>
+    <span class="chip">نشطة<span class="count">42</span></span>
+    <span class="chip">موقوفة<span class="count">4</span></span>
+    <span class="chip">بانتظار أول دخول<span class="count">2</span></span>
+  </div>
+
+  <div class="note err" style="align-items:center;font-size:13px">
+    <i data-i="alert-triangle"></i><span class="grow"><b>فشل إرسال بيانات الدخول</b> إلى صيدلية الفتح (alfath@example.com) — البريد مرفوض من الخادم. تأكد من العنوان ثم أعد الإرسال.</span>
+    <span class="btn btn-danger sm"><i data-i="send"></i>إعادة الإرسال</span>
+  </div>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>الصيدلية</th><th>الهاتف</th><th>المواعيد اليوم</th><th>التقييم</th><th>ردود الشهر</th><th>يستقبل الطلبات</th><th>الحساب</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><div class="row g10"><span class="av sm navy">صن</span><div><div class="l14">صيدلية النور</div><div class="c12">شارع الجمهورية، سوهاج</div></div></div></td><td class="ltr tl num">+20 100 000 0101</td><td><span class="badge b-open">مفتوح · حتى 11 م</span></td><td><span class="row g4"><b class="t-strong">4.6</b><i data-i="star-fill" style="width:14px;height:14px;color:var(--warn)"></i><span class="c12">(38)</span></span></td><td class="num">128</td><td><span class="row g6 t-ok cs12"><i data-i="check-circle" style="width:16px;height:16px"></i>نعم</span></td><td><span class="badge b-active">نشط</span></td><td><span class="icbtn sm"><i data-i="more-vertical"></i></span></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صش</span><div><div class="l14">صيدلية الشفاء</div><div class="c12">شارع 15، سوهاج</div></div></div></td><td class="ltr tl num">+20 100 000 0102</td><td><span class="badge b-open">مفتوح · حتى 10 م</span></td><td><span class="row g4"><b class="t-strong">4.2</b><i data-i="star-fill" style="width:14px;height:14px;color:var(--warn)"></i><span class="c12">(21)</span></span></td><td class="num">97</td><td><span class="row g6 t-ok cs12"><i data-i="check-circle" style="width:16px;height:16px"></i>نعم</span></td><td><span class="badge b-active">نشط</span></td><td><span class="icbtn sm"><i data-i="more-vertical"></i></span></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صح</span><div><div class="l14">صيدلية الحياة</div><div class="c12">ميدان الثقافة، سوهاج</div></div></div></td><td class="ltr tl num">+20 100 000 0103</td><td><span class="badge b-closed">مغلق اليوم</span></td><td><span class="row g4"><b class="t-strong">4.8</b><i data-i="star-fill" style="width:14px;height:14px;color:var(--warn)"></i><span class="c12">(52)</span></span></td><td class="num">84</td><td><span class="row g6 t-ok cs12"><i data-i="check-circle" style="width:16px;height:16px"></i>نعم</span></td><td><span class="badge b-active">نشط</span></td><td><span class="icbtn sm"><i data-i="more-vertical"></i></span></td></tr>
+        <tr class="hl-danger"><td><div class="row g10"><span class="av sm navy">صف</span><div><div class="l14">صيدلية الفتح</div><div class="c12">حي الكوثر، سوهاج</div></div></div></td><td class="ltr tl num">+20 100 000 0109</td><td><span class="c12">لم تُحدد بعد</span></td><td><span class="c12">لا توجد تقييمات</span></td><td class="num">0</td><td><span class="row g6 t-danger cs12"><i data-i="x-circle" style="width:16px;height:16px"></i>لا — لم يسجّل الدخول</span></td><td><span class="badge b-pending">بانتظار أول دخول</span></td><td><span class="icbtn sm"><i data-i="more-vertical"></i></span></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صم</span><div><div class="l14">صيدلية د. منى</div><div class="c12">شارع أحمد عرابي، سوهاج</div></div></div></td><td class="ltr tl num">+20 100 000 0104</td><td><span class="badge b-open">مفتوح · 24 ساعة</span></td><td><span class="row g4"><b class="t-strong">4.4</b><i data-i="star-fill" style="width:14px;height:14px;color:var(--warn)"></i><span class="c12">(17)</span></span></td><td class="num">61</td><td><span class="row g6 t-ok cs12"><i data-i="check-circle" style="width:16px;height:16px"></i>نعم</span></td><td><span class="badge b-active">نشط</span></td><td><span class="icbtn sm"><i data-i="more-vertical"></i></span></td></tr>
+        <tr><td><div class="row g10"><span class="av sm navy">صر</span><div><div class="l14">صيدلية الرحمة</div><div class="c12">طريق أسيوط، سوهاج</div></div></div></td><td class="ltr tl num">+20 100 000 0105</td><td><span class="badge b-open">مفتوح · حتى 12 ص</span></td><td><span class="row g4"><b class="t-strong">3.9</b><i data-i="star-fill" style="width:14px;height:14px;color:var(--warn)"></i><span class="c12">(9)</span></span></td><td class="num">23</td><td><span class="row g6 t-danger cs12"><i data-i="x-circle" style="width:16px;height:16px"></i>لا — موقوفة</span></td><td><span class="badge b-suspended">موقوف</span></td><td><span class="icbtn sm"><i data-i="more-vertical"></i></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<div id="over">
+  <div class="overlay"></div>
+  <aside class="drawer">
+    <div class="dh">
+      <span class="tile bg-sec50"><i data-i="square-plus" style="width:22px;height:22px"></i></span>
+      <div class="grow"><div class="h2">إنشاء حساب صيدلية</div><div class="c12">سيُرسل للصيدلية بريد فيه رابط الدخول وكلمة مرور مؤقتة</div></div>
+      <span class="icbtn"><i data-i="x"></i></span>
+    </div>
+    <div class="db">
+      <div class="field"><label>اسم الصيدلية</label><div class="input focus"><i data-i="square-plus"></i><span class="v">صيدلية السلام</span></div></div>
+      <div class="field"><label>البريد الإلكتروني للدخول</label><div class="input"><i data-i="mail"></i><span class="v ltr tl">alsalam.pharmacy@example.com</span></div></div>
+      <div class="row g12 top">
+        <div class="field grow"><label>رقم الهاتف</label><div class="input error"><i data-i="phone"></i><span class="v ltr tl">+20 100 000 0102</span></div><span class="hint err"><i data-i="alert-circle"></i>الرقم مسجّل لصيدلية الشفاء</span></div>
+        <div class="field grow"><label>رقم واتساب</label><div class="input"><i data-i="message-circle"></i><span class="v ph">اختياري</span></div></div>
+      </div>
+      <div class="field"><label>العنوان</label><div class="input"><i data-i="map-pin"></i><span class="v">شارع المحطة، سوهاج</span></div></div>
+      <div class="field"><label>الموقع (يمكن للصيدلية تعديله لاحقًا)</label>
+        <div class="map" style="width:444px;height:140px" data-map='[{"k":"sel","x":0.52,"y":0.6,"l":"صيدلية السلام"}]'></div>
+      </div>
+      <div class="row g10"><span class="check on"><i data-i="check"></i></span><span class="b14">إرسال بيانات الدخول بالبريد الآن</span></div>
+      <div class="note info"><i data-i="info"></i><span>الصيدلية تكمل مواعيد العمل بنفسها بعد أول دخول. لن تستقبل طلبات حتى يصبح الحساب نشطًا.</span></div>
+    </div>
+    <div class="df"><span class="btn btn-primary lg grow"><i data-i="check"></i>إنشاء الحساب</span><span class="btn btn-outline lg">إلغاء</span></div>
+  </aside>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

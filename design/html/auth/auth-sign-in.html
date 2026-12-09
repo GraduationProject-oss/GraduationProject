@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Web / Sign in — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="web">
+  <div style="width:600px;flex:none;background:var(--surface);display:flex;flex-direction:column;justify-content:center;padding:0 96px;gap:22px">
+    <div class="col g6"><div class="h1">تسجيل الدخول</div><div class="b14 t-muted">ادخل ببيانات الحساب اللي وصلتلك من الإدارة. هنوديك على لوحتك تلقائيًا حسب نوع حسابك.</div></div>
+    <div class="field"><label>البريد الإلكتروني أو رقم الموبايل</label><div class="input focus"><i data-i="mail"></i><span class="v ltr tl">alnour.pharmacy@example.com</span></div></div>
+    <div class="field"><label>كلمة المرور</label><div class="input"><i data-i="lock"></i><span class="v">••••••••••</span><i data-i="eye"></i></div></div>
+    <div class="row between"><span class="row g8 b14"><span class="check on"><i data-i="check"></i></span>تذكرني على الجهاز ده</span><a class="link">نسيت كلمة المرور؟</a></div>
+    <span class="btn btn-primary lg block">تسجيل الدخول</span>
+    <div class="note neutral"><i data-i="shield"></i><span>حسابات الصيدليات بتتعمل من الإدارة بس. لو معندكش بيانات دخول، كلّم إدارة Pharma Finder في سوهاج.</span></div>
+  </div>
+  <div style="flex:1;background:var(--primary);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:56px 64px">
+    <svg width="900" height="900" viewBox="0 0 900 900" style="position:absolute;left:-260px;bottom:-330px"><circle cx="450" cy="450" r="448" stroke="#159A91" stroke-opacity=".25" stroke-width="2" fill="none"/><circle cx="450" cy="450" r="330" stroke="#159A91" stroke-opacity=".2" stroke-width="2" fill="none"/><circle cx="450" cy="450" r="210" stroke="#159A91" stroke-opacity=".16" stroke-width="2" fill="none"/></svg>
+    <div class="row g12" style="position:relative"><span data-logo="48" data-light></span><div><div class="h3 t-white">Pharma Finder</div><div class="c12 t-white" style="opacity:.64">لوحة الصيدليات والإدارة · سوهاج</div></div></div>
+    <div style="position:relative;margin-top:96px;height:400px">
+      <div class="map" style="position:absolute;top:0;left:40px;width:520px;height:330px;border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.25)" data-map='[{"k":"me","x":0.36,"y":0.58},{"k":"sel","x":0.7,"y":0.62,"l":"صيدلية النور"},{"k":"ph","x":0.55,"y":0.3},{"k":"ph","x":0.18,"y":0.3},{"k":"ph","x":0.86,"y":0.3}]'></div>
+      <div class="card g8" style="position:absolute;top:250px;right:-10px;width:300px;padding:16px;border:none;box-shadow:var(--sh-lg)">
+        <div class="row g10"><span class="tile sm bg-warn50"><i data-i="inbox" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14">طلب جديد: Panadol Extra</div><div class="c12">على بعد 650 م · مع صورة روشتة</div></div></div>
+        <div class="row g6"><span class="btn btn-secondary xs">الدواء متوفر</span><span class="btn btn-outline xs">غير متوفر</span></div>
+      </div>
+      <div class="card g4" style="position:absolute;top:-28px;left:0;padding:12px 16px;border:none;box-shadow:var(--sh-lg);border-radius:14px"><div class="c12">ردودك النهارده</div><div class="row g6"><span class="h3">12</span><span class="badge b-completed">5 اختاروك</span></div></div>
+    </div>
+    <div class="col g10" style="position:relative;margin-top:auto;max-width:520px">
+      <div class="h1 t-white">رُد على طلبات المرضى القريبين في ثواني</div>
+      <div class="b16 t-white" style="opacity:.72">كل طلب بيوصلك لحظيًا، تحدد مدة الحجز بضغطة، وتتابع العروض اللي المرضى اختاروها.</div>
+    </div>
+  </div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

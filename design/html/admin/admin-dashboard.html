@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Dashboard — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="dashboard" data-title="لوحة التحكم" data-sub="نظرة عامة على أداء المنصة في سوهاج · 1 – 31 يناير 2026" data-search="off">
+<template id="top-extra">
+  <div class="seg"><span>7 أيام</span><span class="on">30 يومًا</span><span>هذا العام</span></div>
+  <span class="btn btn-outline"><i data-i="download"></i>تقرير CSV</span>
+</template>
+<main id="content">
+  <!-- KPIs -->
+  <div class="row g16 top">
+    <div class="card grow g10">
+      <div class="row"><span class="tile bg-sec50"><i data-i="users" style="width:22px;height:22px"></i></span><span class="grow"></span><span class="badge b-completed" style="--dot:transparent;gap:0"><i data-i="trending-up" style="width:14px;height:14px;margin-left:4px"></i>12%</span></div>
+      <div class="stat num">3,482</div><div class="m14 t-muted">إجمالي المستخدمين</div><div class="c12">214 جديد · 1,960 نشط شهريًا (MAU)</div>
+    </div>
+    <div class="card grow g10">
+      <div class="row"><span class="tile bg-primary50"><i data-i="square-plus" style="width:22px;height:22px"></i></span><span class="grow"></span><span class="tag bg-neutral50">6 غير نشطة</span></div>
+      <div class="stat num">42 / 48</div><div class="m14 t-muted">الصيدليات النشطة</div><div class="c12">شاركت بردّ واحد على الأقل خلال الفترة</div>
+    </div>
+    <div class="card grow g10">
+      <div class="row"><span class="tile bg-warn50"><i data-i="pill" style="width:22px;height:22px"></i></span><span class="grow"></span><span class="badge b-completed" style="--dot:transparent;gap:0"><i data-i="trending-up" style="width:14px;height:14px;margin-left:4px"></i>8%</span></div>
+      <div class="stat num">1,276</div><div class="m14 t-muted">طلبات هذا الشهر</div><div class="c12">كل طلب يُحسب مرة واحدة مهما تعددت الردود</div>
+    </div>
+    <div class="card grow g10">
+      <div class="row"><span class="tile bg-sec50"><i data-i="timer" style="width:22px;height:22px"></i></span><span class="grow"></span><span class="badge b-completed" style="--dot:transparent;gap:0"><i data-i="trending-down" style="width:14px;height:14px;margin-left:4px"></i>18%</span></div>
+      <div class="stat num">6.4 د</div><div class="m14 t-muted">متوسط وقت أول رد</div><div class="c12">من إنشاء الطلب حتى أول رد صالح</div>
+    </div>
+  </div>
+
+  <!-- charts -->
+  <div class="row g20 top">
+    <div class="card grow g12">
+      <div class="row g16">
+        <div class="col g0"><div class="h3">الطلبات خلال الشهر</div><div class="c12">إجمالي الطلبات مقابل المكتملة — يوميًا</div></div>
+        <span class="grow"></span>
+        <span class="row g6 c12 t-body"><span class="dotc" style="background:#159A91"></span>إجمالي الطلبات</span>
+        <span class="row g6 c12 t-body"><span class="dotc" style="background:#123B50"></span>مكتملة</span>
+      </div>
+      <div data-lines='{"w":680,"h":168,"s":[{"v":[28,34,31,40,38,45,52,47,43,50,58,55,49,61,66,60,57,63,70,68,74,69,72,80,77,83,79,85,88,84],"c":"#159A91","area":1},{"v":[16,20,19,25,22,28,33,30,27,31,36,35,30,38,41,37,35,40,44,42,46,43,45,50,48,52,49,53,55,52],"c":"#123B50"}]}'></div>
+      <div class="row between ltr c12"><span>1</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>31 يناير</span></div>
+    </div>
+    <div class="card g14" style="width:360px">
+      <div class="col g0"><div class="h3">حالات الطلبات</div><div class="c12">الطلبات التي أُنشئت خلال الفترة</div></div>
+      <div class="row g20">
+        <div class="col g10 grow">
+          <div class="row g8"><span class="dotc" style="background:#1F9D63;width:10px;height:10px"></span><span class="b14 grow">مكتملة</span><span class="l14 num">61%</span></div>
+          <div class="row g8"><span class="dotc" style="background:#F0A54A;width:10px;height:10px"></span><span class="b14 grow">قيد التنفيذ</span><span class="l14 num">16%</span></div>
+          <div class="row g8"><span class="dotc" style="background:#D9534F;width:10px;height:10px"></span><span class="b14 grow">منتهية</span><span class="l14 num">14%</span></div>
+          <div class="row g8"><span class="dotc" style="background:#6B7B84;width:10px;height:10px"></span><span class="b14 grow">ملغية</span><span class="l14 num">9%</span></div>
+        </div>
+        <div style="position:relative;width:150px;height:150px">
+          <div data-donut='{"size":150,"th":22,"s":[[61,"#1F9D63"],[16,"#F0A54A"],[14,"#D9534F"],[9,"#6B7B84"]]}'></div>
+          <div class="col g0 center" style="position:absolute;inset:0"><div class="h2 num">1,276</div><div class="c12">طلب</div></div>
+        </div>
+      </div>
+      <div class="note ok"><i data-i="check-circle"></i><span>معدل النجاح 78% — طلبات حصلت على رد صالح واحد على الأقل</span></div>
+    </div>
+  </div>
+
+  <!-- bottom -->
+  <div class="row g20 top">
+    <div class="card grow g0" style="padding:0;overflow:hidden">
+      <div class="row" style="padding:16px 20px 10px"><div class="h3">الصيدليات الأكثر نشاطًا</div><span class="grow"></span><a href="admin-pharmacies.html" class="btn btn-ghost sm"><i data-i="arrow-left"></i>عرض الكل</a></div>
+      <div class="row g12" style="height:56px;padding:0 20px;border-top:1px solid var(--border)"><span class="av sm">صن</span><div class="grow"><div class="l14">صيدلية النور</div><div class="c12">128 ردًا · متوسط الرد 4 د</div></div><span class="row g4 l14">4.6<i data-i="star-fill" style="width:16px;height:16px;color:var(--warn)"></i></span></div>
+      <div class="row g12" style="height:56px;padding:0 20px;border-top:1px solid var(--border)"><span class="av sm">صش</span><div class="grow"><div class="l14">صيدلية الشفاء</div><div class="c12">97 ردًا · متوسط الرد 7 د</div></div><span class="row g4 l14">4.2<i data-i="star-fill" style="width:16px;height:16px;color:var(--warn)"></i></span></div>
+      <div class="row g12" style="height:56px;padding:0 20px;border-top:1px solid var(--border)"><span class="av sm">صح</span><div class="grow"><div class="l14">صيدلية الحياة</div><div class="c12">84 ردًا · متوسط الرد 5 د</div></div><span class="row g4 l14">4.8<i data-i="star-fill" style="width:16px;height:16px;color:var(--warn)"></i></span></div>
+    </div>
+    <div class="card grow g12">
+      <div class="row"><div class="h3">الأدوية</div><span class="grow"></span><div class="seg"><span class="on">الأكثر طلبًا</span><span>الأكثر حجزًا</span><span>الأقل توفرًا</span></div></div>
+      <div class="row g12"><span class="m14 t-strong" style="width:150px">Augmentin 1g</span><div class="progress grow"><span style="width:100%"></span></div><span class="l13 num" style="width:36px">142</span></div>
+      <div class="row g12"><span class="m14 t-strong" style="width:150px">Panadol Extra</span><div class="progress grow"><span style="width:83%"></span></div><span class="l13 num" style="width:36px">118</span></div>
+      <div class="row g12"><span class="m14 t-strong" style="width:150px">Mixtard 30 Insulin</span><div class="progress grow"><span style="width:68%"></span></div><span class="l13 num" style="width:36px">96</span></div>
+      <div class="row g12"><span class="m14 t-strong" style="width:150px">Concor 5mg</span><div class="progress grow"><span style="width:50%"></span></div><span class="l13 num" style="width:36px">71</span></div>
+      <div class="row g12"><span class="m14 t-strong" style="width:150px">Euthyrox 100mcg</span><div class="progress grow"><span style="width:45%"></span></div><span class="l13 num" style="width:36px">64</span></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

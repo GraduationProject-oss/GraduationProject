@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Admin / Settings — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="admin" data-active="settings" data-title="الإعدادات" data-sub="قواعد توزيع الطلبات والحجز والصلاحيات — التغييرات تُطبّق على الطلبات الجديدة فقط" data-search="off">
+<template id="top-extra"><span class="btn btn-primary"><i data-i="check"></i>حفظ التغييرات</span></template>
+<main id="content">
+  <div class="row g20 top">
+    <div class="col g20 grow">
+      <div class="card g14">
+        <div class="row"><div class="col g0 grow"><div class="h3">توزيع الطلبات</div><div class="c12">من يستقبل طلب المريض؟</div></div><span class="tag bg-warn50">مقترح — بانتظار اعتماد قائد المشروع</span></div>
+        <div class="col g8">
+          <div class="row"><span class="l14 grow">نطاق البحث حول موقع الطلب</span><span class="h3 t-sec num">5 كم</span></div>
+          <div style="position:relative;height:24px"><div class="progress" style="position:absolute;top:8px;left:0;right:0"><span style="width:33%"></span></div><span style="position:absolute;top:2px;right:calc(33% - 10px);width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--sec);box-shadow:var(--sh-md)"></span></div>
+          <div class="row between c12"><span>1 كم</span><span>15 كم</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="row g12"><div class="grow"><div class="l14">إرسال الطلبات للصيدليات المغلقة حاليًا</div><div class="c12">تظهر للمريض مواعيد العمل مع كل عرض</div></div><span class="toggle"></span></div>
+        <div class="row g12"><div class="grow"><div class="l14">الصيدليات الموقوفة لا تستقبل طلبات</div><div class="c12">قاعدة ثابتة</div></div><span class="toggle on" style="opacity:.5"></span></div>
+      </div>
+      <div class="card g14">
+        <div class="col g0"><div class="h3">الحجز وانتهاء الصلاحية</div><div class="c12">المدد المسموح بها للصيدلية (بالدقائق في الـ API)</div></div>
+        <div class="row g8 wrap"><span class="chip soft active"><i data-i="check"></i>30 دقيقة</span><span class="chip soft active"><i data-i="check"></i>ساعة</span><span class="chip soft active"><i data-i="check"></i>ساعتان</span><span class="chip soft active"><i data-i="check"></i>4 ساعات</span><span class="chip soft active"><i data-i="check"></i>24 ساعة</span></div>
+        <div class="row g12 top">
+          <div class="field grow"><label>انتهاء الطلب بدون أي رد (DEC-07)</label><div class="input"><i data-i="timer"></i><span class="v">24 ساعة</span><i data-i="chevron-down"></i></div><span class="hint">بعدها يصبح الطلب "منتهي"</span></div>
+          <div class="field grow"><label>تنبيه المريض قبل انتهاء الحجز</label><div class="input"><i data-i="bell"></i><span class="v">10 دقائق</span><i data-i="chevron-down"></i></div></div>
+        </div>
+        <div class="col g8">
+          <div class="l13 t-strong">يمكن للمريض الإلغاء من حالة (DEC-09)</div>
+          <div class="row g16"><span class="row g8"><span class="check on"><i data-i="check"></i></span><span class="badge b-pending">قيد الانتظار</span></span><span class="row g8"><span class="check on"><i data-i="check"></i></span><span class="badge b-responded">تم الرد</span></span><span class="row g8"><span class="check on"><i data-i="check"></i></span><span class="badge b-reserved">محجوز</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col g20" style="width:520px">
+      <div class="card g0" style="padding:0;overflow:hidden">
+        <div style="padding:18px 20px 12px"><div class="h3">صلاحيات الإدارة</div><div class="c12">ما يستطيع كل دور فعله</div></div>
+        <div class="table" style="border:none;border-radius:0;box-shadow:none">
+          <table>
+            <thead><tr><th>الصلاحية</th><th style="text-align:center">SUPER_ADMIN</th><th style="text-align:center">ADMIN</th><th style="text-align:center">SUPPORT</th></tr></thead>
+            <tbody>
+              <tr><td>إنشاء حسابات الصيدليات</td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check"></span></div></td></tr>
+              <tr><td>إيقاف وتفعيل الحسابات</td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check"></span></div></td></tr>
+              <tr><td>إخفاء تعليقات التقييمات</td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td></tr>
+              <tr><td>إعادة إرسال الإشعارات</td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td></tr>
+              <tr><td>التحليلات والتقارير</td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check"></span></div></td></tr>
+              <tr><td>تعديل الإعدادات</td><td><div class="row center"><span class="check on"><i data-i="check"></i></span></div></td><td><div class="row center"><span class="check"></span></div></td><td><div class="row center"><span class="check"></span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card g12">
+        <div class="h3">المنطقة واللغة</div>
+        <div class="row g12 top">
+          <div class="field grow"><label>منطقة الخدمة</label><div class="input"><i data-i="map-pin"></i><span class="v">محافظة سوهاج</span></div></div>
+          <div class="field grow"><label>المنطقة الزمنية</label><div class="input disabled"><i data-i="globe"></i><span class="v ltr tl">Africa/Cairo</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

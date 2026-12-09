@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 17 Notifications — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.nt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;position:relative}
+.nt+.nt{border-top:1px solid var(--border)}
+.nt .tile i{width:18px;height:18px}
+.nt.un{background:#F5FBFA}
+.nt.un::before{content:"";position:absolute;left:14px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--sec)}
+</style>
+</head>
+<body data-phone="" data-tab="notifications">
+<div id="screen">
+  <div class="mbody" style="padding:10px 20px 16px;gap:12px">
+    <div class="row between"><div class="h2">الإشعارات</div><a class="link row g4"><i data-i="check" style="width:16px;height:16px"></i>تعليم الكل كمقروء</a></div>
+
+    <div class="c12" style="font-weight:600">النهارده</div>
+    <div class="card g0" style="padding:0;overflow:hidden;margin-top:-4px">
+      <div class="nt un"><span class="tile sm bg-primary50"><i data-i="lock"></i></span><div class="grow"><div class="l14">حجزك في صيدلية النور اتأكد</div><div class="c12">الدواء محجوز لك لحد 11:14 ص — متنساش رقم الطلب.</div><div class="c12" style="margin-top:2px">09:51 ص</div></div></div>
+      <div class="nt"><span class="tile sm bg-neutral50"><i data-i="timer"></i></span><div class="grow"><div class="l14">عرض صيدلية الحياة انتهى</div><div class="c12">لسه عندك عرضين ساريين على طلب <span class="ltr" style="unicode-bidi:isolate">Augmentin 1g</span>.</div><div class="c12" style="margin-top:2px">09:45 ص</div></div></div>
+      <div class="nt un"><span class="tile sm bg-sec50"><i data-i="message-circle"></i></span><div class="grow"><div class="l14">صيدلية الشفاء ردّت على طلبك</div><div class="c12">الدواء متوفر — العرض ساري 30 دقيقة.</div><div class="c12" style="margin-top:2px">09:24 ص</div></div></div>
+      <div class="nt"><span class="tile sm bg-sec50"><i data-i="message-circle"></i></span><div class="grow"><div class="l14">صيدلية النور ردّت على طلبك</div><div class="c12">الدواء متوفر — العرض ساري ساعتين.</div><div class="c12" style="margin-top:2px">09:14 ص</div></div></div>
+    </div>
+
+    <div class="c12" style="font-weight:600">قبل كده</div>
+    <div class="card g0" style="padding:0;overflow:hidden;margin-top:-4px">
+      <div class="nt"><span class="tile sm bg-warn50"><i data-i="star"></i></span><div class="grow"><div class="l14">قيّم تجربتك مع صيدلية الحياة</div><div class="c12">رأيك بيساعد غيرك يختار صح.</div><div class="c12" style="margin-top:2px">14 يناير</div></div><span class="btn btn-soft xs">قيّم</span></div>
+      <div class="nt"><span class="tile sm bg-danger50"><i data-i="alert-circle"></i></span><div class="grow"><div class="l14">طلب <span class="ltr" style="unicode-bidi:isolate">Nexium 40mg</span> انتهى</div><div class="c12">محدش ردّ في الوقت. تقدر تبعته تاني بنطاق أوسع.</div><div class="c12" style="margin-top:2px">8 يناير</div></div><span class="btn btn-outline xs">إعادة</span></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

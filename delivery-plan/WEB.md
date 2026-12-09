@@ -8,6 +8,8 @@ The proposed web scope is the pharmacy and admin dashboards, built with Next.js,
 
 ### WEB-01 · Set up the application and role-based navigation
 
+> **Status:** 🟡 Mostly done — Next.js 16 + TypeScript + Tailwind + shadcn (RTL, Cairo, design palette); pharmacy and admin layouts with their own routes; `src/proxy.ts` sends a missing session to sign-in and a wrong role to access-denied; the API client refreshes on TOKEN_EXPIRED once and otherwise redirects to sign-in. Verified with mock accounts. Remaining: the shared map component, and re-checking with real test accounts once BE-03 lands.
+
 Set up both dashboard layouts, shared form, table, and map components, and the API client. Give pharmacy and admin their own routes and handle loading, access denied, and session expiration.
 
 **Acceptance criteria** Each test account opens its own dashboard. An expired session redirects to sign-in.
@@ -15,6 +17,8 @@ Set up both dashboard layouts, shared form, table, and map components, and the A
 **Reference** SRS §§1, 5, Technical Design §§5, 7
 
 ### WEB-02 · Build screens against the mock API contract
+
+> **Status:** 🟡 Started — `NEXT_PUBLIC_DATA_SOURCE=mock|api` switches the data source; contract types are generated from openapi.yaml (`npm run gen:api`); the pharmacy inbox and admin Drug Requests pages render the fixtures. Remaining screens are placeholders that name their task.
 
 Use Backend’s sample profiles, requests, responses, and metrics. Include two pharmacies, a request with two responses, a request with no response, and an empty admin view.
 

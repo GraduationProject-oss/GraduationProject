@@ -6,7 +6,35 @@ Graduation project, first release limited to Sohag Governorate.
 
 ## Status
 
-**Documentation only.** There is no application code in this repository yet. The plan below is the agreed starting point for the five teams; the task IDs it uses are meant to be tracked on the project board.
+Phase 1 in progress. The backend API (`backend/`) and the web dashboards (`web/`) are scaffolded; the Flutter app and the AI service are not in this repository yet. Each task in the team files carries a **Status** line once work on it starts.
+
+## Run it locally
+
+Requires Node.js 22+ and a PostgreSQL database (the team uses Supabase).
+
+**Backend** (`backend/`, Express 5 + Prisma 7 + PostgreSQL, port 3000)
+
+1. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` (Supabase transaction pooler, port 6543) and `DIRECT_URL` (session pooler, port 5432).
+2. Install, apply the migrations, and seed the Sohag sample data:
+
+   ```powershell
+   cd backend; npm install; npm run db:deploy; npm run db:seed
+   ```
+
+3. Start the API with `npm run dev`, then open `http://localhost:3000/api/health`. Tests: `npm test`.
+
+**Web** (`web/`, Next.js 16 + Tailwind + shadcn, RTL Arabic, port 3001)
+
+1. Copy `web/.env.example` to `web/.env.local`. `NEXT_PUBLIC_DATA_SOURCE=mock` runs every screen on the contract fixtures with no backend; set it to `api` to call the Express service.
+2. Install and run:
+
+   ```powershell
+   cd web; npm install; npm run dev
+   ```
+
+3. Open `http://localhost:3001`. In mock mode, an email starting with `admin` opens the admin dashboard; any other email opens the pharmacy dashboard.
+
+After changing `openapi.yaml`, run `npm run gen:api` in `web/` to regenerate the contract types.
 
 ## Where everything is
 

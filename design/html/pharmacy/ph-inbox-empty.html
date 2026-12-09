@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharmacy / Inbox (empty) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-web="pharmacy" data-active="inbox" data-title="الطلبات الواردة" data-sub="طلبات المرضى في نطاق 5 كم من الصيدلية · 14 يناير">
+<template id="top-extra"><span class="badge b-completed" style="height:32px;padding:0 12px"><span class="dotc" style="background:var(--ok)"></span>متصل · تحديث لحظي</span></template>
+<main id="content">
+  <div class="row g20 top" style="flex:1;min-height:0;align-items:stretch">
+    <div class="card g0" style="width:440px;flex:none;padding:0;overflow:hidden">
+      <div class="col g12" style="padding:16px">
+        <div class="row between"><div class="title">كل الطلبات</div><span class="c12">آخر تحديث 07:05 ص</span></div>
+        <div class="row g8"><span class="chip active">بانتظار ردك<span class="count">0</span></span><span class="chip">رديت عليها<span class="count">0</span></span><span class="chip">مغلقة<span class="count">0</span></span></div>
+      </div>
+      <div class="col center g12 tc" style="flex:1;padding:32px;border-top:1px solid var(--border)">
+        <svg width="140" height="120" viewBox="0 0 140 120"><circle cx="70" cy="60" r="56" fill="#E2F4F2"/><rect x="34" y="38" width="72" height="52" rx="10" fill="#fff" stroke="#159A91" stroke-width="2"/><path d="M34 66h20l6 8h20l6-8h20" stroke="#159A91" stroke-width="2" fill="none"/><circle cx="104" cy="34" r="12" fill="#123B50"/><path d="M99 34l3.5 3.5L109 31" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+        <div class="h3">مفيش طلبات بانتظار ردك</div>
+        <div class="b14 t-muted" style="max-width:300px">أول ما مريض في نطاق 5 كم يطلب دواء، هيظهر هنا على طول وهيوصلك إشعار.</div>
+      </div>
+    </div>
+    <div class="col g16 grow">
+      <div class="card col center g12 tc" style="flex:1;padding:40px;border-style:dashed;box-shadow:none;background:rgba(255,255,255,.6)">
+        <span class="tile lg bg-subtle t-muted"><i data-i="inbox" style="width:26px;height:26px"></i></span>
+        <div class="title">اختار طلب من القايمة عشان تشوف تفاصيله وترد عليه</div>
+      </div>
+      <div class="card g12" style="padding:20px 24px">
+        <div class="title">اتأكد إن الطلبات هتوصلك</div>
+        <div class="row g12"><span class="tile sm bg-ok50"><i data-i="check-circle" style="width:18px;height:18px"></i></span><span class="l14 grow">الصيدلية مفتوحة دلوقتي (9 ص – 11 م)</span><span class="badge b-open">مفتوحة</span></div>
+        <div class="row g12"><span class="tile sm bg-ok50"><i data-i="check-circle" style="width:18px;height:18px"></i></span><span class="l14 grow">«تستقبل الطلبات» شغّالة</span><span class="badge b-active">شغّال</span></div>
+        <div class="row g12"><span class="tile sm bg-ok50"><i data-i="check-circle" style="width:18px;height:18px"></i></span><span class="l14 grow">إشعارات المتصفح مفعّلة على الجهاز ده</span><span class="badge b-active">مفعّلة</span></div>
+        <div class="row g12"><span class="tile sm bg-warn50"><i data-i="map-pin" style="width:18px;height:18px"></i></span><span class="l14 grow">الموقع على الخريطة محدد</span><a class="link">مراجعة</a></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

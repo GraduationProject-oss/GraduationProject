@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharmacy / Active responses — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.kpi{flex:1;padding:18px 20px;gap:10px}
+.kpi .tile i{width:20px;height:20px}
+.toast{position:absolute;left:32px;bottom:28px;z-index:7;display:flex;align-items:center;gap:12px;background:var(--primary);color:#fff;border-radius:12px;padding:14px 18px;box-shadow:var(--sh-lg);font-size:13px}
+</style>
+</head>
+<body data-web="pharmacy" data-active="active" data-title="الردود النشطة" data-sub="العروض اللي لسه ساريّة · المدد محسوبة بتوقيت الخادم">
+<main id="content">
+  <div class="row g16">
+    <div class="card kpi"><div class="row between"><span class="c12">ردود نشطة</span><span class="tile sm bg-sec50"><i data-i="clock"></i></span></div><div class="stat">3</div></div>
+    <div class="card kpi"><div class="row between"><span class="c12">اختارك المريض</span><span class="tile sm bg-primary50"><i data-i="user-check"></i></span></div><div class="stat">1</div></div>
+    <div class="card kpi"><div class="row between"><span class="c12">بتنتهي خلال 30 دقيقة</span><span class="tile sm bg-warn50"><i data-i="timer"></i></span></div><div class="stat">1</div></div>
+    <div class="card kpi"><div class="row between"><span class="c12">ردودك النهارده</span><span class="tile sm bg-ok50"><i data-i="send"></i></span></div><div class="row g8"><span class="stat">12</span><span class="badge b-completed">5 اختاروك</span></div></div>
+  </div>
+
+  <div class="note ok" style="align-items:center;font-size:13px;border:1px solid #9ED9D3">
+    <i data-i="user-check"></i><span class="grow"><b>المريض اختار عرضك على REQ-7F3A · Augmentin 1g.</b> جهّز الدواء — الحجز ساري لحد 11:14 ص.</span>
+    <span class="btn btn-secondary sm">عرض التفاصيل</span>
+  </div>
+
+  <div class="row g20 top" style="flex:1;min-height:0">
+    <div class="col g16 grow">
+      <div class="table">
+        <table>
+          <thead><tr><th>الطلب</th><th>الدواء</th><th>وقت الرد</th><th>مدة الحجز</th><th>ينتهي</th><th style="width:170px">المتبقي</th><th>الحالة</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td class="strong ltr tl">REQ-7F3A</td><td class="strong ltr tl">Augmentin 1g</td><td>09:14 ص</td><td>ساعتين</td><td>11:14 ص</td><td><div class="col g4"><b class="ltr tl" style="color:var(--text)">01:22:00</b><div class="progress" style="height:6px"><span style="width:68%"></span></div></div></td><td><span class="badge b-selected">اختارك المريض</span></td></tr>
+            <tr><td class="strong ltr tl">REQ-91C2</td><td class="strong ltr tl">Panadol Extra</td><td>09:42 ص</td><td>ساعة</td><td>10:42 ص</td><td><div class="col g4"><b class="ltr tl" style="color:var(--text)">00:50:00</b><div class="progress" style="height:6px"><span style="width:83%"></span></div></div></td><td><span class="badge b-valid">عرض ساري</span></td></tr>
+            <tr><td class="strong ltr tl">REQ-44D8</td><td class="strong ltr tl">Concor 5mg</td><td>09:45 ص</td><td>30 دقيقة</td><td>10:15 ص</td><td><div class="col g4"><b class="ltr tl" style="color:var(--warn-700)">00:23:00</b><div class="progress" style="height:6px"><span style="width:77%;background:var(--warn)"></span></div></div></td><td><span class="badge b-pending">قرب ينتهي</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note neutral" style="align-items:center;font-size:13px">
+        <i data-i="info"></i><span class="grow"><b class="ltr" style="unicode-bidi:isolate">REQ-C7A9 · Euthyrox 100mcg</b> اتقفل — المريض ألغى الطلب الساعة 09:48، فشلناه من الردود النشطة ومينفعش ترد عليه تاني.</span>
+        <a class="link">السجل</a>
+      </div>
+
+      <div class="card g12" style="padding:18px 20px">
+        <div class="row between"><div class="title">ردود انتهت النهارده</div><a class="link">عرض الكل</a></div>
+        <div class="row g12"><span class="tile sm bg-danger50"><i data-i="timer" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14 ltr tl" style="text-align:right">Nexium 40mg</div><div class="c12">REQ-5E21 · رديت 07:20 · 30 دقيقة · انتهى 07:50 من غير اختيار</div></div><span class="badge b-expired">منتهي</span></div>
+        <div class="divider"></div>
+        <div class="row g12"><span class="tile sm bg-neutral50"><i data-i="x" style="width:18px;height:18px"></i></span><div class="grow"><div class="l14 ltr tl" style="text-align:right">Ventolin Inhaler</div><div class="c12">REQ-0D4B · رديت 06:05 · المريض اختار صيدلية الحياة</div></div><span class="badge b-closed">مغلق</span></div>
+      </div>
+    </div>
+
+    <!-- reservation detail -->
+    <div class="card g16" style="width:380px;flex:none;padding:22px">
+      <div class="row top"><div class="col g2 grow"><span class="cs12 t-sec ltr" style="text-align:right">REQ-7F3A</span><div class="h3 ltr" style="text-align:right">Augmentin 1g</div></div><span class="badge b-reserved">محجوز</span></div>
+      <div class="row g16" style="padding:14px;border-radius:14px;background:var(--sec-50)">
+        <div data-ring='{"size":84,"th":8,"p":0.68,"track":"#FFFFFF"}' style="position:relative;width:84px;height:84px;flex:none"><div class="col center" style="position:absolute;inset:0"><b class="ltr" style="font-size:16px;color:var(--text)">01:22</b></div></div>
+        <div class="col g2"><span class="c12" style="color:var(--sec-700)">محجوز للمريض لحد</span><span class="h2">11:14 ص</span><span class="c12">اخترك 09:51 ص</span></div>
+      </div>
+      <div class="col g10">
+        <div class="c12" style="font-weight:600">بيانات المريض</div>
+        <div class="row g12"><span class="av">يج</span><div class="grow"><div class="l14">ياسا ج.</div><div class="c12 ltr" style="text-align:right">+20 100 000 0001</div></div></div>
+        <div class="row g8"><span class="btn btn-soft sm grow"><i data-i="phone"></i>اتصال</span><span class="btn btn-wa sm grow"><i data-i="whatsapp"></i>واتساب</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="col g8">
+        <div class="row between c12"><span>ردك</span><b class="t-strong">متوفر · ساعتين</b></div>
+        <div class="row between c12"><span>ملاحظتك</span><b class="t-strong">علبة 14 قرص</b></div>
+        <div class="row between c12"><span>رقم الطلب عند الاستلام</span><b class="t-strong ltr">REQ-7F3A</b></div>
+      </div>
+      <div class="note info" style="margin-top:auto"><i data-i="info"></i><span>المريض هو اللي بيأكد الاستلام أو يلغي الحجز من التطبيق، والحالة هتتحدث هنا تلقائيًا.</span></div>
+    </div>
+  </div>
+</main>
+<div id="over">
+  <div class="toast"><i data-i="check-circle" style="width:20px;height:20px;color:#7FE3D8"></i><span>اتبعت ردك على <b>REQ-44D8</b> مرة واحدة — الضغطة التانية اتجاهلت.</span><i data-i="x" style="width:16px;height:16px;opacity:.6"></i></div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

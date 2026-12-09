@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 15 My requests — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.rq{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--sh-sm)}
+.rq .tile i{width:18px;height:18px}
+</style>
+</head>
+<body data-phone="" data-tab="requests">
+<div id="screen">
+  <div class="mbody" style="padding:10px 20px 16px;gap:14px">
+    <div class="row between"><div class="h2">طلباتي</div><span class="icbtn" style="border-radius:12px"><i data-i="search"></i></span></div>
+    <div class="row g8" style="overflow:hidden"><span class="chip active">الكل<span class="count">6</span></span><span class="chip">نشطة<span class="count">3</span></span><span class="chip">سابقة<span class="count">3</span></span></div>
+
+    <div class="c12" style="font-weight:600">نشطة</div>
+    <div class="col g8" style="margin-top:-6px">
+      <div class="rq" style="border:1.5px solid var(--sec)"><span class="tile sm bg-sec50"><i data-i="pill"></i></span><div class="grow"><div class="l14 ltr tl">Augmentin 1g</div><div class="c12">صيدلية النور · محجوز لحد 11:14 ص</div></div><span class="badge b-reserved">محجوز</span></div>
+      <div class="rq"><span class="tile sm bg-primary50"><i data-i="pill"></i></span><div class="grow"><div class="l14 ltr tl">Concor 5mg</div><div class="c12">2 صيدليات ردّت · 09:40 ص</div></div><span class="badge b-responded">تم الرد</span></div>
+      <div class="rq"><span class="tile sm bg-warn50"><i data-i="clock"></i></span><div class="grow"><div class="l14 ltr tl">Panadol Extra</div><div class="c12">اتبعت لـ 6 صيدليات · 10:05 ص</div></div><span class="badge b-pending">قيد الانتظار</span></div>
+    </div>
+
+    <div class="c12" style="font-weight:600">سابقة</div>
+    <div class="col g8" style="margin-top:-6px">
+      <div class="rq"><span class="tile sm bg-ok50"><i data-i="check"></i></span><div class="grow"><div class="l14 ltr tl">Ventolin Inhaler</div><div class="c12">صيدلية الحياة · 14 يناير</div></div><span class="row g6"><span class="badge b-completed">مكتمل</span></span></div>
+      <div class="rq"><span class="tile sm bg-neutral50"><i data-i="x"></i></span><div class="grow"><div class="l14 ltr tl">Omez 20mg</div><div class="c12">إنت ألغيت الطلب · 10 يناير</div></div><span class="badge b-cancelled">ملغي</span></div>
+      <div class="rq"><span class="tile sm bg-danger50"><i data-i="timer"></i></span><div class="grow"><div class="l14 ltr tl">Nexium 40mg</div><div class="c12">محدش ردّ في الوقت · 8 يناير</div></div><span class="badge b-expired">منتهي</span></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharmacy / Inbox + respond — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.it{display:flex;gap:12px;padding:14px 16px;border-top:1px solid var(--border);align-items:flex-start}
+.it .tile i{width:18px;height:18px}
+.it.sel{background:var(--sec-50);box-shadow:inset -3px 0 0 var(--sec)}
+.kv{display:flex;flex-direction:column;gap:2px;background:var(--subtle);border-radius:12px;padding:10px 14px;flex:1;min-width:0}
+</style>
+</head>
+<body data-web="pharmacy" data-active="inbox" data-title="الطلبات الواردة" data-sub="طلبات المرضى في نطاق 5 كم من الصيدلية · 14 يناير">
+<template id="top-extra"><span class="badge b-completed" style="height:32px;padding:0 12px"><span class="dotc" style="background:var(--ok)"></span>متصل · تحديث لحظي</span></template>
+<main id="content">
+  <div class="note warn" style="align-items:center;font-size:13px;border:1px solid #F6D3A3">
+    <i data-i="bell"></i><span class="grow"><b>إشعارات المتصفح مقفولة.</b> الطلبات الجديدة هتفضل تظهر هنا أول بأول، بس مش هيوصلك تنبيه لو الصفحة مقفولة.</span>
+    <span class="btn btn-outline sm" style="color:var(--warn-700);border-color:#F6D3A3">تفعيل الإشعارات</span>
+  </div>
+
+  <div class="row g20 top" style="flex:1;min-height:0;align-items:stretch">
+    <!-- list -->
+    <div class="card g0" style="width:440px;flex:none;padding:0;overflow:hidden">
+      <div class="col g12" style="padding:16px">
+        <div class="row between"><div class="title">كل الطلبات</div><span class="c12">آخر تحديث 09:40 ص</span></div>
+        <div class="row g8"><span class="chip active">بانتظار ردك<span class="count">2</span></span><span class="chip">رديت عليها<span class="count">3</span></span><span class="chip">مغلقة<span class="count">7</span></span></div>
+      </div>
+      <div class="it sel"><span class="tile sm bg-warn50"><i data-i="file-text"></i></span><div class="grow"><div class="row g6"><span class="l14 ltr">Panadol Extra</span><span class="tag bg-sec50">روشتة</span></div><div class="c12">REQ-91C2 · 650 م · حي الكوثر</div></div><div class="col g4" style="align-items:flex-end"><span class="badge b-pending">بانتظار ردك</span><span class="c12">منذ 9 د</span></div></div>
+      <div class="it"><span class="tile sm bg-warn50"><i data-i="pill"></i></span><div class="grow"><div class="l14 ltr tl">Concor 5mg</div><div class="c12">REQ-44D8 · 1.1 كم · شارع الجمهورية</div></div><div class="col g4" style="align-items:flex-end"><span class="badge b-pending">بانتظار ردك</span><span class="c12">08:40 ص</span></div></div>
+      <div class="it"><span class="tile sm bg-sec50"><i data-i="check"></i></span><div class="grow"><div class="l14 ltr tl">Augmentin 1g</div><div class="c12">REQ-7F3A · رديت 09:14 · حجز ساعتين</div></div><div class="col g4" style="align-items:flex-end"><span class="badge b-responded">تم الرد</span><span class="c12">09:12 ص</span></div></div>
+      <div class="it"><span class="tile sm bg-neutral50"><i data-i="x"></i></span><div class="grow"><div class="l14 ltr tl">Ventolin Inhaler</div><div class="c12">REQ-0D4B · المريض اختار صيدلية تانية</div></div><div class="col g4" style="align-items:flex-end"><span class="badge b-closed">مغلق</span><span class="c12">06:02 ص</span></div></div>
+      <div class="it"><span class="tile sm bg-danger50"><i data-i="timer"></i></span><div class="grow"><div class="l14 ltr tl">Nexium 40mg</div><div class="c12">REQ-5E21 · عرضك انتهى من غير اختيار</div></div><div class="col g4" style="align-items:flex-end"><span class="badge b-expired">منتهي</span><span class="c12">07:15 ص</span></div></div>
+      <div class="it"><span class="tile sm bg-neutral50"><i data-i="ban"></i></span><div class="grow"><div class="l14 ltr tl">Mixtard 30 Insulin</div><div class="c12">REQ-1B0E · رديت «غير متوفر»</div></div><div class="col g4" style="align-items:flex-end"><span class="badge b-closed">مغلق</span><span class="c12">أمس</span></div></div>
+    </div>
+
+    <!-- detail -->
+    <div class="card grow g16" style="padding:24px">
+      <div class="row top">
+        <div class="col g2 grow"><span class="cs12 t-sec ltr" style="text-align:right">REQ-91C2</span><div class="h2 ltr tl" style="text-align:right">Panadol Extra</div><div class="c12">وصل 09:31 ص · منذ 9 دقايق · وصل لـ 6 صيدليات</div></div>
+        <span class="badge b-pending">بانتظار ردك</span>
+      </div>
+
+      <div class="row g10">
+        <div class="kv"><span class="c12">الدواء المطلوب</span><span class="l14 ltr tl" style="text-align:right">Panadol Extra</span></div>
+        <div class="kv"><span class="c12">طريقة الطلب</span><span class="l14">صورة روشتة</span></div>
+        <div class="kv"><span class="c12">المسافة</span><span class="l14">650 م · حي الكوثر</span></div>
+        <div class="kv"><span class="c12">ردود صيدليات تانية</span><span class="l14">1 رد</span></div>
+      </div>
+
+      <div class="row g16" style="align-items:stretch">
+        <div class="col g8" style="width:230px;flex:none">
+          <div class="c12" style="font-weight:600">صورة الروشتة</div>
+          <div style="height:150px;border-radius:12px;background:#FBFAF5;border:1px solid var(--border);position:relative;overflow:hidden">
+            <svg width="230" height="150" viewBox="0 0 230 150"><text x="16" y="28" font-size="18" font-family="serif" font-style="italic" fill="#123B50">Rx</text><rect x="12" y="44" width="160" height="22" rx="5" fill="#159A91" fill-opacity=".14" stroke="#159A91" stroke-width="1.2"/><path d="M20 56c20-4 40 3 66-1s40 2 70-2" stroke="#3D5A6C" stroke-width="2" fill="none"/><path d="M20 88c26-3 40 3 70-1s30 2 50-1" stroke="#3D5A6C" stroke-width="2" fill="none"/><path d="M130 126c10-8 20 6 30-2s16 4 26-4" stroke="#123B50" stroke-width="1.6" fill="none"/></svg>
+            <span class="icbtn sm" style="position:absolute;left:8px;bottom:8px"><i data-i="search"></i></span>
+          </div>
+          <span class="c12">النظام قرا الاسم والمريض أكّده</span>
+        </div>
+        <div class="col g8 grow">
+          <div class="c12" style="font-weight:600">موقع المريض التقريبي</div>
+          <div class="map" style="height:150px" data-map='[{"k":"sel","x":0.68,"y":0.6,"l":"صيدلية النور"},{"k":"me","x":0.34,"y":0.48}]'></div>
+          <span class="c12 row g6"><i data-i="shield" style="width:14px;height:14px"></i>اسم المريض ورقمه بيظهروا بعد ما يختار عرضك</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="col g14">
+        <div class="title">ردك على الطلب</div>
+        <div class="row g10">
+          <div class="card row g12 grow" style="padding:14px 16px;border:1.5px solid var(--sec);background:var(--sec-50);box-shadow:none"><span class="radio on"></span><div class="grow"><div class="l14">الدواء متوفر</div><div class="c12">هيتحجز للمريض لو اختار صيدليتك</div></div><i data-i="check-circle" style="color:var(--sec)"></i></div>
+          <div class="card row g12 grow" style="padding:14px 16px;box-shadow:none"><span class="radio"></span><div class="grow"><div class="l14">غير متوفر</div><div class="c12">الطلب هيتقفل عندك ومش هيظهر للمريض</div></div><i data-i="x-circle" style="color:var(--muted)"></i></div>
+        </div>
+        <div class="field"><label>مدة الحجز</label>
+          <div class="row g8"><span class="chip">30 دقيقة</span><span class="chip">ساعة</span><span class="chip active"><i data-i="check"></i>ساعتين</span><span class="chip">4 ساعات</span><span class="chip">24 ساعة</span></div>
+        </div>
+        <div class="field"><label>ملاحظة للمريض <span class="c12" style="font-weight:400">(اختياري)</span></label><div class="input"><i data-i="message-square"></i><span class="v">متوفر علبة 24 قرص — ممكن تعدّي في أي وقت.</span></div></div>
+        <div class="row g12">
+          <div class="box row g8 grow" style="background:var(--primary-50)"><i data-i="clock" style="width:18px;height:18px;color:var(--primary)"></i><span class="c12" style="color:var(--body)">العرض هيفضل ساري لحد <b class="t-strong">11:40 ص</b> (بتوقيت الخادم)</span></div>
+          <span class="btn btn-outline lg">غير متوفر</span>
+          <span class="btn btn-secondary lg" style="min-width:200px"><i data-i="send"></i>إرسال الرد</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>

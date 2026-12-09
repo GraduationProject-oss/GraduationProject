@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 24 Profile (save failed) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.set{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.set+.set{border-top:1px solid var(--border)}
+.set .tile i{width:18px;height:18px}
+</style>
+</head>
+<body data-phone="" data-tab="profile">
+<div id="screen">
+  <div class="mbody" style="padding:10px 20px 16px;gap:14px">
+    <div class="row g12">
+      <span class="av lg solid">يج</span>
+      <div class="grow"><div class="h3">ياسا جابر</div><div class="c12 ltr" style="text-align:right">+20 100 000 0001</div></div>
+      <span class="badge b-active">موثّق</span>
+    </div>
+
+    <div class="card g10" style="padding:14px 16px">
+      <div class="row between"><div class="title">البيانات الشخصية</div><span class="badge b-pending">مش محفوظ</span></div>
+      <div class="field"><label>الاسم</label><div class="input sm"><i data-i="user"></i><span class="v">ياسا جابر محمود</span></div></div>
+      <div class="field"><label>البريد الإلكتروني</label><div class="input sm"><i data-i="mail"></i><span class="v ltr tl">yasa.jaber@example.com</span></div></div>
+      <div class="field"><label>رقم الموبايل</label><div class="input sm disabled"><i data-i="lock"></i><span class="v ltr tl">+20 100 000 0001</span></div></div>
+      <div class="row g8"><span class="btn btn-ghost sm grow" style="color:var(--body)">إلغاء</span><span class="btn btn-primary sm grow"><i data-i="refresh"></i>إعادة الحفظ</span></div>
+    </div>
+
+    <div class="card g0" style="padding:0">
+      <div class="set"><span class="tile sm bg-sec50"><i data-i="bell"></i></span><span class="l14 grow">إشعارات الردود والحجز</span><span class="toggle on"></span></div>
+      <div class="set"><span class="tile sm bg-primary50"><i data-i="globe"></i></span><span class="l14 grow">اللغة</span><span class="c12">العربية</span><i data-i="chevron-left" style="width:16px;height:16px;color:var(--muted)"></i></div>
+      <div class="set"><span class="tile sm bg-danger50"><i data-i="log-out"></i></span><span class="l14 grow t-danger">تسجيل الخروج</span></div>
+    </div>
+  </div>
+</div>
+<div id="over">
+  <div class="snack" style="bottom:100px;background:#5A1F1D"><i data-i="wifi" style="color:#F6B3B1"></i><span class="grow">مقدرناش نحفظ — الاتصال بالنت فاصل. بياناتك لسه زي ما كتبتها.</span><span class="act" style="color:#F6B3B1">إعادة المحاولة</span></div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

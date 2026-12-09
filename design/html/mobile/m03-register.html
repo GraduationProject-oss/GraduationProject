@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>App / 03 Register (duplicate phone) — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-phone="white">
+<div id="screen">
+  <div class="appbar"><span class="icbtn"><i data-i="chevron-right"></i></span><div class="h3">إنشاء حساب</div></div>
+  <div class="mbody" style="padding:4px 24px 30px;gap:16px">
+    <div class="b14 t-muted">حساب واحد تتابع منه كل طلباتك وتقييماتك.</div>
+    <div class="field"><label>الاسم بالكامل</label><div class="input"><i data-i="user"></i><span class="v">ياسا جابر</span></div></div>
+    <div class="field"><label>رقم الموبايل</label><div class="input error"><i data-i="phone"></i><span class="v ltr tl num">100 000 0001</span><span class="l14 t-muted ltr" style="border-right:1px solid var(--border);padding-right:10px">+20</span></div>
+      <div class="note err" style="border:none;padding:10px 12px"><i data-i="alert-circle" style="width:16px;height:16px"></i><div class="col g2 grow"><span>الرقم ده مسجّل بحساب تاني.</span><a class="link" style="color:var(--danger-700);text-decoration:underline">سجّل الدخول بالرقم ده بدلًا من ذلك</a></div></div>
+    </div>
+    <div class="field"><label>البريد الإلكتروني <span class="c12" style="font-weight:400">(اختياري)</span></label><div class="input"><i data-i="mail"></i><span class="v ph">name@example.com</span></div></div>
+    <div class="field"><label>كلمة المرور</label><div class="input"><i data-i="lock"></i><span class="v">••••••••</span><i data-i="eye-off"></i></div>
+      <div class="row g4"><span class="grow" style="height:4px;border-radius:2px;background:var(--sec)"></span><span class="grow" style="height:4px;border-radius:2px;background:var(--sec)"></span><span class="grow" style="height:4px;border-radius:2px;background:var(--sec)"></span><span class="grow" style="height:4px;border-radius:2px;background:var(--border)"></span></div>
+      <span class="hint">قوية — 8 أحرف على الأقل وفيها رقم</span>
+    </div>
+    <div class="row g10 top"><span class="check on"><i data-i="check"></i></span><span class="b14">موافق على <a class="link" style="font-size:14px">الشروط وسياسة الخصوصية</a></span></div>
+    <div class="grow"></div>
+    <span class="btn btn-primary lg block">إنشاء الحساب</span>
+    <div class="row center g4 b14"><span class="t-muted">عندك حساب؟</span><a class="link" style="font-size:14px">تسجيل الدخول</a></div>
+  </div>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

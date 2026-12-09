@@ -1,0 +1,52 @@
+import cors from "cors";
+import express, { Router } from "express";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import { pinoHttp } from "pino-http";
+import { env } from "./config/env.js";
+import { logger } from "./config/logger.js";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { requestId } from "./middleware/requestId.js";
+import { healthRouter } from "./modules/health/health.routes.js";
+
+/**
+ * Module routers are mounted here as each task lands. Paths follow delivery-plan/openapi.yaml:
+ *   /api/auth          BE-03   /api/users         BE-03
+ *   /api/drugs, /ocr   BE-05   /api/requests      BE-06, BE-10
+ *   /api/responses     BE-08   /api/pharmacy      BE-04, BE-07
+ *   /api/reviews       BE-11   /api/devices       BE-07
+ *   /api/admin         BE-04, BE-12
+ */
+export function createApp() {
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+
+  app.use(requestId);
+  app.use(pinoHttp({ logger, customProps: (req) => ({ requestId: req.id }) }));
+  app.use(helmet());
+  app.use(cors({ origin: env.CORS_ORIGINS, credentials: true, exposedHeaders: ["X-Request-Id", "Retry-After"] }));
+  app.use(express.json({ limit: "1mb" }));
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: env.NODE_ENV === "production" ? 120 : 1000,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      handler: (req, res) =>
+        res.status(429).json({
+          error: { code: "RATE_LIMITED", message: "Too many attempts. Try again shortly.", requestId: req.id },
+        }),
+    }),
+  );
+
+  const api = Router();
+  api.use("/health", healthRouter);
+  app.use("/api", api);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}

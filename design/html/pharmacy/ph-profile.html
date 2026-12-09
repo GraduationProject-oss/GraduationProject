@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><title>Pharmacy / Profile &amp; hours — Pharma Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.day{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--border)}
+.day .nm{width:84px;font-weight:600;color:var(--text);font-size:14px}
+.day .input{width:128px;height:40px}
+.day .input i{width:16px;height:16px}
+.day.off .nm{color:var(--muted)}
+</style>
+</head>
+<body data-web="pharmacy" data-active="profile" data-title="الملف ومواعيد العمل" data-sub="البيانات دي بتظهر للمرضى بعد ما ترد على طلباتهم" data-search="off">
+<template id="top-extra"><span class="btn btn-ghost" style="color:var(--body)">تجاهل التغييرات</span><span class="btn btn-primary"><i data-i="check"></i>حفظ التغييرات</span></template>
+<main id="content">
+  <div class="note warn" style="align-items:center;font-size:13px;border:1px solid #F6D3A3"><i data-i="alert-triangle"></i><span class="grow"><b>فيه خطأ في مواعيد الأربعاء.</b> صلّحه عشان تقدر تحفظ — باقي التغييرات لسه متحفظتش.</span></div>
+
+  <div class="row g20 top" style="flex:1;min-height:0;align-items:stretch">
+    <div class="card g16" style="flex:1;padding:24px">
+      <div class="row g16"><span class="av lg navy">صن</span><div class="grow"><div class="h3">صيدلية النور</div><div class="c12">رقم الترخيص 4471/سوهاج · الحساب اتعمل 2 يناير</div></div><span class="badge b-active">نشطة</span></div>
+      <div class="divider"></div>
+      <div class="row g16">
+        <div class="field grow"><label>اسم الصيدلية</label><div class="input"><i data-i="square-plus"></i><span class="v">صيدلية النور</span></div></div>
+        <div class="field grow"><label>اسم الصيدلي المسؤول</label><div class="input"><i data-i="user"></i><span class="v">د. محمد عادل</span></div></div>
+      </div>
+      <div class="row g16 top">
+        <div class="field grow"><label>رقم التليفون</label><div class="input"><i data-i="phone"></i><span class="v ltr tl">093 234 5678</span></div></div>
+        <div class="field grow"><label>رقم الواتساب</label><div class="input focus"><i data-i="whatsapp"></i><span class="v ltr tl">+20 101 234 5678</span></div><span class="hint">المريض بيكلمك عليه بعد ما يختار عرضك</span></div>
+      </div>
+      <div class="field"><label>البريد الإلكتروني <span class="c12" style="font-weight:400">(بيتغير من الإدارة بس)</span></label><div class="input disabled"><i data-i="lock"></i><span class="v ltr tl">alnour.pharmacy@example.com</span></div></div>
+      <div class="field"><label>العنوان</label><div class="input"><i data-i="map-pin"></i><span class="v">شارع الجمهورية، حي الكوثر، سوهاج</span></div></div>
+      <div class="field"><label>الموقع على الخريطة</label>
+        <div class="map" style="height:180px" data-map='[{"k":"sel","x":0.52,"y":0.62,"l":"صيدلية النور"}]'>
+          <span class="btn btn-outline xs" style="position:absolute;left:10px;bottom:10px;z-index:3;box-shadow:var(--sh-md)"><i data-i="locate"></i>موقعي الحالي</span>
+        </div>
+        <div class="row between"><span class="hint">اسحب الدبوس لمكان الصيدلية بالظبط</span><span class="hint ltr">26.5591° N, 31.6957° E</span></div>
+      </div>
+    </div>
+
+    <div class="card g12" style="width:560px;flex:none;padding:24px">
+      <div class="row between"><div><div class="title">مواعيد العمل</div><div class="c12">الصيدلية مبتستقبلش طلبات وهي مقفولة</div></div><span class="btn btn-soft sm"><i data-i="repeat"></i>نسخ السبت للكل</span></div>
+      <div class="col g0" style="margin-top:4px">
+        <div class="day"><span class="nm">السبت</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+        <div class="day"><span class="nm">الأحد</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+        <div class="day"><span class="nm">الاثنين</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+        <div class="day"><span class="nm">الثلاثاء</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">11:00 م</span></div></div>
+        <div class="day" style="flex-wrap:wrap;row-gap:6px"><span class="nm">الأربعاء</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">02:00 م</span></div><span class="c12">إلى</span><div class="input error"><i data-i="clock"></i><span class="v ltr tl">01:00 م</span></div>
+          <span class="hint err" style="width:100%;padding-right:138px"><i data-i="alert-circle"></i>وقت القفل لازم يكون بعد وقت الفتح</span></div>
+        <div class="day"><span class="nm">الخميس</span><span class="toggle on"></span><div class="input"><i data-i="clock"></i><span class="v ltr tl">09:00 ص</span></div><span class="c12">إلى</span><div class="input"><i data-i="clock"></i><span class="v ltr tl">02:00 ص</span></div><span class="tag bg-primary50">لليوم التالي</span></div>
+        <div class="day off"><span class="nm">الجمعة</span><span class="toggle"></span><span class="badge b-closed">مقفولة طول اليوم</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="row between"><div class="title">أيام إجازة استثنائية</div><a class="link row g4"><i data-i="plus" style="width:14px;height:14px"></i>إضافة يوم</a></div>
+      <div class="box row g10"><i data-i="calendar" style="width:18px;height:18px;color:var(--primary)"></i><span class="l14 grow">الأحد 25 يناير</span><span class="c12">مقفولة · إجازة رسمية</span><i data-i="trash" style="width:16px;height:16px;color:var(--danger)"></i></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/app.js"></script>
+</body>
+</html>
