@@ -66,3 +66,13 @@ Copy a row for each run. Record the full synthetic request ID and UTC time in th
 | Case | Build and environment | Expected vs observed | Result | Evidence or blocker | Owner and retest |
 |---|---|---|---|---|---|
 | AT-01 | — | — | Unrun | — | — |
+
+### Phase 2 verification
+
+Local verification used isolated PostgreSQL, the live Express and Next.js development servers, and a local SMTP test server. The [account integration suite](../backend/tests/accounts.test.ts) can be rerun by following the [development setup](../README.md#3-prepare-a-development-database-and-check-health).
+
+| Case | Verified locally | Remaining checks |
+|---|---|---|
+| AT-02 | Patient registration and password sign-in, rejection of normalized duplicates across roles, refresh rotation and logout revocation. The browser opened the correct dashboard for admin and pharmacy accounts. | Exercise registration and login on Flutter, including Google sign-in, cancellation and retry with configured platform client IDs. |
+| AT-03 | An admin created a pharmacy and saw both successful and failed delivery with local SMTP. The API test retried a failed send. The pharmacy changed its temporary password and saved its address, pin and seven days including a closure. The browser confirmed persistence after reload. The API rejected duplicate days and missing hours. | Repeat email delivery in the team environment and verify Google Maps click and drag selection with a configured key. |
+| AT-04 | Patient and pharmacy suspension revoked existing sessions. Both could sign in after reactivation. The API and browser denied pharmacy access to admin routes. The API allowed SUPPORT to list pharmacies and denied SUPPORT pharmacy creation. | Verify cross-patient request access once request endpoints are available and complete the remaining DEC-06 permission checks. |

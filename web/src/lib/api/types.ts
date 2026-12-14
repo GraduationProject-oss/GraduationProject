@@ -2,7 +2,7 @@
  * Friendly names for the contract types. `schema.d.ts` is generated from delivery-plan/openapi.yaml
  * with `npm run gen:api` — regenerate it whenever the contract changes; never edit it by hand.
  */
-import type { components } from "./schema";
+import type { components, paths } from "./schema";
 
 type S = components["schemas"];
 
@@ -17,6 +17,14 @@ export type DrugRequestDetail = S["DrugRequestDetail"];
 export type PharmacyResponse = S["PharmacyResponse"];
 export type InboxItem = S["InboxItem"];
 export type Analytics = S["Analytics"];
+export type ScheduleDay = S["ScheduleDay"];
+export type PharmacyProfile = S["PharmacyProfile"];
+export type PharmacyProfileUpdate = S["PharmacyProfileUpdate"];
+export type AdminPharmacyRow = S["AdminPharmacyRow"];
+export type AdminUserRow = S["AdminUserRow"];
+export type CredentialsDelivery = S["CredentialsDelivery"];
+export type NewPharmacy = paths["/api/admin/pharmacies"]["post"]["requestBody"]["content"]["application/json"];
+export type AccountQuery = { q?: string; status?: "ACTIVE" | "SUSPENDED"; cursor?: string };
 
 export interface Page<T> {
   data: T[];

@@ -4,9 +4,9 @@ The first release in Sohag lets a patient request a medication, receive availabi
 
 ## Where to start
 
-**14 December 2026 · Phase 1 is open.** The repository contains designs, an API contract, fixtures, database migrations, a health route and two Web lists using mock data. Flutter and FastAPI implementation folders are absent. The [milestones](milestones.md) record the status and the [local setup](../README.md) shows what can run today.
+**Phase 1 is open pending the Flutter handoff.** The repository contains designs, an API contract, fixtures, database migrations and two mock Web request lists. Phase 2 accounts, pharmacy onboarding and profiles can run against the integration API. Flutter and FastAPI implementation folders are absent. The [milestones](milestones.md) record the status and the [local setup](../README.md) shows what can run today.
 
-1. **Lead and Testing** review [decisions](decisions.md) and open a run record in [acceptance tests](acceptance.md). Resolve login and pharmacy onboarding first (DEC-13, DEC-12). Record dates and estimates in the milestone table once agreed.
+1. **Lead and Testing** use [the Phase 2 verification record](acceptance.md#phase-2-verification) to identify the remaining integration checks. Login and pharmacy onboarding use DEC-13 and DEC-12. Record milestone dates and estimates once agreed.
 2. **UX** walks the team through the [screens](../screens/README.md) and [prototype](../design/html/index.html). Mark design-only actions using DEC-16. Share the patient, pharmacy and admin paths for one request.
 3. **Backend and AI** compare [OpenAPI](openapi.yaml) with [fixtures](fixtures/), [Prisma](../backend/prisma/schema.prisma) and [states](state-machine.md). Backend hands off the request examples. AI supplies a reproducible sample and dictionary version.
 4. **Web and Flutter** display the same pending and responded requests. Verify IDs, permissions and deadlines against AT-01. Testing records any missing client as blocked.

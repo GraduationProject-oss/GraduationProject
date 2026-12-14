@@ -7,7 +7,7 @@ Use the [delivery plan](README.md) to split work and the [acceptance tests](acce
 | Phase | Milestone name | Tasks in this phase | Target date | Estimate | Status |
 |---|---|---|---|---|---|
 | 1 | Contracts and design signed off | UX-01–02, BE-01–02, AI-01–02, WEB-01–02, FL-01–02 | `TODO(team)` | `TODO(team)` | In progress. BE-02 recorded as done. Contract, mock data, designs and Web lists available. Flutter demo outstanding |
-| 2 | Accounts and profiles working end to end | UX-03–04, BE-03–04, WEB-03–04, FL-03–04, AI-03–04 | `TODO(team)` | `TODO(team)` | BE-03 middleware started. Account endpoints pending |
+| 2 | Accounts and profiles working end to end | UX-03–04, BE-03–04, WEB-03–04, FL-03–04, AI-03–04 | `TODO(team)` | `TODO(team)` | Backend and Web account flows implemented and locally verified. Phase remains open for the [remaining acceptance checks](acceptance.md#phase-2-verification), including Flutter and the team providers |
 | 3 | A request reaches a pharmacy and both channels fire | UX-05–06, FL-05–07, WEB-05–06, BE-05–07, BE-12 request reads, AI-05–06 | `TODO(team)` | `TODO(team)` | Not started |
 | 4 | Responses, reservation, completion, cancellation, expiry | UX-07–08, WEB-07–08, FL-08–10, BE-08–11, AI-07 | `TODO(team)` | `TODO(team)` | Not started |
 | 5 | Admin, metrics, and release candidate | UX-09–10, WEB-09–11, remaining BE-12 work, BE-13, AI-08, FL-11 | `TODO(team)` | `TODO(team)` | BE-13 health and middleware started. Release checks pending |

@@ -8,11 +8,16 @@ The Next.js dashboards serve pharmacy and admin accounts in Arabic RTL. Follow [
 2. Visit [sign-in](http://localhost:3001/sign-in) as `pharmacy@example.com` with any nonempty test password. Open [the inbox](http://localhost:3001/pharmacy/inbox).
 3. In a separate browser profile sign in as `admin@example.com`. Mock emails beginning with lowercase `admin` select the admin role. Open [Drug Requests](http://localhost:3001/admin/requests).
 4. Compare the pending and responded rows with the [shared example](../delivery-plan/acceptance.md). The inbox shows the pharmacy's view. The admin list shows the total response count. Verify full IDs in the fixtures because the table abbreviates them.
-5. Try opening the admin route as a pharmacy. Expect access denial. The sign-in form and two lists use fixtures. Other dashboard pages identify upcoming [Web tasks](../delivery-plan/WEB.md).
+5. Try opening the admin route as a pharmacy. Expect access denial. The mock pharmacy and patient account screens also let you try the forms using browser-local demo records.
 
 ## Switch to the integration API
 
-Set `NEXT_PUBLIC_DATA_SOURCE=api` and `NEXT_PUBLIC_API_URL=http://localhost:3000` for local integration when the corresponding endpoints are available. The current backend only mounts health. Browser-visible configuration must contain no private credentials.
+1. Prepare a development database with `npm run db:deploy` and, for an empty disposable database, `npm run db:seed` in `backend/`.
+2. Set `NEXT_PUBLIC_DATA_SOURCE=api` and `NEXT_PUBLIC_API_URL=http://localhost:3000` in the Web environment. `API_URL` optionally supplies a private URL reachable from Next.js, and `WEB_ORIGIN` can set the public dashboard origin behind a host-rewriting proxy. Restart Web and the API after changing their configuration.
+3. On a seeded local database, use `admin@pharma-finder.local` or `nour@pharma-finder.local` with the development password defined in [seed.ts](../backend/prisma/seed.ts). Configure backend SMTP and `WEB_URL` to send credentials for a newly created pharmacy. A failed delivery stays visible in the pharmacy list with a retry action.
+4. Sign in as the new pharmacy, replace its temporary password, then save an address, pin and seven weekly schedule entries. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` and optionally `NEXT_PUBLIC_GOOGLE_MAP_ID` for click and drag selection. The location form also accepts device location or explicit coordinates.
+
+The Next.js server keeps live dashboard tokens in HTTP-only cookies and relays calls to the API. Use HTTPS outside local development. The inbox and request workflows continue to use their mock examples until their API tasks land.
 
 ## After changing the contract
 

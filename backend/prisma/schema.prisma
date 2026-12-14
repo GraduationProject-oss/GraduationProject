@@ -60,6 +60,34 @@ enum AdminRole {
   SUPPORT
 }
 
+enum AccountRole {
+  PATIENT
+  PHARMACY
+  ADMIN
+}
+
+model AuthIdentifier {
+  identifier String      @id
+  accountId  String      @map("account_id") @db.Uuid
+  role       AccountRole
+
+  @@index([role, accountId])
+  @@map("auth_identifiers")
+}
+
+model AuthSession {
+  id          String      @id @default(uuid()) @db.Uuid
+  accountId   String      @map("account_id") @db.Uuid
+  role        AccountRole
+  refreshHash String      @map("refresh_hash")
+  expiresAt   DateTime    @map("expires_at") @db.Timestamptz
+  lastSeenAt  DateTime    @default(now()) @map("last_seen_at") @db.Timestamptz
+
+  @@index([role, accountId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   fullName     String   @map("full_name") @db.VarChar(100)
@@ -72,6 +100,7 @@ model User {
   locale       String   @default("ar-EG") @db.VarChar(10)
   timezone     String   @default("Africa/Cairo") @db.VarChar(64)
   isActive     Boolean  @default(true) @map("is_active")
+  lastActiveAt DateTime? @map("last_active_at") @db.Timestamptz
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -84,13 +113,16 @@ model User {
 model Pharmacy {
   id                String    @id @default(uuid()) @db.Uuid
   name              String    @db.VarChar(255)
+  managerName       String?   @map("manager_name") @db.VarChar(100)
   email             String    @unique @db.VarChar(255)
   phone             String    @unique @db.VarChar(20)
   whatsapp          String?   @db.VarChar(20)
   passwordHash      String    @map("password_hash")
-  address           String
-  latitude          Decimal   @db.Decimal(10, 8)
-  longitude         Decimal   @db.Decimal(11, 8)
+  address           String?
+  latitude          Decimal?  @db.Decimal(10, 8)
+  longitude         Decimal?  @db.Decimal(11, 8)
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
+  profileCompletedAt DateTime? @map("profile_completed_at") @db.Timestamptz
   rating            Decimal   @default(0) @db.Decimal(2, 1)
   isActive          Boolean   @default(true) @map("is_active")
   credentialsSentAt DateTime? @map("credentials_sent_at") @db.Timestamptz
@@ -112,6 +144,7 @@ model PharmacySchedule {
   openingTime DateTime? @map("opening_time") @db.Time(0)
   closingTime DateTime? @map("closing_time") @db.Time(0)
   isClosed    Boolean   @default(false) @map("is_closed")
+  closesNextDay Boolean @default(false) @map("closes_next_day")
 
   pharmacy Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
 

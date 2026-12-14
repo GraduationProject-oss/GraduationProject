@@ -165,9 +165,51 @@ paths:
     post:
       tags: [Auth]
       summary: Revoke the current refresh token
+      description: Send the access bearer token or supply the current refresh token to sign out after access expiry.
+      security: [{ bearerAuth: [] }, {}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
       responses:
         '204': { description: Signed out. }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/session:
+    get:
+      tags: [Auth]
+      summary: Read the current session identity and onboarding status
+      responses:
+        '200':
+          description: Current signed-in account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionUser' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/password:
+    put:
+      tags: [Auth]
+      summary: Replace a pharmacy's temporary password during its first sign-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string, minLength: 10, description: Must contain at least one digit and differ from the temporary password. Maximum 72 UTF-8 bytes. }
+      responses:
+        '200':
+          description: Updated session identity. Other sessions for this account are revoked.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionUser' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/users/profile:
     get:
       tags: [Users]
@@ -605,7 +647,7 @@ paths:
     put:
       tags: [Pharmacy]
       summary: Update my pharmacy profile
-      description: Name, address, contact channels, and map pin (FR-13, WEB-04). Hours are set through `PUT /api/pharmacy/schedule`.
+      description: Name, address, contact channels, and map pin (FR-13, WEB-04). Include all seven schedule entries to save the profile and schedule together, or update hours separately through `PUT /api/pharmacy/schedule`.
       requestBody:
         required: true
         content:
@@ -834,6 +876,7 @@ paths:
               required: [name, email, phone]
               properties:
                 name: { type: string, maxLength: 255 }
+                managerName: { type: string, maxLength: 100, nullable: true }
                 email: { type: string, format: email }
                 phone: { type: string, maxLength: 20 }
                 whatsapp: { type: string, maxLength: 20, nullable: true }
@@ -850,14 +893,29 @@ paths:
                   - $ref: '#/components/schemas/AdminPharmacyRow'
                   - type: object
                     properties:
-                      credentialsDelivery:
-                        type: object
-                        properties:
-                          channel: { type: string, enum: [EMAIL] }
-                          status: { type: string, enum: [SENT, FAILED] }
-                          attemptedAt: { type: string, format: date-time }
+                      credentialsDelivery: { $ref: '#/components/schemas/CredentialsDelivery' }
         '409': { $ref: '#/components/responses/DuplicateIdentifier' }
         '422': { $ref: '#/components/responses/ValidationError' }
+  /api/admin/pharmacies/{pharmacyId}/credentials:
+    post:
+      tags: [Admin]
+      summary: Retry a failed pharmacy onboarding email and replace the temporary password
+      x-required-admin-roles: [SUPER_ADMIN, ADMIN]
+      parameters:
+        - { name: pharmacyId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Email delivery outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CredentialsDelivery' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Credentials are already sent, in progress, or unavailable for retry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /api/admin/pharmacies/{pharmacyId}/status:
     patch:
       tags: [Admin]
@@ -1157,6 +1215,7 @@ components:
                 - CONFLICT
                 - DUPLICATE_IDENTIFIER
                 - ACCOUNT_SUSPENDED
+                - PASSWORD_CHANGE_REQUIRED
                 - NOT_ELIGIBLE
                 - REQUEST_CLOSED
                 - REQUEST_NOT_COMPLETED
@@ -1200,6 +1259,7 @@ components:
         phone: { type: string, maxLength: 20, nullable: true, description: "E.164, for example +201000000001." }
         password: { type: string, minLength: 8, nullable: true, description: "Required unless googleIdToken is sent." }
         googleIdToken: { type: string, nullable: true }
+        platform: { type: string, enum: [WEB, ANDROID, IOS], default: WEB }
       description: At least one of `email` or `phone`, or a `googleIdToken`.
     LoginRequest:
       type: object
@@ -1207,6 +1267,7 @@ components:
         email: { type: string, format: email, nullable: true }
         phone: { type: string, maxLength: 20, nullable: true }
         password: { type: string }
+        remember: { type: boolean, default: true, description: When false the refresh lifetime is capped at one day. }
       description: Send exactly one of `email` or `phone`, with `password`.
     AuthSession:
       type: object
@@ -1232,6 +1293,8 @@ components:
           nullable: true
           enum: [SUPER_ADMIN, ADMIN, SUPPORT, null]
         pharmacyId: { type: string, format: uuid, nullable: true, description: Set when role is PHARMACY. }
+        mustChangePassword: { type: boolean, description: Set for pharmacy onboarding. }
+        profileSetupRequired: { type: boolean, description: Set until the pharmacy has a pin, address and seven schedule entries. }
     PatientProfile:
       type: object
       properties:
@@ -1403,6 +1466,7 @@ components:
       required: [dayOfWeek, isClosed]
       properties:
         dayOfWeek: { type: integer, minimum: 0, maximum: 6, description: "0 = Sunday, 6 = Saturday." }
+        closesNextDay: { type: boolean, default: false, description: Explicit overnight shift. Equal opening and closing times on the next day mean 24 hours. }
         openingTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: "09:00" }
         closingTime: { type: string, nullable: true, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: "23:00" }
         isClosed: { type: boolean, default: false }
@@ -1411,6 +1475,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
+        managerName: { type: string, nullable: true }
         email: { type: string }
         phone: { type: string }
         whatsapp: { type: string, nullable: true }
@@ -1420,6 +1485,8 @@ components:
         rating: { type: number }
         reviewCount: { type: integer }
         isActive: { type: boolean }
+        profileSetupRequired: { type: boolean }
+        createdAt: { type: string, format: date-time }
         schedule:
           type: array
           items: { $ref: '#/components/schemas/ScheduleDay' }
@@ -1427,11 +1494,17 @@ components:
       type: object
       properties:
         name: { type: string, maxLength: 255 }
+        managerName: { type: string, maxLength: 100, nullable: true }
         phone: { type: string, maxLength: 20 }
         whatsapp: { type: string, maxLength: 20, nullable: true }
         address: { type: string, nullable: true }
         latitude: { type: number, nullable: true }
         longitude: { type: number, nullable: true }
+        schedule:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items: { $ref: '#/components/schemas/ScheduleDay' }
       description: Email is changed by an admin, not by the pharmacy, because it is the sign-in identifier.
     Review:
       type: object
@@ -1480,7 +1553,17 @@ components:
         reviewCount: { type: integer }
         responseCount: { type: integer }
         credentialsSentAt: { type: string, format: date-time, nullable: true }
+        credentialsDeliveryStatus: { type: string, enum: [PENDING, SENT, FAILED], nullable: true }
+        mustChangePassword: { type: boolean }
+        profileSetupRequired: { type: boolean }
         createdAt: { type: string, format: date-time }
+    CredentialsDelivery:
+      type: object
+      required: [channel, status, attemptedAt]
+      properties:
+        channel: { type: string, enum: [EMAIL] }
+        status: { type: string, enum: [SENT, FAILED] }
+        attemptedAt: { type: string, format: date-time }
     NotificationRecord:
       type: object
       properties:

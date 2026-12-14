@@ -215,7 +215,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Revoke the current refresh token */
+        /**
+         * Revoke the current refresh token
+         * @description Send the access bearer token or supply the current refresh token to sign out after access expiry.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -223,7 +226,13 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        refreshToken: string;
+                    };
+                };
+            };
             responses: {
                 /** @description Signed out. */
                 204: {
@@ -235,6 +244,88 @@ export interface paths {
                 401: components["responses"]["Unauthorized"];
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the current session identity and onboarding status */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current signed-in account. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionUser"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a pharmacy's temporary password during its first sign-in */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Must contain at least one digit and differ from the temporary password. Maximum 72 UTF-8 bytes. */
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated session identity. Other sessions for this account are revoked. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SessionUser"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1204,7 +1295,7 @@ export interface paths {
         };
         /**
          * Update my pharmacy profile
-         * @description Name, address, contact channels, and map pin (FR-13, WEB-04). Hours are set through `PUT /api/pharmacy/schedule`.
+         * @description Name, address, contact channels, and map pin (FR-13, WEB-04). Include all seven schedule entries to save the profile and schedule together, or update hours separately through `PUT /api/pharmacy/schedule`.
          */
         put: {
             parameters: {
@@ -1649,6 +1740,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         name: string;
+                        managerName?: string | null;
                         /** Format: email */
                         email: string;
                         phone: string;
@@ -1667,19 +1759,61 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AdminPharmacyRow"] & {
-                            credentialsDelivery?: {
-                                /** @enum {string} */
-                                channel?: "EMAIL";
-                                /** @enum {string} */
-                                status?: "SENT" | "FAILED";
-                                /** Format: date-time */
-                                attemptedAt?: string;
-                            };
+                            credentialsDelivery?: components["schemas"]["CredentialsDelivery"];
                         };
                     };
                 };
                 409: components["responses"]["DuplicateIdentifier"];
                 422: components["responses"]["ValidationError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/pharmacies/{pharmacyId}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry a failed pharmacy onboarding email and replace the temporary password */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pharmacyId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Email delivery outcome. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CredentialsDelivery"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                /** @description Credentials are already sent, in progress, or unavailable for retry. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -2142,7 +2276,7 @@ export interface components {
                  * @description Stable machine-readable code. Clients branch on this, never on `message`.
                  * @enum {string}
                  */
-                code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "TOKEN_EXPIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "DUPLICATE_IDENTIFIER" | "ACCOUNT_SUSPENDED" | "NOT_ELIGIBLE" | "REQUEST_CLOSED" | "REQUEST_NOT_COMPLETED" | "INVALID_STATE" | "RESPONSE_EXPIRED" | "RESERVATION_EXPIRED" | "DUPLICATE_RESPONSE" | "FILE_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "AI_UNAVAILABLE" | "RATE_LIMITED" | "INTERNAL_ERROR";
+                code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "TOKEN_EXPIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "DUPLICATE_IDENTIFIER" | "ACCOUNT_SUSPENDED" | "PASSWORD_CHANGE_REQUIRED" | "NOT_ELIGIBLE" | "REQUEST_CLOSED" | "REQUEST_NOT_COMPLETED" | "INVALID_STATE" | "RESPONSE_EXPIRED" | "RESERVATION_EXPIRED" | "DUPLICATE_RESPONSE" | "FILE_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "AI_UNAVAILABLE" | "RATE_LIMITED" | "INTERNAL_ERROR";
                 /** @description Human-readable, safe to log, localizable by the client. */
                 message: string;
                 /** @description Correlates with server logs. */
@@ -2172,6 +2306,11 @@ export interface components {
             /** @description Required unless googleIdToken is sent. */
             password?: string | null;
             googleIdToken?: string | null;
+            /**
+             * @default WEB
+             * @enum {string}
+             */
+            platform: "WEB" | "ANDROID" | "IOS";
         };
         /** @description Send exactly one of `email` or `phone`, with `password`. */
         LoginRequest: {
@@ -2179,6 +2318,11 @@ export interface components {
             email?: string | null;
             phone?: string | null;
             password?: string;
+            /**
+             * @description When false the refresh lifetime is capped at one day.
+             * @default true
+             */
+            remember: boolean;
         };
         AuthSession: {
             accessToken: string;
@@ -2215,6 +2359,10 @@ export interface components {
              * @description Set when role is PHARMACY.
              */
             pharmacyId?: string | null;
+            /** @description Set for pharmacy onboarding. */
+            mustChangePassword?: boolean;
+            /** @description Set until the pharmacy has a pin */
+            profileSetupRequired?: boolean;
         };
         PatientProfile: {
             /** Format: uuid */
@@ -2406,6 +2554,11 @@ export interface components {
         ScheduleDay: {
             /** @description 0 = Sunday, 6 = Saturday. */
             dayOfWeek: number;
+            /**
+             * @description Explicit overnight shift. Equal opening and closing times on the next day mean 24 hours.
+             * @default false
+             */
+            closesNextDay: boolean;
             /** @example 09:00 */
             openingTime?: string | null;
             /** @example 23:00 */
@@ -2417,6 +2570,7 @@ export interface components {
             /** Format: uuid */
             id?: string;
             name?: string;
+            managerName?: string | null;
             email?: string;
             phone?: string;
             whatsapp?: string | null;
@@ -2426,16 +2580,21 @@ export interface components {
             rating?: number;
             reviewCount?: number;
             isActive?: boolean;
+            profileSetupRequired?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
             schedule?: components["schemas"]["ScheduleDay"][];
         };
         /** @description Email is changed by an admin, not by the pharmacy, because it is the sign-in identifier. */
         PharmacyProfileUpdate: {
             name?: string;
+            managerName?: string | null;
             phone?: string;
             whatsapp?: string | null;
             address?: string | null;
             latitude?: number | null;
             longitude?: number | null;
+            schedule?: components["schemas"]["ScheduleDay"][];
         };
         Review: {
             /** Format: uuid */
@@ -2495,8 +2654,20 @@ export interface components {
             responseCount?: number;
             /** Format: date-time */
             credentialsSentAt?: string | null;
+            /** @enum {string|null} */
+            credentialsDeliveryStatus?: "PENDING" | "SENT" | "FAILED" | null;
+            mustChangePassword?: boolean;
+            profileSetupRequired?: boolean;
             /** Format: date-time */
             createdAt?: string;
+        };
+        CredentialsDelivery: {
+            /** @enum {string} */
+            channel: "EMAIL";
+            /** @enum {string} */
+            status: "SENT" | "FAILED";
+            /** Format: date-time */
+            attemptedAt: string;
         };
         NotificationRecord: {
             /** Format: uuid */

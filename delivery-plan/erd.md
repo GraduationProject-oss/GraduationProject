@@ -218,7 +218,14 @@ The diagram includes the following additions from BE-02. The migrations also def
 | BE-04 | Resolve optional onboarding fields (DEC-12). Only a complete, eligible pharmacy may receive requests. |
 | BE-06 | Scope idempotency to the patient. The current key is globally unique. Derive a scoped key or migrate to a composite constraint and test two patients using the same header. |
 | BE-08, BE-10 | Resolve withdrawal (DEC-14), optional cancellation reasons (DEC-16) and selection history. Verify that the selected response belongs to the request and the selected pharmacy. |
-| BE-12 | The schema has no sign-in history or selection timestamp. Define an activity source and reporting cutoff before promising historical MAU and reservation counts (DEC-15). |
+| BE-12 | `users.last_active_at` records the latest observed activity. Define a historical activity source and reporting cutoff before promising historical MAU and reservation counts (DEC-15). |
+
+### Accounts and onboarding storage
+
+- `auth_identifiers` enforces unique normalized email and phone identifiers across patients, pharmacies and admins. PostgreSQL maintains these rows when an account is created, edited or deleted.
+- `auth_sessions` stores the account role and ID, refresh token hash, expiry and last-seen time. Refresh rotation updates this session, while logout and suspension revoke it.
+- `pharmacies.address`, `latitude` and `longitude` can be null while setting up a pharmacy. `manager_name` is optional. `must_change_password` and `profile_completed_at` record onboarding. Distribution must require both an enabled account and completed setup.
+- `pharmacy_schedule.closes_next_day` distinguishes an explicitly overnight shift from a mistake in the closing time. An open day can span up to 24 hours.
 
 ## Tables deliberately not added
 

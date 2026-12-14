@@ -8,6 +8,10 @@ import { logger } from "./config/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestId } from "./middleware/requestId.js";
 import { healthRouter } from "./modules/health/health.routes.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { usersRouter } from "./modules/users/users.routes.js";
+import { pharmacyRouter } from "./modules/pharmacy/pharmacy.routes.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 
 /**
  * Module routers are mounted here as each task lands. Paths follow delivery-plan/openapi.yaml:
@@ -43,6 +47,10 @@ export function createApp() {
 
   const api = Router();
   api.use("/health", healthRouter);
+  api.use("/auth", authRouter);
+  api.use("/users", usersRouter);
+  api.use("/pharmacy", pharmacyRouter);
+  api.use("/admin", adminRouter);
   app.use("/api", api);
 
   app.use(notFoundHandler);

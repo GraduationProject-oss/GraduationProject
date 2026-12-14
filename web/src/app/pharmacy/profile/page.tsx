@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { ProfileEditor } from "@/components/accounts/profile-editor";
 
-export default function Page() {
-  return <PagePlaceholder task="WEB-04" description="تعديل بيانات الصيدلية والعنوان وتحديد الموقع على الخريطة ومواعيد كل يوم بما فيها أيام الإغلاق." />;
+export default function PharmacyProfilePage() {
+  return <ProfileEditor />;
 }

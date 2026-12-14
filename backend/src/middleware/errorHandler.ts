@@ -14,8 +14,8 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof ApiError) {
     apiError = err;
   } else if (err instanceof ZodError) {
-    apiError = ApiError.badRequest(
-      undefined,
+    apiError = new ApiError(
+      422, "VALIDATION_ERROR", "Check the highlighted fields.",
       err.issues.map((i) => ({ field: i.path.join("."), message: i.message })),
     );
   } else if (err?.type === "entity.parse.failed") {

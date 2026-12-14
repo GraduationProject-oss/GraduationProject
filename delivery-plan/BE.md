@@ -30,9 +30,9 @@ Set up PostgreSQL, Prisma, and Express modules for accounts, pharmacies, request
 
 ### BE-03 · Implement accounts, authorization, and profiles
 
-> **Status:** 🟡 Started — JWT `authenticate` middleware, `requireRole` guard, and the TOKEN_EXPIRED/UNAUTHORIZED errors exist. Register, login, Google, refresh, and profile endpoints are not built yet.
+> **Status:** Implemented. Password sign-in, normalized identifiers, role checks, refresh rotation, logout and patient profiles were verified against local PostgreSQL. Google ID-token verification is implemented and awaits a run with configured platform client IDs. See [Phase 2 verification](acceptance.md#phase-2-verification).
 
-Resolve DEC-13 and the activity source in DEC-15. Implement registration, login, Google sign-in, refresh rotation, logout and profile GET and PUT. Support patient email or phone with a password and Google sign-in, issued pharmacy credentials, and admin accounts. Normalize identifiers and enforce uniqueness, bcrypt, JWT, role, record ownership, and active account checks.
+Registration, password and Google sign-in, refresh rotation, logout, session identity and patient profile reads and updates share the account rules in DEC-13. The API supports patient email or phone, issued pharmacy credentials and admin accounts. It records the patient's latest observed activity for future use in DEC-15.
 
 **Acceptance criteria** Every sign-in method works. Normalized duplicates are rejected. A patient cannot read another patient’s profile and a pharmacy cannot access an admin route.
 
@@ -40,7 +40,9 @@ Resolve DEC-13 and the activity source in DEC-15. Implement registration, login,
 
 ### BE-04 · Create pharmacy accounts and manage profiles and schedules
 
-Resolve DEC-12 before writing incomplete pharmacy profiles. Allow admins to create pharmacy accounts, generate and send credentials, and track delivery. Implement user search, suspension and activation, and pharmacy status management. Save pharmacy name, address, contact channels, pin, and hours for each day.
+> **Status:** Implemented and verified locally. The integration tests cover successful and failed credential delivery, retry, first-login password replacement, closed and overnight days, invalid schedules, suspension and reactivation. The team SMTP configuration is pending. See [Phase 2 verification](acceptance.md#phase-2-verification).
+
+Admins can create pharmacy accounts, track delivery, retry failed onboarding emails, and suspend or reactivate patient and pharmacy accounts. Under DEC-12 a newly created pharmacy completes its profile after sign-in. The profile records contact channels, a pin and the schedule for every day. The future distributor uses the profile completion timestamp to check eligibility.
 
 **Acceptance criteria** Issued credentials work and a pharmacy can save a closed day. Suspension takes effect on an existing session and reactivation restores access.
 

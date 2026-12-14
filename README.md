@@ -11,8 +11,8 @@ Graduation project, first release limited to Sohag Governorate.
 | Area | What is available | Next check |
 |---|---|---|
 | Design | [46 screens](screens/README.md) and a [static prototype](design/html/index.html) | Resolve [design and API differences](delivery-plan/decisions.md#design-and-api-differences) with UX |
-| Web | Mock sign-in, role navigation, pharmacy inbox and admin request list | Compare both request IDs with Flutter in AT-01. The remaining dashboard pages are placeholders |
-| Backend | Prisma schema, migrations, sample data and middleware. [Express](backend/src/app.ts) mounts only `GET /api/health` | Resolve [DEC-12 and DEC-13](delivery-plan/decisions.md), then implement accounts and profiles |
+| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Mock pharmacy inbox and admin request list | Compare both request IDs with Flutter in AT-01 and finish the remaining [Phase 2 verification](delivery-plan/acceptance.md#phase-2-verification) |
+| Backend | Health, account and session routes, patient and pharmacy profiles, pharmacy creation and credential delivery, account status | Verify Google sign-in and SMTP against the team environment |
 | Flutter and AI | Model and service [examples](delivery-plan/fixtures/) | Deliver a runnable Flutter app and FastAPI service. Neither implementation is present here yet |
 
 ## Run locally
@@ -53,7 +53,7 @@ npm test
 npm run dev
 ```
 
-Open [API health](http://localhost:3000/api/health). Check `checks.database` for `ok`. A database failure returns 503. The optional AI check can return `unknown` when unreachable or `fail` for a failed health response. Tests require a reachable database and cover health and an unknown route. Live sign-in and request workflows still need their API routes.
+Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts tests with `$env:RUN_ACCOUNT_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database.
 
 ## Where everything is
 

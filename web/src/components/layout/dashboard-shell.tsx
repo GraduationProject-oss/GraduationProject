@@ -1,85 +1,92 @@
 "use client";
 
-import { LogOut, Pill } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { clearSession, getSession, SESSION_STORAGE_KEY } from "@/lib/auth/session";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Brand } from "@/components/accounts/brand";
+import { useSession } from "@/components/accounts/use-session";
+import { api } from "@/lib/api";
 import type { SessionUser } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
 import { adminNav, pharmacyNav } from "./nav";
 
-const noopSubscribe = () => () => {};
+const DashboardContext = createContext<{ user?: SessionUser; actions: HTMLElement | null }>({ actions: null });
 
-/** Shared layout for both dashboards (WEB-01): sidebar navigation, top bar, and sign-out. */
+export function DashboardActions({ children }: { children: ReactNode }) {
+  const { actions } = useContext(DashboardContext);
+  return actions ? createPortal(children, actions) : null;
+}
+
+export function useDashboardUser() {
+  return useContext(DashboardContext).user;
+}
+
+const subtitles: Record<string, string> = {
+  "/admin/users": "إدارة حسابات المرضى وحالة الوصول",
+  "/admin/pharmacies": "إدارة حسابات الصيدليات في سوهاج ومتابعة إرسال بيانات الدخول",
+  "/pharmacy/profile": "البيانات دي بتظهر للمرضى بعد ما ترد على طلباتهم",
+};
+
 export function DashboardShell({ area, children }: { area: "pharmacy" | "admin"; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  // Read the stored session without an effect-driven setState; the server snapshot is "no user yet".
-  const rawSession = useSyncExternalStore(
-    noopSubscribe,
-    () => localStorage.getItem(SESSION_STORAGE_KEY),
-    () => undefined,
-  );
-  const user: SessionUser | null = useMemo(() => (rawSession ? (getSession()?.user ?? null) : null), [rawSession]);
+  const { user, error, retry } = useSession(area === "admin" ? "ADMIN" : "PHARMACY");
+  const [actions, setActions] = useState<HTMLDivElement | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
   const nav = area === "admin" ? adminNav : pharmacyNav;
-  const rootHref = nav[0].href;
+  const current = nav.find((item) => item.href === pathname || (item.href !== "/admin" && pathname.startsWith(item.href + "/")));
+  const gated = user?.role === "PHARMACY" && (user.mustChangePassword || user.profileSetupRequired);
+  const ready = Boolean(user && !gated && user.role === (area === "admin" ? "ADMIN" : "PHARMACY"));
 
-  useEffect(() => {
-    if (rawSession === null) router.replace(`/sign-in?reason=expired&next=${encodeURIComponent(pathname)}`);
-  }, [rawSession, pathname, router]);
-
-  function signOut() {
-    clearSession();
-    router.replace("/sign-in");
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await api.logout();
+      router.replace("/sign-in");
+      router.refresh();
+    } catch {
+      setSignOutError(true);
+      setSigningOut(false);
+    }
   }
 
-  const current = nav.find((n) => (n.href === rootHref ? pathname === n.href : pathname.startsWith(n.href)));
-
   return (
-    <div className="flex min-h-screen flex-1">
-      <aside className="hidden w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
-        <div className="flex items-center gap-2 px-5 py-5 text-lg font-bold text-white">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary">
-            <Pill className="size-4" />
-          </span>
-          Pharma Finder
-        </div>
-        <p className="px-5 pb-3 text-xs opacity-70">{area === "admin" ? "لوحة الإدارة" : "لوحة الصيدلية"}</p>
-        <nav className="flex flex-1 flex-col gap-1 px-3">
-          {nav.map((item) => {
-            const active = item === current;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent",
-                  active && "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary",
-                )}
-              >
-                <item.icon className="size-4" />
-                {item.label}
+    <DashboardContext.Provider value={{ user, actions: ready ? actions : null }}>
+      <div className="pf-dashboard">
+        <aside className="pf-sidebar">
+          <Brand subtitle="فارما فايندر · سوهاج" />
+          <div className="pf-sidebar-section">{area === "admin" ? "الإدارة" : "الصيدلية"}</div>
+          <nav aria-label={area === "admin" ? "لوحة الإدارة" : "لوحة الصيدلية"}>
+            {nav.map((item) => (
+              <Link key={item.href} href={item.href} aria-current={current === item ? "page" : undefined}>
+                <item.icon size={19} aria-hidden />{item.label}
               </Link>
-            );
-          })}
-        </nav>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b bg-card px-6 py-4">
-          <h1 className="text-lg font-bold">{current?.label}</h1>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground">{user?.fullName}</span>
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="size-4" />
-              خروج
-            </Button>
+            ))}
+          </nav>
+          <div className="pf-sidebar-account">
+            <div className="pf-sidebar-avatar">{user?.fullName?.replace(/^صيدلية /, "").slice(0, 2) ?? "PF"}</div>
+            <div><strong>{user?.fullName}</strong><small>{area === "pharmacy" ? "حساب صيدلية" : user?.adminRole === "SUPPORT" ? "دعم فني" : "إدارة"}</small></div>
+            <button type="button" onClick={signOut} disabled={signingOut} aria-label="تسجيل الخروج" title="تسجيل الخروج"><LogOut size={19} /></button>
           </div>
-        </header>
-        <main className="flex-1 space-y-6 p-6">{children}</main>
+          {signOutError && <p role="alert" className="text-xs text-white">تعذّر تسجيل الخروج. حاول تاني.</p>}
+        </aside>
+        <div className="pf-dashboard-body">
+          <header className="pf-topbar">
+            <div><h1>{current?.label}</h1>{subtitles[pathname] && <p className="pf-subtle">{subtitles[pathname]}</p>}</div>
+            <div className="pf-topbar-left">
+              <Link className="pf-icon-button hidden sm:inline-flex" href={area === "admin" ? "/admin/notifications" : "/pharmacy/notifications"} aria-label="الإشعارات"><Bell size={18} /></Link>
+              <div className="pf-topbar-actions" ref={setActions} />
+            </div>
+          </header>
+          <main className="pf-dashboard-content">
+            {error ? <div className="pf-panel">تعذّر التحقق من الجلسة. <button className="pf-link" onClick={retry}>إعادة المحاولة</button></div>
+              : !ready && <p className="pf-subtle" role="status">جاري التحقق من الجلسة…</p>}
+            <div hidden={!ready}>{children}</div>
+          </main>
+        </div>
       </div>
-    </div>
+    </DashboardContext.Provider>
   );
 }

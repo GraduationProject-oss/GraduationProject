@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+import "./accounts.css";
 
 const cairo = Cairo({
   variable: "--font-sans",

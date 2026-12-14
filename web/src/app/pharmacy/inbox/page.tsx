@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/requests/status-badge";
-import { api } from "@/lib/api";
+import { api, ApiClientError } from "@/lib/api";
 import type { InboxItem } from "@/lib/api/types";
 import { formatDateTime, formatDistance } from "@/lib/format";
 
@@ -14,13 +14,23 @@ import { formatDateTime, formatDistance } from "@/lib/format";
 export default function PharmacyInboxPage() {
   const [items, setItems] = useState<InboxItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingIntegration, setPendingIntegration] = useState(false);
 
   useEffect(() => {
     api
       .pharmacyInbox()
       .then((page) => setItems(page.data))
-      .catch((e: Error) => setError(e.message));
+      .catch((err: unknown) => {
+        if (err instanceof ApiClientError && err.status === 404) setPendingIntegration(true);
+        else setError("تعذّر تحميل الطلبات الواردة. حاول تاني.");
+      });
   }, []);
+
+  if (pendingIntegration) return (
+    <div className="pf-panel">
+      <p>الطلبات الواردة هتظهر هنا بعد تشغيل خدمة توزيع الطلبات.</p>
+    </div>
+  );
 
   if (error)
     return (

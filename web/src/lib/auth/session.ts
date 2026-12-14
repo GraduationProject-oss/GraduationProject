@@ -1,47 +1,38 @@
-"use client";
+import type { Role, SessionUser } from "@/lib/api/types";
 
-import type { AuthSession, Role, SessionUser } from "@/lib/api/types";
+const MOCK_SESSION = "pf_mock_user";
 
-export const SESSION_STORAGE_KEY = "pf_session";
-const STORAGE_KEY = SESSION_STORAGE_KEY;
-/** Non-secret routing hint read by src/proxy.ts. The API, not this cookie, enforces access. */
-export const ROLE_COOKIE = "pf_role";
-
-export interface StoredSession {
-  accessToken: string;
-  refreshToken: string;
-  /** Epoch ms when the access token expires. */
-  expiresAt: number;
-  user: SessionUser;
+export function saveMockSession(user: SessionUser) {
+  localStorage.setItem(MOCK_SESSION, JSON.stringify(user));
+  document.cookie = "pf_mock_role=" + user.role + "; Path=/; SameSite=Strict";
 }
 
-export function saveSession(session: AuthSession) {
-  const stored: StoredSession = {
-    accessToken: session.accessToken,
-    refreshToken: session.refreshToken,
-    expiresAt: Date.now() + session.expiresIn * 1000,
-    user: session.user,
-  };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-  document.cookie = `${ROLE_COOKIE}=${session.user.role}; Path=/; Max-Age=${session.refreshExpiresIn}; SameSite=Lax`;
-}
-
-export function getSession(): StoredSession | null {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return null;
+export function getMockSession(): SessionUser | null {
   try {
-    return JSON.parse(raw) as StoredSession;
+    return JSON.parse(localStorage.getItem(MOCK_SESSION) ?? "null") as SessionUser | null;
   } catch {
     return null;
   }
 }
 
-export function clearSession() {
-  localStorage.removeItem(STORAGE_KEY);
-  document.cookie = `${ROLE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+export function clearLocalSession() {
+  localStorage.removeItem(MOCK_SESSION);
+  localStorage.removeItem("pf_session");
+}
+
+export function clearMockSession() {
+  clearLocalSession();
+  document.cookie = "pf_mock_role=; Path=/; Max-Age=0; SameSite=Strict";
 }
 
 export function homeFor(role: Role): string {
   return role === "ADMIN" ? "/admin" : role === "PHARMACY" ? "/pharmacy/inbox" : "/access-denied";
+}
+
+export function destinationFor(user: SessionUser, next?: string | null) {
+  if (user.mustChangePassword) return "/first-sign-in";
+  if (user.profileSetupRequired) return "/first-setup";
+  const prefix = user.role === "ADMIN" ? "/admin" : user.role === "PHARMACY" ? "/pharmacy" : null;
+  if (next && prefix && !/[\\%\x00-\x20]/.test(next) && (next === prefix || next.startsWith(prefix + "/"))) return next;
+  return homeFor(user.role);
 }

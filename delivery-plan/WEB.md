@@ -8,7 +8,7 @@ The proposed web scope is the pharmacy and admin dashboards, built with Next.js,
 
 ### WEB-01 · Set up the application and role-based navigation
 
-> **Status:** 🟡 Mostly done — Next.js 16 + TypeScript + Tailwind + shadcn (RTL, Cairo, design palette); pharmacy and admin layouts with their own routes; `src/proxy.ts` sends a missing session to sign-in and a wrong role to access-denied; the API client refreshes on TOKEN_EXPIRED once and otherwise redirects to sign-in. Verified with mock accounts. Remaining: the shared map component, and re-checking with real test accounts once BE-03 lands.
+> **Status:** The shared RTL dashboard layout, role navigation, form components and API client are implemented. Live test accounts verified role routing, denial and token renewal. The shared location picker accepts coordinates and device location, with Google Maps awaiting a verification run with a configured key.
 
 Set up both dashboard layouts, shared form, table, and map components, and the API client. Give pharmacy and admin their own routes and handle loading, access denied, and session expiration.
 
@@ -18,7 +18,7 @@ Set up both dashboard layouts, shared form, table, and map components, and the A
 
 ### WEB-02 · Build screens against the mock API contract
 
-> **Status:** 🟡 Started — `NEXT_PUBLIC_DATA_SOURCE=mock|api` switches the data source; contract types are generated from openapi.yaml (`npm run gen:api`); the pharmacy inbox and admin Drug Requests pages render the fixtures. Remaining screens are placeholders that name their task.
+> **Status:** In progress. `NEXT_PUBLIC_DATA_SOURCE=mock|api` selects the data source and `npm run gen:api` generates types from OpenAPI. The pharmacy inbox and admin Drug Requests pages render fixtures. The account screens support mock data and the live API. The shared fixture comparison on a Flutter device remains open under AT-01.
 
 Use Backend’s sample profiles, requests, responses, and metrics. Include two pharmacies, a request with two responses, a request with no response, and an empty admin view.
 
@@ -30,6 +30,8 @@ Use Backend’s sample profiles, requests, responses, and metrics. Include two p
 
 ### WEB-03 · Implement pharmacy and admin sign-in and pharmacy account creation
 
+> **Status:** Implemented and verified locally. Browser testing covered live sign-in, role denial, session renewal, pharmacy creation, accepted and rejected email delivery, and first-login password replacement. The retry path passed API testing. The team SMTP configuration is pending. See [Phase 2 verification](acceptance.md#phase-2-verification).
+
 Route each role to its dashboard after sign-in. Add an admin form for creating pharmacy accounts. Show account creation and credential delivery outcomes, and handle duplicate email or phone numbers and delivery failure.
 
 **Acceptance criteria** The pharmacy can sign in with the credentials issued by the admin, and the admin can see and follow up on a delivery failure.
@@ -37,6 +39,8 @@ Route each role to its dashboard after sign-in. Add an admin form for creating p
 **Reference** FR-02, UC-07, UC-10
 
 ### WEB-04 · Edit the pharmacy profile and operating hours
+
+> **Status:** Implemented. Browser testing verified the saved address, coordinate pin and weekly closure after reload. The API tests cover invalid schedules and overnight hours. Verification of Google Maps click and drag selection requires the team's Maps API key. See [Phase 2 verification](acceptance.md#phase-2-verification).
 
 Connect the profile form to Backend and use Google Maps for pin selection. Allow editing contact details, address, and each day’s hours, including closures. Show time and coordinate errors next to the relevant fields.
 

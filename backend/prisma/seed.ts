@@ -117,12 +117,13 @@ async function main() {
     await prisma.pharmacy.upsert({
       where: { id: p.id },
       update: {},
-      create: { ...p, passwordHash: hash, credentialsSentAt: new Date() },
+      create: { ...p, passwordHash: hash, credentialsSentAt: new Date(), profileCompletedAt: new Date() },
     });
     for (let day = 0; day <= 6; day++) {
       const isClosed = day === 5; // Friday closed, to exercise closed days (BE-04)
       const data = {
         isClosed,
+        closesNextDay: false,
         openingTime: isClosed ? null : time(hours[0]),
         closingTime: isClosed ? null : time(hours[1]),
       };
