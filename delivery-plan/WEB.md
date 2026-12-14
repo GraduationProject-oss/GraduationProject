@@ -106,6 +106,8 @@ Implement user search, suspension, reactivation, and pharmacy status management.
 
 ### WEB-10 · Show analytics and generate reports
 
+> **Status:** Implemented. The dashboard shows users, active pharmacies, requests and first-response time for 7 days, 30 days or the current year. It also shows a labelled status bar with success and completion rates, medication rankings and the most active pharmacies. Analytics and reports takes a Cairo date range and shows requests and performance, users, pharmacies, medications and project impact. It downloads the CSV for the same period. Undefined rates show "No data". Both pages render only in the browser because the period starts from today's date. Verified in the browser against the live API, with the CSV checked through the web proxy. The day-by-day charts in the design have no contract field and stay deferred under DEC-16.
+
 Connect user, pharmacy, request, drug, and performance views to the shared metrics definitions. Show reporting periods, units, and missing data. Pass the required `from` and `to` timestamps to both endpoints and handle `text/csv` separately from JSON. Check the [worked example](acceptance.md#3-verify-metrics-by-hand).
 
 **Acceptance criteria** Dashboard and report values for the same period match Backend’s reference sample, including a period with no requests.

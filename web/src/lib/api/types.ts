@@ -23,6 +23,7 @@ export type ResponseStatus = PharmacyResponse["status"];
 export type ResponseQuery = { open?: "true" | "false"; status?: ResponseStatus; cursor?: string; limit?: string };
 export type AdminRequestQuery = { q?: string; status?: RequestStatus; from?: string; to?: string; cursor?: string };
 export type Analytics = S["Analytics"];
+export type AnalyticsQuery = { from: string; to: string };
 export type ScheduleDay = S["ScheduleDay"];
 export type PharmacyProfile = S["PharmacyProfile"];
 export type PharmacyProfileUpdate = S["PharmacyProfileUpdate"];

@@ -37,18 +37,29 @@ async function refreshSession(): Promise<number> {
   return navigator.locks ? await navigator.locks.request("pf-session-refresh", rotate) : rotate();
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+export type Download = { blob: Blob; filename: string };
+
+export const apiFetch = <T>(path: string, init: RequestInit = {}) =>
+  send<T>(path, init, async (res) => (res.status === 204 ? undefined : await res.json()) as T);
+
+/** A file from the API (the CSV report), with the server's file name. */
+export const apiDownload = (path: string, fallbackName: string) => send<Download>(path, {}, async (res) => ({
+  blob: await res.blob(),
+  filename: res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? fallbackName,
+}));
+
+async function send<T>(path: string, init: RequestInit, read: (res: Response) => Promise<T>, retried = false): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   const res = await fetch("/api/backend" + path.slice("/api".length), { ...init, headers, cache: "no-store" });
-  if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T;
+  if (res.ok) return read(res);
 
   const body = (await res.json().catch(() => null)) as ApiErrorBody | null;
   const error = body?.error;
   if (res.status === 401 && error?.code === "TOKEN_EXPIRED" && !retried) {
     const job = refreshing ??= refreshSession().finally(() => { refreshing = null; });
     const status = await job;
-    if (status === 200) return apiFetch<T>(path, init, true);
+    if (status === 200) return send(path, init, read, true);
     if (status >= 500) throw new ApiClientError(status, "INTERNAL_ERROR", "تعذّر تحديث الجلسة.");
   }
 

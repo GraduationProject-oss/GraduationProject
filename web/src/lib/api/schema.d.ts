@@ -2175,6 +2175,15 @@ export interface paths {
          *     for the period `from` to `to`. A rate whose denominator is zero returns `null` and
          *     `dataAvailable: false` for that block, so the dashboard can show "No data" instead of a
          *     misleading zero.
+         *
+         *     Working rules until DEC-15 is agreed: the request cohort is every request created in
+         *     [`from`, `to`), with status read at report time. A user is active when they created a request
+         *     in the window or their latest sign-in or token renewal falls in it; monthly active users use
+         *     the 30 days ending at `to`. Top-rated pharmacies average the reviews created in the period.
+         *     A valid response is any offer that was not withdrawn. A reservation is a request with a
+         *     selected response. Unavailable is an expired or cancelled request with no response. Pharmacy
+         *     counts use current account status. Lists hold at most five entries. The period is at most
+         *     366 days and `to` must be after `from`.
          */
         get: {
             parameters: {
@@ -2218,6 +2227,10 @@ export interface paths {
         /**
          * Download a period report
          * @description CSV of the same numbers the dashboard shows, for the same period, from the same source (BE-12).
+         *     UTF-8 with a byte order mark and CRLF line endings, sent as an attachment named
+         *     `pharma-finder-report_<from date>_<to date>.csv`. Columns are `section,metric,name,value,note`.
+         *     `name` labels ranked pharmacies and medications. Rates are decimal fractions. An undefined
+         *     value is empty with the note `No data`.
          */
         get: {
             parameters: {
@@ -2241,6 +2254,7 @@ export interface paths {
                         "text/csv": string;
                     };
                 };
+                422: components["responses"]["ValidationError"];
             };
         };
         put?: never;

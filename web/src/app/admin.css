@@ -72,3 +72,58 @@
   .pf-field-row { grid-template-columns: minmax(0, 1fr); }
   .pf-rating-summary { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* WEB-10: dashboard and analytics (screens/03-web-admin 01, 07). */
+.pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.pf-stat { display: grid; gap: 8px; align-content: start; padding: 18px 20px; border: 1px solid var(--pf-border); background: white; border-radius: 16px; box-shadow: 0 1px 2px #1b435214; }
+.pf-stat-head { display: flex; align-items: center; gap: 8px; color: var(--pf-subtle); font-size: 13px; }
+.pf-stat-head > :first-child { flex: 1; }
+.pf-stat strong { font-size: 28px; font-weight: 800; color: var(--pf-ink); line-height: 1.2; }
+.pf-stat[data-empty="true"] { border-style: dashed; background: var(--pf-soft); }
+.pf-stat[data-empty="true"] strong { font-size: 18px; color: var(--pf-subtle); }
+.pf-stat small { color: var(--pf-subtle); font-size: 12px; line-height: 1.6; }
+.pf-info { color: var(--pf-subtle); cursor: help; display: inline-flex; }
+.pf-dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.pf-dash-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pf-dash-wide { grid-column: 1 / -1; }
+.pf-dash-grid .pf-panel-head { margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
+.pf-dash-grid .pf-panel-head h2 { margin: 0; }
+
+.pf-status-breakdown { display: grid; gap: 14px; }
+.pf-segments { display: flex; gap: 2px; height: 18px; border-radius: 6px; overflow: hidden; background: white; }
+.pf-segments span { min-width: 4px; transition: opacity .15s; }
+.pf-segments:hover span:not(:hover) { opacity: .55; }
+.pf-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.pf-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 52px; gap: 8px; align-items: center; color: var(--pf-ink); }
+.pf-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.pf-legend span { color: var(--pf-subtle); text-align: end; }
+.pf-callout { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--pf-tint); color: var(--pf-teal-ink); font-size: 13px; line-height: 1.6; }
+.pf-callout svg { flex: none; margin-top: 3px; }
+
+.pf-rank { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pf-rank li { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr) 44px; gap: 12px; align-items: center; font-size: 13px; }
+.pf-rank li:hover .pf-rank-track i { background: var(--pf-teal-ink); }
+.pf-rank-label { display: flex; gap: 6px; align-items: center; min-width: 0; color: var(--pf-ink); }
+.pf-rank-label bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-rank-track { height: 8px; border-radius: 99px; background: #eef3f4; overflow: hidden; }
+.pf-rank-track i { display: block; height: 100%; min-width: 4px; background: var(--pf-teal); border-radius: 4px; }
+.pf-rank-value { color: var(--pf-ink); font-weight: 650; text-align: end; }
+.pf-rating-chip { color: #98520b; white-space: nowrap; }
+.pf-top-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.pf-top-list li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--pf-border); font-size: 14px; }
+.pf-top-list li:first-child { border-top: 0; }
+.pf-top-list span { color: #98520b; font-weight: 650; }
+.pf-top-list small { color: var(--pf-subtle); font-weight: 400; }
+
+.pf-report { display: grid; gap: 14px; }
+.pf-report .pf-chip { display: inline-flex; gap: 4px; align-items: center; }
+.pf-report-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--pf-border); }
+.pf-report-row > div { display: grid; gap: 2px; }
+.pf-download { display: inline-grid; gap: 4px; justify-items: end; }
+
+@media (max-width: 1100px) {
+  .pf-dash-grid, .pf-dash-three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pf-legend { grid-template-columns: minmax(0, 1fr); }
+}

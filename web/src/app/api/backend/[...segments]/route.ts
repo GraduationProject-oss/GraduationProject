@@ -91,7 +91,7 @@ async function handler(req: NextRequest, context: { params: Promise<{ segments: 
     return setSession(NextResponse.json(session.user, { headers: noStore }), session, remember);
   }
   const outgoing = new Headers(noStore);
-  for (const header of ["content-type", "retry-after", "x-request-id"]) {
+  for (const header of ["content-type", "content-disposition", "retry-after", "x-request-id"]) {
     const value = response.headers.get(header);
     if (value) outgoing.set(header, value);
   }

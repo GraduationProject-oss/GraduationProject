@@ -3,12 +3,12 @@
 import mocks from "@/mocks/web-02-mocks.json";
 import { config } from "@/lib/config";
 import { clearLocalSession, clearMockSession, getMockSession, saveMockSession } from "@/lib/auth/session";
-import { apiFetch, ApiClientError } from "./client";
+import { apiDownload, apiFetch, ApiClientError, type Download } from "./client";
 import type {
   AccountQuery, AdminPharmacyRow, AdminRequestQuery, AdminUserRow, Analytics, CredentialsDelivery, DeviceToken,
   DrugRequestDetail, DrugRequestSummary, InboxItem, InboxItemDetail, InboxQuery, NewPharmacy, NotificationPage,
   NotificationQuery, NotificationRecord, Page, PharmacyProfile, PharmacyProfileUpdate, PharmacyResponse, ResponseQuery,
-  Review, ReviewPage, ReviewQuery, SessionUser, SystemSettings,
+  Review, ReviewPage, ReviewQuery, SessionUser, SystemSettings, AnalyticsQuery,
 } from "./types";
 
 type Login = { email?: string; phone?: string; password: string; remember?: boolean };
@@ -47,7 +47,10 @@ const live = {
   registerDevice: (token: string) => apiFetch<DeviceToken>("/api/devices/tokens",
     json("POST", { token, platform: "WEB", userAgent: navigator.userAgent.slice(0, 255) })),
   removeDevice: (token: string) => apiFetch<void>("/api/devices/tokens/" + encodeURIComponent(token), json("DELETE")),
-  adminAnalytics: () => apiFetch<Analytics>("/api/admin/analytics"),
+  adminAnalytics: (period: AnalyticsQuery) => apiFetch<Analytics>("/api/admin/analytics" + queryString(period)),
+  // WEB-10: the CSV comes from the same server calculation as the dashboard.
+  downloadReport: (period: AnalyticsQuery): Promise<Download> => apiDownload("/api/admin/reports" + queryString({ ...period, format: "csv" }),
+    "pharma-finder-report.csv"),
   adminReviews: (query: ReviewQuery = {}) => apiFetch<ReviewPage>("/api/admin/reviews" + queryString(query)),
   adminNotifications: (query: NotificationQuery = {}) => apiFetch<NotificationPage>("/api/admin/notifications" + queryString(query)),
   adminSettings: () => apiFetch<SystemSettings>("/api/admin/settings"),
@@ -283,7 +286,19 @@ const mock: typeof live = {
     return { id: token, ownerType: "PHARMACY", ownerId: mockSession().id, platform: "WEB", createdAt: new Date().toISOString() };
   },
   async removeDevice() {},
-  async adminAnalytics() { await pause(); return mocks.adminMetricsSample as Analytics; },
+  async adminAnalytics(period) {
+    await pause();
+    // Periods before the mock data start show the contract's empty-period example.
+    const sample = (period.to <= "2026-01-01" ? mocks.adminMetricsEmptyPeriod : mocks.adminMetricsSample) as Analytics;
+    return { ...sample, period };
+  },
+  async downloadReport(period) {
+    const a = await mock.adminAnalytics(period);
+    const rows = [["section", "metric", "value"], ["period", "from", period.from], ["period", "to", period.to],
+      ...Object.entries(a.requests).filter(([k]) => k !== "dataAvailable").map(([k, v]) => ["requests", k, String(v)]),
+      ...Object.entries(a.performance).filter(([k]) => k !== "dataAvailable").map(([k, v]) => ["performance", k, v === null ? "" : String(v)])];
+    return { blob: new Blob(["﻿" + rows.map((r) => r.join(",")).join("\r\n")], { type: "text/csv" }), filename: "pharma-finder-report-mock.csv" };
+  },
   async adminReviews(query = {}) {
     await pause();
     const scope = mockReviews.filter((r) => !query.pharmacyId || r.pharmacyId === query.pharmacyId);

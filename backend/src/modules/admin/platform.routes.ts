@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../config/prisma.js";
 import { requireAdminWrite } from "../../middleware/auth.js";
 import { distributionSettings } from "../distribution/settings.js";
+import { analyticsCsv, computeAnalytics } from "./analytics.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 /**
@@ -191,4 +192,25 @@ platformRouter.put("/settings", requireAdminWrite, async (req, res) => {
   await prisma.$transaction(Object.entries(values).map(([key, value]) =>
     prisma.systemSetting.upsert({ where: { key }, create: { key, value }, update: { value } })));
   res.json(await contractSettings());
+});
+
+/** Both endpoints require `from` and `to`; the period may span at most 366 days. */
+const periodQuery = z.object({ from: instant, to: instant })
+  .refine((p) => p.to > p.from, { path: ["to"], message: "The end must be after the start." })
+  .refine((p) => p.to.getTime() - p.from.getTime() <= 366 * 86_400_000, { path: ["to"], message: "Use a period of at most 366 days." });
+
+/** GET /api/admin/analytics — every dashboard metric for the period (BE-12, AT-13). */
+platformRouter.get("/analytics", async (req, res) => {
+  res.json(await computeAnalytics(periodQuery.parse(req.query)));
+});
+
+/** GET /api/admin/reports?format=csv — the same numbers as the dashboard, as a download. */
+platformRouter.get("/reports", async (req, res) => {
+  z.object({ format: z.literal("csv").default("csv") }).parse({ format: req.query.format });
+  const period = periodQuery.parse(req.query);
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="pharma-finder-report_${day(period.from)}_${day(period.to)}.csv"`);
+  res.setHeader("Cache-Control", "no-store");
+  res.send(analyticsCsv(await computeAnalytics(period)));
 });
