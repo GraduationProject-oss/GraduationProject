@@ -1974,13 +1974,21 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List reviews */
+        /**
+         * List reviews
+         * @description Newest first, with the patient's name and the confirmed medication name. `pharmacyId`, `from`
+         *     and `to` scope both the page and `summary`. `maxRating` and `hasComment` narrow only the page,
+         *     so filter tabs keep their totals. `averageRating` is null when the scope has no reviews.
+         *     Hiding a comment is a design-only action under DEC-16.
+         */
         get: {
             parameters: {
                 query?: {
                     pharmacyId?: string;
                     from?: string;
                     to?: string;
+                    maxRating?: number;
+                    hasComment?: "true" | "false";
                     limit?: components["parameters"]["Limit"];
                     /** @description Opaque cursor from `pageInfo.nextCursor`. */
                     cursor?: components["parameters"]["Cursor"];
@@ -1991,7 +1999,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description A page of reviews. */
+                /** @description A page of reviews with the summary for the scope. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -1999,9 +2007,23 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Paginated"] & {
                             data?: components["schemas"]["Review"][];
+                            summary: {
+                                reviewCount: number;
+                                commentCount: number;
+                                averageRating: number | null;
+                                /** @description Review count for each star value. */
+                                distribution: {
+                                    1: number;
+                                    2: number;
+                                    3: number;
+                                    4: number;
+                                    5: number;
+                                };
+                            };
                         };
                     };
                 };
+                422: components["responses"]["ValidationError"];
             };
         };
         put?: never;
@@ -2021,13 +2043,18 @@ export interface paths {
         };
         /**
          * Inspect notification delivery
-         * @description Shows what was sent, to whom, on which channel, and whether it failed, so a failed email can be retried (BE-07).
+         * @description Shows what was sent, to whom, on which channel, and whether it failed (BE-07). Failed request
+         *     channels are retried automatically up to three times. A failed pharmacy credentials email is
+         *     retried from `POST /api/admin/pharmacies/{pharmacyId}/credentials`. `summary` counts each status
+         *     for the same channel, recipient type and request, ignoring the `status` filter.
          */
         get: {
             parameters: {
                 query?: {
                     status?: "PENDING" | "SENT" | "FAILED";
                     channel?: "PUSH" | "EMAIL";
+                    recipientType?: "USER" | "PHARMACY";
+                    requestId?: string;
                     limit?: components["parameters"]["Limit"];
                     /** @description Opaque cursor from `pageInfo.nextCursor`. */
                     cursor?: components["parameters"]["Cursor"];
@@ -2038,7 +2065,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description A page of notifications. */
+                /** @description A page of notifications with status counts. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2046,9 +2073,15 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Paginated"] & {
                             data?: components["schemas"]["NotificationRecord"][];
+                            summary: {
+                                PENDING: number;
+                                SENT: number;
+                                FAILED: number;
+                            };
                         };
                     };
                 };
+                422: components["responses"]["ValidationError"];
             };
         };
         put?: never;
@@ -2090,7 +2123,12 @@ export interface paths {
                 };
             };
         };
-        /** Update platform settings */
+        /**
+         * Update platform settings
+         * @description Replaces every field. The radius is 500 to 50,000 meters, the timeout 5 to 10,080 minutes or
+         *     null, and the time zone an IANA name. The timeout is read whenever a request is settled, so a
+         *     change also applies to requests that are already open (DEC-07).
+         */
         put: {
             parameters: {
                 query?: never;
@@ -2113,6 +2151,7 @@ export interface paths {
                         "application/json": components["schemas"]["SystemSettings"];
                     };
                 };
+                403: components["responses"]["Forbidden"];
                 422: components["responses"]["ValidationError"];
             };
         };
@@ -2643,6 +2682,10 @@ export interface components {
             /** Format: uuid */
             pharmacyId?: string;
             pharmacyName?: string | null;
+            /** @description Only in `GET /api/admin/reviews`. */
+            patientName?: string;
+            /** @description The confirmed medication name. Only in `GET /api/admin/reviews`. */
+            drugName?: string;
             rating?: number;
             comment?: string | null;
             /** Format: date-time */
@@ -2713,6 +2756,8 @@ export interface components {
             recipientType?: "USER" | "PHARMACY";
             /** Format: uuid */
             recipientId?: string;
+            /** @description Patient full name or pharmacy name; null when the account was deleted. */
+            recipientName?: string | null;
             /** Format: uuid */
             requestId?: string | null;
             /** @enum {string} */
@@ -2731,8 +2776,8 @@ export interface components {
         /** @description Stored as key/value rows in SYSTEM_SETTINGS and returned as typed fields. */
         SystemSettings: {
             /** @example Sohag */
-            serviceAreaCity?: string;
-            serviceAreaCenter?: {
+            serviceAreaCity: string;
+            serviceAreaCenter: {
                 /** @example 26.5569 */
                 latitude?: number;
                 /** @example 31.6948 */
@@ -2742,11 +2787,11 @@ export interface components {
              * @description Radius from the submission point to eligible pharmacies (DEC-11).
              * @example 5000
              */
-            distributionRadiusMeters?: number;
+            distributionRadiusMeters: number;
             /** @description Timeout for a request that receives no response. Null means a request stays PENDING until cancelled (DEC-07). */
-            requestTimeoutMinutes?: number | null;
+            requestTimeoutMinutes: number | null;
             /** @example Africa/Cairo */
-            defaultTimezone?: string;
+            defaultTimezone: string;
         };
         Analytics: {
             period: {

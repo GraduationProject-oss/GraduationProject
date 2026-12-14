@@ -6,8 +6,9 @@ import { clearLocalSession, clearMockSession, getMockSession, saveMockSession } 
 import { apiFetch, ApiClientError } from "./client";
 import type {
   AccountQuery, AdminPharmacyRow, AdminRequestQuery, AdminUserRow, Analytics, CredentialsDelivery, DeviceToken,
-  DrugRequestDetail, DrugRequestSummary, InboxItem, InboxItemDetail, InboxQuery, NewPharmacy, Page, PharmacyProfile,
-  PharmacyProfileUpdate, PharmacyResponse, ResponseQuery, SessionUser,
+  DrugRequestDetail, DrugRequestSummary, InboxItem, InboxItemDetail, InboxQuery, NewPharmacy, NotificationPage,
+  NotificationQuery, NotificationRecord, Page, PharmacyProfile, PharmacyProfileUpdate, PharmacyResponse, ResponseQuery,
+  Review, ReviewPage, ReviewQuery, SessionUser, SystemSettings,
 } from "./types";
 
 type Login = { email?: string; phone?: string; password: string; remember?: boolean };
@@ -47,6 +48,10 @@ const live = {
     json("POST", { token, platform: "WEB", userAgent: navigator.userAgent.slice(0, 255) })),
   removeDevice: (token: string) => apiFetch<void>("/api/devices/tokens/" + encodeURIComponent(token), json("DELETE")),
   adminAnalytics: () => apiFetch<Analytics>("/api/admin/analytics"),
+  adminReviews: (query: ReviewQuery = {}) => apiFetch<ReviewPage>("/api/admin/reviews" + queryString(query)),
+  adminNotifications: (query: NotificationQuery = {}) => apiFetch<NotificationPage>("/api/admin/notifications" + queryString(query)),
+  adminSettings: () => apiFetch<SystemSettings>("/api/admin/settings"),
+  updateSettings: (body: SystemSettings) => apiFetch<SystemSettings>("/api/admin/settings", json("PUT", body)),
 };
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, 180));
@@ -99,6 +104,36 @@ const withRequest = (response: PharmacyResponse, item: InboxItem): PharmacyRespo
   request: { id: item.requestId, drugName: item.drugName, status: item.status, hasImage: item.hasImage,
     selectedThisResponse: response.isSelected ?? false, completedAt: null, cancelledAt: null, expiredAt: null },
 });
+
+// WEB-09 mock rows: a few reviews and deliveries tied to the fixture pharmacies and requests.
+const [nour, shifa] = mocks.pharmacies;
+const [firstRequest, secondRequest] = (mocks.requestList as Page<DrugRequestSummary>).data;
+const mockReviews: Review[] = [
+  [nour, 5, "تعامل ممتاز والدواء كان جاهز أول ما وصلت.", "Augmentin 1g", "محمد عادل"],
+  [shifa, 2, "وصلت قبل ميعاد انتهاء الحجز وقالوا الدواء خلص.", "Concor 5mg", "سارة أحمد"],
+  [nour, 4, null, "Concor 5mg", "محمد عادل"],
+].map(([pharmacy, rating, comment, drugName, patientName], i) => ({
+  id: "review-" + i, requestId: (i % 2 ? secondRequest : firstRequest).id, userId: "patient-" + i,
+  pharmacyId: (pharmacy as typeof nour).id, pharmacyName: (pharmacy as typeof nour).name,
+  rating: rating as number, comment: comment as string | null, drugName: drugName as string, patientName: patientName as string,
+  createdAt: new Date(Date.UTC(2026, 11, 12 - i, 9)).toISOString(),
+}));
+const mockNotifications: NotificationRecord[] = [
+  ["PHARMACY", nour, "EMAIL", "SENT", 1], ["PHARMACY", nour, "PUSH", "SENT", 1],
+  ["PHARMACY", shifa, "PUSH", "FAILED", 3], ["PHARMACY", shifa, "EMAIL", "PENDING", 1],
+].map(([recipientType, pharmacy, channel, status, attempts], i) => ({
+  id: "notification-" + i, recipientType: recipientType as "PHARMACY", recipientId: (pharmacy as typeof nour).id,
+  recipientName: (pharmacy as typeof nour).name, requestId: firstRequest.id ?? null,
+  channel: channel as NotificationRecord["channel"], status: status as NotificationRecord["status"],
+  title: "طلب دواء جديد", body: "وصلك طلب جديد في فارما فايندر.", isRead: false, attempts: attempts as number,
+  sentAt: status === "SENT" ? new Date(Date.UTC(2026, 11, 14, 7, i)).toISOString() : null,
+  createdAt: new Date(Date.UTC(2026, 11, 14, 7, i)).toISOString(),
+}));
+const settingsKey = "pf_mock_settings";
+const seedSettings: SystemSettings = {
+  serviceAreaCity: "Sohag", serviceAreaCenter: { latitude: 26.5591, longitude: 31.6957 },
+  distributionRadiusMeters: 5000, requestTimeoutMinutes: 1440, defaultTimezone: "Africa/Cairo",
+};
 
 function filtered<T extends { isActive?: boolean }>(rows: T[], query: AccountQuery, searchText: (row: T) => string): Page<T> {
   return { pageInfo: emptyPage, data: rows.filter((row) =>
@@ -249,6 +284,36 @@ const mock: typeof live = {
   },
   async removeDevice() {},
   async adminAnalytics() { await pause(); return mocks.adminMetricsSample as Analytics; },
+  async adminReviews(query = {}) {
+    await pause();
+    const scope = mockReviews.filter((r) => !query.pharmacyId || r.pharmacyId === query.pharmacyId);
+    const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as ReviewPage["summary"]["distribution"];
+    scope.forEach((r) => { distribution[String(r.rating) as "1"]++; });
+    return {
+      pageInfo: emptyPage,
+      data: scope.filter((r) => (!query.maxRating || r.rating! <= Number(query.maxRating)) &&
+        (!query.hasComment || Boolean(r.comment) === (query.hasComment === "true"))),
+      summary: {
+        reviewCount: scope.length, commentCount: scope.filter((r) => r.comment).length, distribution,
+        averageRating: scope.length ? Math.round(scope.reduce((s, r) => s + r.rating!, 0) / scope.length * 10) / 10 : null,
+      },
+    };
+  },
+  async adminNotifications(query = {}) {
+    await pause();
+    const scope = mockNotifications.filter((n) => (!query.channel || n.channel === query.channel) &&
+      (!query.recipientType || n.recipientType === query.recipientType) && (!query.requestId || n.requestId === query.requestId));
+    const summary = { PENDING: 0, SENT: 0, FAILED: 0 };
+    scope.forEach((n) => { summary[n.status!]++; });
+    return { pageInfo: emptyPage, data: scope.filter((n) => !query.status || n.status === query.status), summary };
+  },
+  async adminSettings() { await pause(); return readMock(settingsKey, seedSettings); },
+  async updateSettings(body) {
+    await pause();
+    if (mockSession().adminRole === "SUPPORT") throw new ApiClientError(403, "FORBIDDEN", "الإجراء ده مش متاح لدورك.");
+    localStorage.setItem(settingsKey, JSON.stringify(body));
+    return body;
+  },
 };
 
 export const api = config.dataSource === "mock" ? mock : live;

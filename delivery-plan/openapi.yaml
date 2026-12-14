@@ -993,46 +993,87 @@ paths:
     get:
       tags: [Admin]
       summary: List reviews
+      description: |
+        Newest first, with the patient's name and the confirmed medication name. `pharmacyId`, `from`
+        and `to` scope both the page and `summary`. `maxRating` and `hasComment` narrow only the page,
+        so filter tabs keep their totals. `averageRating` is null when the scope has no reviews.
+        Hiding a comment is a design-only action under DEC-16.
       x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
       parameters:
         - { name: pharmacyId, in: query, required: false, schema: { type: string, format: uuid } }
         - { name: from, in: query, required: false, schema: { type: string, format: date-time } }
         - { name: to, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: maxRating, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 5 } }
+        - { name: hasComment, in: query, required: false, schema: { type: string, enum: ['true', 'false'] } }
         - { $ref: '#/components/parameters/Limit' }
         - { $ref: '#/components/parameters/Cursor' }
       responses:
         '200':
-          description: A page of reviews.
+          description: A page of reviews with the summary for the scope.
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/Paginated'
                   - type: object
+                    required: [summary]
                     properties:
                       data: { type: array, items: { $ref: '#/components/schemas/Review' } }
+                      summary:
+                        type: object
+                        required: [reviewCount, commentCount, averageRating, distribution]
+                        properties:
+                          reviewCount: { type: integer }
+                          commentCount: { type: integer }
+                          averageRating: { type: number, nullable: true }
+                          distribution:
+                            type: object
+                            description: Review count for each star value.
+                            required: ['1', '2', '3', '4', '5']
+                            properties:
+                              '1': { type: integer }
+                              '2': { type: integer }
+                              '3': { type: integer }
+                              '4': { type: integer }
+                              '5': { type: integer }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/admin/notifications:
     get:
       tags: [Admin]
       summary: Inspect notification delivery
-      description: Shows what was sent, to whom, on which channel, and whether it failed, so a failed email can be retried (BE-07).
+      description: |
+        Shows what was sent, to whom, on which channel, and whether it failed (BE-07). Failed request
+        channels are retried automatically up to three times. A failed pharmacy credentials email is
+        retried from `POST /api/admin/pharmacies/{pharmacyId}/credentials`. `summary` counts each status
+        for the same channel, recipient type and request, ignoring the `status` filter.
       x-required-admin-roles: [SUPER_ADMIN, ADMIN, SUPPORT]
       parameters:
         - { name: status, in: query, required: false, schema: { type: string, enum: [PENDING, SENT, FAILED] } }
         - { name: channel, in: query, required: false, schema: { type: string, enum: [PUSH, EMAIL] } }
+        - { name: recipientType, in: query, required: false, schema: { type: string, enum: [USER, PHARMACY] } }
+        - { name: requestId, in: query, required: false, schema: { type: string, format: uuid } }
         - { $ref: '#/components/parameters/Limit' }
         - { $ref: '#/components/parameters/Cursor' }
       responses:
         '200':
-          description: A page of notifications.
+          description: A page of notifications with status counts.
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/Paginated'
                   - type: object
+                    required: [summary]
                     properties:
                       data: { type: array, items: { $ref: '#/components/schemas/NotificationRecord' } }
+                      summary:
+                        type: object
+                        required: [PENDING, SENT, FAILED]
+                        properties:
+                          PENDING: { type: integer }
+                          SENT: { type: integer }
+                          FAILED: { type: integer }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/admin/settings:
     get:
       tags: [Admin]
@@ -1048,6 +1089,10 @@ paths:
     put:
       tags: [Admin]
       summary: Update platform settings
+      description: |
+        Replaces every field. The radius is 500 to 50,000 meters, the timeout 5 to 10,080 minutes or
+        null, and the time zone an IANA name. The timeout is read whenever a request is settled, so a
+        change also applies to requests that are already open (DEC-07).
       x-required-admin-roles: [SUPER_ADMIN, ADMIN]
       requestBody:
         required: true
@@ -1060,6 +1105,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemSettings' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/ValidationError' }
   /api/admin/analytics:
     get:
@@ -1545,6 +1591,8 @@ components:
         userId: { type: string, format: uuid }
         pharmacyId: { type: string, format: uuid }
         pharmacyName: { type: string, nullable: true }
+        patientName: { type: string, description: "Only in `GET /api/admin/reviews`." }
+        drugName: { type: string, description: "The confirmed medication name. Only in `GET /api/admin/reviews`." }
         rating: { type: integer, minimum: 1, maximum: 5 }
         comment: { type: string, nullable: true }
         createdAt: { type: string, format: date-time }
@@ -1601,6 +1649,7 @@ components:
         id: { type: string, format: uuid }
         recipientType: { type: string, enum: [USER, PHARMACY] }
         recipientId: { type: string, format: uuid }
+        recipientName: { type: string, nullable: true, description: "Patient full name or pharmacy name; null when the account was deleted." }
         requestId: { type: string, format: uuid, nullable: true }
         channel: { type: string, enum: [PUSH, EMAIL] }
         status: { type: string, enum: [PENDING, SENT, FAILED] }
@@ -1613,6 +1662,7 @@ components:
     SystemSettings:
       type: object
       description: Stored as key/value rows in SYSTEM_SETTINGS and returned as typed fields.
+      required: [serviceAreaCity, serviceAreaCenter, distributionRadiusMeters, requestTimeoutMinutes, defaultTimezone]
       properties:
         serviceAreaCity: { type: string, example: Sohag }
         serviceAreaCenter:

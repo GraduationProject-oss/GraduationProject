@@ -8,6 +8,7 @@ import { email, pairedLocation, withUniqueIdentifiers } from "../auth/identity.j
 import { profileFields } from "../pharmacy/pharmacy.routes.js";
 import { credentialsTitle, newCredentials, queueCredentials, sendCredentials } from "./credentials.js";
 import { distributionSettings } from "../distribution/settings.js";
+import { platformRouter } from "./platform.routes.js";
 import { pageArgs, requestPage, statusEnum } from "../requests/requests.routes.js";
 import { detailInclude, serializeDetail, serializeSummary, summaryInclude } from "../requests/serialize.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -60,6 +61,7 @@ function pagination({ limit, cursor }: z.infer<typeof listQuery>) {
 
 export const adminRouter = Router();
 adminRouter.use(authenticate, requireRole("ADMIN"));
+adminRouter.use(platformRouter);
 adminRouter.get("/users", async (req, res) => {
   const query = listQuery.parse(req.query);
   const text = { contains: query.q, mode: "insensitive" } as const;

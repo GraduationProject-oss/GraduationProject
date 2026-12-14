@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 import "./accounts.css";
 import "./requests.css";
+import "./admin.css";
 
 const cairo = Cairo({
   variable: "--font-sans",

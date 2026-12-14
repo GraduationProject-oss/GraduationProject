@@ -126,7 +126,7 @@ Implement POST for ratings and GET for pharmacy reviews. Tie a review to the com
 
 ### BE-12 · Provide admin dashboard data and reports
 
-> **Status:** Phase 3 reads done. `GET /api/admin/requests` filters by status, `from`/`to` and text or full ID, and `GET /api/admin/requests/{id}` returns every response including expired ones. Reviews, notifications, settings, analytics and reports remain for Phase 5.
+> **Status:** Partly done. `GET /api/admin/requests` filters by status, `from`/`to` and text or full ID, and `GET /api/admin/requests/{id}` returns every response including expired ones. `GET /api/admin/reviews` adds patient and medication names and a scope summary with a null average for an empty period. `GET /api/admin/notifications` names each recipient and counts each status. `GET` and `PUT /api/admin/settings` validate the radius, timeout and IANA time zone, and SUPPORT receives 403 on update. `tests/admin.test.ts` passed against the team Supabase database on 14 December 2026, with the full suite (25 tests) run serially with longer timeouts for the remote connection. Analytics and the CSV report remain.
 
 Hand off admin request list and detail reads in Phase 3 for WEB-06. Complete reviews, notifications, settings and analytics in Phase 5 under the approved admin permissions. Implement metrics from the shared plan and generate period reports from the same data source. Provide a hand-calculated sample for each metric.
 

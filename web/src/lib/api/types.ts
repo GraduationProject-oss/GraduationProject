@@ -30,7 +30,19 @@ export type AdminPharmacyRow = S["AdminPharmacyRow"];
 export type AdminUserRow = S["AdminUserRow"];
 export type CredentialsDelivery = S["CredentialsDelivery"];
 export type NewPharmacy = paths["/api/admin/pharmacies"]["post"]["requestBody"]["content"]["application/json"];
-export type AccountQuery = { q?: string; status?: "ACTIVE" | "SUSPENDED"; cursor?: string };
+export type AccountQuery = { q?: string; status?: "ACTIVE" | "SUSPENDED"; cursor?: string; limit?: string };
+type Json<P extends keyof paths> = paths[P] extends { get: { responses: { 200: { content: { "application/json": infer T } } } } } ? T : never;
+export type Review = S["Review"];
+export type ReviewPage = Page<Review> & { summary: Json<"/api/admin/reviews">["summary"] };
+export type ReviewSummary = ReviewPage["summary"];
+export type ReviewQuery = { pharmacyId?: string; from?: string; to?: string; maxRating?: string; hasComment?: "true" | "false"; cursor?: string };
+export type NotificationRecord = S["NotificationRecord"];
+export type NotificationPage = Page<NotificationRecord> & { summary: Json<"/api/admin/notifications">["summary"] };
+export type NotificationQuery = {
+  status?: NotificationRecord["status"]; channel?: NotificationRecord["channel"];
+  recipientType?: NotificationRecord["recipientType"]; requestId?: string; cursor?: string;
+};
+export type SystemSettings = S["SystemSettings"];
 
 export interface Page<T> {
   data: T[];

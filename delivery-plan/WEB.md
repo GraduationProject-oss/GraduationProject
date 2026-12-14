@@ -96,6 +96,8 @@ Use server state for requests and responses. Update actions after reservation, c
 
 ### WEB-09 · Manage users, pharmacies, and platform activity
 
+> **Status:** Implemented. Users and pharmacies support search, suspension and reactivation. Reviews shows the scope summary, star distribution, low-rating and comment tabs, and pharmacy and date filters. Notifications shows delivery KPIs and filters by channel, status, recipient type and full request ID, and links a failed credentials email to the pharmacy retry. Settings edits the contract fields for ADMIN and SUPER_ADMIN and is read-only for SUPPORT. Reading was verified in the browser against the live API, and the populated log and saving were verified with mock data. Hiding comments, notification read status and editing role permissions stay deferred under DEC-16.
+
 Implement user search, suspension, reactivation, and pharmacy status management. Connect the Reviews, Notifications, and Settings pages to the approved actions and data for each permission. Show the result against the affected record. Follow DEC-06 for admin permissions and DEC-16 for unsupported design actions.
 
 **Acceptance criteria** An admin can find, suspend, and reactivate a user and verify that a pharmacy’s status matches its eligibility to receive requests.

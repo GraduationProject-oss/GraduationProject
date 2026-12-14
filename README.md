@@ -53,7 +53,7 @@ npm test
 npm run dev
 ```
 
-Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts and requests tests with `$env:RUN_ACCOUNT_INTEGRATION='1'`, `$env:RUN_REQUEST_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database.
+Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts and requests tests with `$env:RUN_ACCOUNT_INTEGRATION='1'`, `$env:RUN_REQUEST_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database. Against the remote Supabase database, run the files one at a time with longer timeouts: `npx vitest run --no-file-parallelism --testTimeout=60000 --hookTimeout=120000`.
 
 ## Where everything is
 
