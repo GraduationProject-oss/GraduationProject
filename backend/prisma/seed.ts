@@ -10,6 +10,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
+import { distanceMeters } from "../src/modules/distribution/geo.js";
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL! }) });
 
@@ -212,6 +213,18 @@ async function main() {
     },
   });
   await prisma.pharmacy.update({ where: { id: IDS.pharmacyNour }, data: { rating: 5 } });
+
+  // BE-07 recipient lists: both in-range pharmacies received every sample request; the Tahta pharmacy did not.
+  const requestPoint = { latitude: 26.5569, longitude: 31.6948 };
+  const inRange = pharmacies.filter((p) => p.id !== IDS.pharmacyOutOfRange);
+  for (const requestId of [IDS.requestResponded, IDS.requestPending, IDS.requestCompleted]) {
+    await prisma.requestRecipient.createMany({
+      data: inRange.map((p) => ({
+        requestId, pharmacyId: p.id, distanceMeters: distanceMeters(requestPoint, { latitude: p.latitude, longitude: p.longitude }),
+      })),
+      skipDuplicates: true,
+    });
+  }
 
   console.log(`Seed complete. Dev password for every seeded account: ${DEV_PASSWORD}`);
 }

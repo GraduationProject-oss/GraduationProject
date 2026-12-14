@@ -52,6 +52,8 @@ Connect the profile form to Backend and use Google Maps for pin selection. Allow
 
 ### WEB-05 · Receive requests and open notifications
 
+> **Status:** Implemented. The inbox lists received requests with filters, paging and a 30-second refresh while visible, and `/pharmacy/inbox/{requestId}` opens one request from Push or email after the session check. Web Push asks for permission, registers and renews the FCM token, removes it on sign-out, and stays optional. Browser testing verified the email deep link and the out-of-range pharmacy's empty inbox. Push awaits the team's Firebase configuration. See [Phase 3 verification](acceptance.md#phase-3-verification).
+
 Display the eligible pharmacy’s inbox and request details. Handle Web Push permission, FCM token registration and renewal, and opening details from Push or email after verifying the session.
 
 **Acceptance criteria** The pharmacy can reach the correct request through both channels. The inbox still works if Push permission is denied.
@@ -59,6 +61,8 @@ Display the eligible pharmacy’s inbox and request details. Handle Web Push per
 **Reference** FR-03, FR-06, UC-08
 
 ### WEB-06 · Monitor requests from the admin dashboard
+
+> **Status:** Implemented and verified in the browser against the live API. The list filters by status, medication name or full ID and Cairo dates, pages with the API cursor and labels each row with a distinguishable code. The detail page shows the full ID with copy, the request state and every response, including expired ones, and the review.
 
 Connect the Drug Requests page to the request list and detail APIs. Show ID, medication, creation time, status and responses the admin can access. The mock list currently truncates both IDs to `aaaaaaaa`. Make each request distinguishable and expose the full ID in details. Cover empty results and retrieval failures.
 

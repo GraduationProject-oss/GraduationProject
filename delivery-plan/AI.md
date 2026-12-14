@@ -44,7 +44,7 @@ Try EasyOCR and/or TrOCR on representative images, including an unclear image. R
 
 ### AI-05 · Deliver both FastAPI operations for integration
 
-Implement OCR and name correction against the agreed contract. Provide `GET /health` at the FastAPI base URL for the existing Backend probe. Coordinate with Backend on passing extracted text to correction. Return the suggestion separately from the raw text, and handle errors and timeouts explicitly.
+Implement OCR and name correction against the agreed contract. Provide `GET /health` at the FastAPI base URL for the existing Backend probe. Backend already calls `POST /correct` with JSON `{ "drugName" }`, expecting `{ "suggestions": [{ "name", "score" }] }`, and `POST /ocr` with the multipart field `image`, expecting `{ "text", "names": [{ "name", "score" }], "warning"? }`. Names are matched to dictionary entries by normalized name and scores lie from 0 to 1 (see `backend/src/modules/drugs/ai.ts`). Coordinate with Backend on passing extracted text to correction. Return the suggestion separately from the raw text, and handle errors and timeouts explicitly.
 
 **Acceptance criteria** Backend can call both operations for a sample image and Flutter can display the text and editable suggestion. Standalone correction also works for typed names.
 

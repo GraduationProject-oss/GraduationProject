@@ -12,6 +12,10 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter } from "./modules/users/users.routes.js";
 import { pharmacyRouter } from "./modules/pharmacy/pharmacy.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { devicesRouter } from "./modules/devices/devices.routes.js";
+import { drugsRouter, ocrRouter } from "./modules/drugs/drugs.routes.js";
+import { inboxRouter } from "./modules/pharmacy/inbox.routes.js";
+import { requestsRouter } from "./modules/requests/requests.routes.js";
 
 /**
  * Module routers are mounted here as each task lands. Paths follow delivery-plan/openapi.yaml:
@@ -49,7 +53,12 @@ export function createApp() {
   api.use("/health", healthRouter);
   api.use("/auth", authRouter);
   api.use("/users", usersRouter);
+  api.use("/drugs", drugsRouter);
+  api.use("/ocr", ocrRouter);
+  api.use("/requests", requestsRouter);
   api.use("/pharmacy", pharmacyRouter);
+  api.use("/pharmacy", inboxRouter);
+  api.use("/devices", devicesRouter);
   api.use("/admin", adminRouter);
   app.use("/api", api);
 

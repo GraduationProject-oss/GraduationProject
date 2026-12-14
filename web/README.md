@@ -17,7 +17,10 @@ The Next.js dashboards serve pharmacy and admin accounts in Arabic RTL. Follow [
 3. On a seeded local database, use `admin@pharma-finder.local` or `nour@pharma-finder.local` with the development password defined in [seed.ts](../backend/prisma/seed.ts). Configure backend SMTP and `WEB_URL` to send credentials for a newly created pharmacy. A failed delivery stays visible in the pharmacy list with a retry action.
 4. Sign in as the new pharmacy, replace its temporary password, then save an address, pin and seven weekly schedule entries. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` and optionally `NEXT_PUBLIC_GOOGLE_MAP_ID` for click and drag selection. The location form also accepts device location or explicit coordinates.
 
-The Next.js server keeps live dashboard tokens in HTTP-only cookies and relays calls to the API. Use HTTPS outside local development. The inbox and request workflows continue to use their mock examples until their API tasks land.
+5. Create a request as the seeded patient through `POST /api/requests` at a Sohag location, for example `26.5569, 31.6948`. Signed in as `nour@pharma-finder.local`, open the [inbox](http://localhost:3001/pharmacy/inbox) or the `/pharmacy/inbox/{requestId}` link from the email. The Tahta pharmacy `amal@pharma-finder.local` is out of range and sees nothing. The admin finds the request under [Drug Requests](http://localhost:3001/admin/requests).
+6. For browser notifications set the `NEXT_PUBLIC_FIREBASE_*` values, including the VAPID key, in Web and `FCM_SERVICE_ACCOUNT_PATH` in the API. Without them the inbox refreshes every 30 seconds while visible.
+
+The Next.js server keeps live dashboard tokens in HTTP-only cookies and relays calls to the API. Use HTTPS outside local development. Responding to a request lands in WEB-07.
 
 ## After changing the contract
 

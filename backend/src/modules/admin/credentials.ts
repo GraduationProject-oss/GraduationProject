@@ -1,21 +1,11 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
-import nodemailer from "nodemailer";
 import { env } from "../../config/env.js";
+import { mailer as transport } from "../../config/mailer.js";
 import { prisma } from "../../config/prisma.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 export const credentialsTitle = "بيانات دخول Pharma Finder";
-const transport = env.SMTP_HOST ? nodemailer.createTransport({
-  host: env.SMTP_HOST,
-  port: env.SMTP_PORT,
-  secure: env.SMTP_PORT === 465,
-  requireTLS: env.NODE_ENV === "production" && env.SMTP_PORT !== 465,
-  ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } } : {}),
-  connectionTimeout: 8_000,
-  greetingTimeout: 5_000,
-  socketTimeout: 10_000,
-}) : null;
 
 export async function newCredentials() {
   const password = randomBytes(18).toString("base64url");

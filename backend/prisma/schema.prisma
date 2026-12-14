@@ -106,6 +106,7 @@ model User {
 
   requests DrugRequest[]
   reviews  Review[]
+  uploads  PrescriptionUpload[]
 
   @@map("users")
 }
@@ -133,6 +134,7 @@ model Pharmacy {
   responses        PharmacyResponse[]
   reviews          Review[]
   selectedRequests DrugRequest[]      @relation("SelectedPharmacy")
+  receivedRequests RequestRecipient[]
 
   @@map("pharmacies")
 }
@@ -162,8 +164,8 @@ model DrugRequest {
   requestLatitude    Decimal       @map("request_latitude") @db.Decimal(10, 8)
   requestLongitude   Decimal       @map("request_longitude") @db.Decimal(11, 8)
   imageUrl           String?       @map("image_url") @db.VarChar(512)
-  imagePublicId      String?       @map("image_public_id") @db.VarChar(255)
-  idempotencyKey     String?       @unique @map("idempotency_key") @db.VarChar(100)
+  imagePublicId      String?       @unique @map("image_public_id") @db.VarChar(255)
+  idempotencyKey     String?       @map("idempotency_key") @db.VarChar(100)
   selectedPharmacyId String?       @map("selected_pharmacy_id") @db.Uuid
   selectedResponseId String?       @unique @map("selected_response_id") @db.Uuid
   firstResponseAt    DateTime?     @map("first_response_at") @db.Timestamptz
@@ -179,7 +181,10 @@ model DrugRequest {
   responses        PharmacyResponse[] @relation("RequestResponses")
   review           Review?
   notifications    Notification[]
+  recipients       RequestRecipient[]
 
+  // BE-06: an Idempotency-Key is scoped to the patient who sent it.
+  @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([status])
   @@map("drug_requests")
@@ -202,6 +207,39 @@ model PharmacyResponse {
   @@unique([requestId, pharmacyId])
   @@index([status, expiresAt])
   @@map("pharmacy_responses")
+}
+
+/// BE-07: one row per pharmacy a request was distributed to. It drives the pharmacy inbox and
+/// response eligibility independently of whether Push or email delivery succeeded.
+model RequestRecipient {
+  id             String   @id @default(uuid()) @db.Uuid
+  requestId      String   @map("request_id") @db.Uuid
+  pharmacyId     String   @map("pharmacy_id") @db.Uuid
+  distanceMeters Int      @map("distance_meters")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  request  DrugRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  pharmacy Pharmacy    @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, pharmacyId])
+  @@index([pharmacyId, createdAt])
+  @@map("request_recipients")
+}
+
+/// BE-05 / DEC-04: a prescription image accepted by POST /api/ocr. A request may attach only an
+/// upload owned by the same patient, and each upload at most once.
+model PrescriptionUpload {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  publicId  String   @unique @map("public_id") @db.VarChar(255)
+  imageUrl  String?  @map("image_url") @db.VarChar(512)
+  storage   String   @db.VarChar(20) // CLOUDINARY, or LOCAL in development only
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("prescription_uploads")
 }
 
 model Review {

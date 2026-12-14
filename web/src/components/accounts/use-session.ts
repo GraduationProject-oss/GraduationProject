@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { api, ApiClientError } from "@/lib/api";
 import type { Role, SessionUser } from "@/lib/api/types";
 
 export function useSession(role?: Role) {
   const router = useRouter();
-  const pathname = usePathname();
   const [user, setUser] = useState<SessionUser>();
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
+    // Read at check time rather than with usePathname(), so the dashboard shell can prerender on dynamic routes.
+    const pathname = location.pathname;
     api.session().then((session) => {
       if (ignore) return;
       if (role && session.role !== role) {
@@ -35,7 +36,7 @@ export function useSession(role?: Role) {
       }
     });
     return () => { ignore = true; };
-  }, [role, pathname, router, attempt]);
+  }, [role, router, attempt]);
 
   return { user, error, retry: () => { setError(false); setAttempt((value) => value + 1); } };
 }

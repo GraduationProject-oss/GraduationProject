@@ -5,8 +5,9 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import type { AccountQuery, Page } from "@/lib/api/types";
 import { Field } from "./fields";
 
-export function useAccountList<T>(read: (query: AccountQuery) => Promise<Page<T>>) {
-  const [query, setQuery] = useState<AccountQuery>({});
+/** Cursor-paged list state shared by the account and request tables. */
+export function useAccountList<T, Q extends { cursor?: string; status?: string } = AccountQuery>(read: (query: Q) => Promise<Page<T>>) {
+  const [query, setQuery] = useState<Q>({} as Q);
   const [page, setPage] = useState<Page<T>>();
   const [history, setHistory] = useState<(string | undefined)[]>([]);
   const [refresh, setRefresh] = useState(0);
@@ -31,7 +32,7 @@ export function useAccountList<T>(read: (query: AccountQuery) => Promise<Page<T>
     setRefresh((n) => n + 1);
   }
 
-  function filter(filters: AccountQuery) {
+  function filter(filters: Partial<Q>) {
     setError(false);
     setPending(true);
     setHistory([]);
@@ -39,7 +40,7 @@ export function useAccountList<T>(read: (query: AccountQuery) => Promise<Page<T>
   }
 
   return {
-    page, error, pending, status: query.status, hasPrevious: history.length > 0, reload, filter,
+    page, error, pending, query, status: query.status as AccountQuery["status"], hasPrevious: history.length > 0, reload, filter,
     next: () => {
       if (!page?.pageInfo.nextCursor) return;
       setPending(true);
@@ -76,11 +77,12 @@ export function AccountFilters({ placeholder, status, filter }: {
   </div>;
 }
 
-export function AccountPager({ count, next, previous, onNext, onPrevious, pending }: {
+export function AccountPager({ count, next, previous, onNext, onPrevious, pending, noun = "حساب" }: {
+  noun?: string;
   count: number; next?: boolean; previous: boolean; onNext: () => void; onPrevious: () => void; pending: boolean;
 }) {
   return <footer className="pf-table-footer">
-    <span>{count ? "عرض " + count + " حساب في الصفحة" : "مفيش نتائج"}</span>
+    <span>{count ? "عرض " + count + " " + noun + " في الصفحة" : "مفيش نتائج"}</span>
     {(next || previous) && <div>
       <button type="button" className="pf-icon-button" aria-label="الصفحة السابقة" onClick={onPrevious} disabled={!previous || pending}><ChevronRight size={16} /></button>
       <button type="button" className="pf-icon-button" aria-label="الصفحة التالية" onClick={onNext} disabled={!next || pending}><ChevronLeft size={16} /></button>

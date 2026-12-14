@@ -6,6 +6,9 @@ import { ApiError } from "../../utils/errors.js";
 import { email, pairedLocation, withUniqueIdentifiers } from "../auth/identity.js";
 import { profileFields } from "../pharmacy/pharmacy.routes.js";
 import { credentialsTitle, newCredentials, queueCredentials, sendCredentials } from "./credentials.js";
+import { distributionSettings } from "../distribution/settings.js";
+import { pageArgs, requestPage, statusEnum } from "../requests/requests.routes.js";
+import { detailInclude, serializeDetail, serializeSummary, summaryInclude } from "../requests/serialize.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 
 const createPharmacy = z.strictObject({ ...profileFields, email })
@@ -144,6 +147,45 @@ adminRouter.post("/pharmacies/:pharmacyId/credentials", requireAdminWrite, async
     return { pharmacy, attempt: await queueCredentials(tx, id) };
   });
   res.json(await sendCredentials(pharmacy, attempt, password));
+});
+
+const requestQuery = z.object({
+  status: statusEnum.optional(),
+  from: z.iso.datetime({ offset: true }).optional(),
+  to: z.iso.datetime({ offset: true }).optional(),
+  q: z.string().trim().max(100).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.uuid().optional(),
+});
+
+/** GET /api/admin/requests — the Drug Requests page across all patients (WEB-06, BE-12 Phase 3 reads). */
+adminRouter.get("/requests", async (req, res) => {
+  const query = requestQuery.parse(req.query);
+  const id = query.q ? z.uuid().safeParse(query.q) : null;
+  const text = { contains: query.q, mode: "insensitive" } as const;
+  const rows = await prisma.drugRequest.findMany({
+    ...pageArgs(query),
+    where: {
+      status: query.status,
+      createdAt: query.from || query.to ? {
+        ...(query.from ? { gte: new Date(query.from) } : {}), ...(query.to ? { lt: new Date(query.to) } : {}),
+      } : undefined,
+      ...(query.q ? id?.success ? { id: id.data } : { OR: [{ drugName: text }, { correctedDrugName: text }] } : {}),
+    },
+    include: summaryInclude,
+  });
+  const now = new Date();
+  res.json(requestPage(rows.map((row) => serializeSummary(row, now)), query.limit));
+});
+
+/** GET /api/admin/requests/{id} — every response, including expired ones. */
+adminRouter.get("/requests/:requestId", async (req, res) => {
+  const id = z.uuid().safeParse(req.params.requestId);
+  if (!id.success) throw ApiError.notFound();
+  const row = await prisma.drugRequest.findUnique({ where: { id: id.data }, include: detailInclude });
+  if (!row) throw ApiError.notFound();
+  const { timezone } = await distributionSettings();
+  res.json(serializeDetail(row, { includeLocation: true, timeZone: timezone }));
 });
 
 adminRouter.patch("/pharmacies/:pharmacyId/status", requireAdminWrite, async (req, res) => {

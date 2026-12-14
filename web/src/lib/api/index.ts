@@ -5,14 +5,15 @@ import { config } from "@/lib/config";
 import { clearLocalSession, clearMockSession, getMockSession, saveMockSession } from "@/lib/auth/session";
 import { apiFetch, ApiClientError } from "./client";
 import type {
-  AccountQuery, AdminPharmacyRow, AdminUserRow, Analytics, CredentialsDelivery, DrugRequestSummary,
-  InboxItem, NewPharmacy, Page, PharmacyProfile, PharmacyProfileUpdate, SessionUser,
+  AccountQuery, AdminPharmacyRow, AdminRequestQuery, AdminUserRow, Analytics, CredentialsDelivery, DeviceToken,
+  DrugRequestDetail, DrugRequestSummary, InboxItem, InboxItemDetail, InboxQuery, NewPharmacy, Page, PharmacyProfile,
+  PharmacyProfileUpdate, SessionUser,
 } from "./types";
 
 type Login = { email?: string; phone?: string; password: string; remember?: boolean };
 type Row = AdminPharmacyRow & { credentialsDelivery?: CredentialsDelivery };
 const json = (method: string, body?: unknown) => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
-const queryString = (query: AccountQuery) => "?" + new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])));
+const queryString = (query: Record<string, string | undefined>) => "?" + new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])));
 const live = {
   async login(body: Login) {
     clearLocalSession();
@@ -33,8 +34,13 @@ const live = {
   userStatus: (id: string, isActive: boolean) => apiFetch<AdminUserRow>("/api/admin/users/" + id + "/status", json("PATCH", { isActive })),
   pharmacyProfile: () => apiFetch<PharmacyProfile>("/api/pharmacy/profile"),
   updatePharmacyProfile: (body: PharmacyProfileUpdate) => apiFetch<PharmacyProfile>("/api/pharmacy/profile", json("PUT", body)),
-  pharmacyInbox: () => apiFetch<Page<InboxItem>>("/api/pharmacy/inbox"),
-  adminRequests: () => apiFetch<Page<DrugRequestSummary>>("/api/admin/requests"),
+  pharmacyInbox: (query: InboxQuery = {}) => apiFetch<Page<InboxItem>>("/api/pharmacy/inbox" + queryString(query)),
+  inboxItem: (requestId: string) => apiFetch<InboxItemDetail>("/api/pharmacy/inbox/" + requestId),
+  adminRequests: (query: AdminRequestQuery = {}) => apiFetch<Page<DrugRequestSummary>>("/api/admin/requests" + queryString(query)),
+  adminRequest: (requestId: string) => apiFetch<DrugRequestDetail>("/api/admin/requests/" + requestId),
+  registerDevice: (token: string) => apiFetch<DeviceToken>("/api/devices/tokens",
+    json("POST", { token, platform: "WEB", userAgent: navigator.userAgent.slice(0, 255) })),
+  removeDevice: (token: string) => apiFetch<void>("/api/devices/tokens/" + encodeURIComponent(token), json("DELETE")),
   adminAnalytics: () => apiFetch<Analytics>("/api/admin/analytics"),
 };
 
@@ -145,8 +151,41 @@ const mock: typeof live = {
     saveMockSession(user);
     return profile;
   },
-  async pharmacyInbox() { await pause(); return mocks.pharmacyInbox as Page<InboxItem>; },
-  async adminRequests() { await pause(); return mocks.requestList as Page<DrugRequestSummary>; },
+  async pharmacyInbox(query = {}) {
+    await pause();
+    const page = mocks.pharmacyInbox as Page<InboxItem>;
+    return { ...page, data: page.data.filter((item) => (!query.status || item.status === query.status) &&
+      (!query.responded || Boolean(item.myResponse) === (query.responded === "true"))) };
+  },
+  async inboxItem(requestId) {
+    await pause();
+    const item = (mocks.pharmacyInbox as Page<InboxItem>).data.find((row) => row.requestId === requestId);
+    if (!item) throw new ApiClientError(404, "NOT_FOUND", "الطلب غير موجود.");
+    const request = mocks.requestWithTwoResponses.id === requestId ? mocks.requestWithTwoResponses : null;
+    return {
+      ...item, imageUrl: null, originalDrugName: request?.originalDrugName ?? null, allowedDurations: [30, 60, 120, 240, 1440],
+      ...(item.myResponse ? { otherResponseCount: Math.max(0, (request?.responses.length ?? 1) - 1) } : {}),
+    };
+  },
+  async adminRequests(query = {}) {
+    await pause();
+    const page = mocks.requestList as Page<DrugRequestSummary>;
+    const q = query.q?.toLowerCase();
+    return { ...page, data: page.data.filter((row) => (!query.status || row.status === query.status) &&
+      (!q || row.id === q || Boolean(row.drugName?.toLowerCase().includes(q)))) };
+  },
+  async adminRequest(requestId) {
+    await pause();
+    if (mocks.requestWithTwoResponses.id === requestId) return mocks.requestWithTwoResponses as DrugRequestDetail;
+    const row = (mocks.requestList as Page<DrugRequestSummary>).data.find((item) => item.id === requestId);
+    if (!row) throw new ApiClientError(404, "NOT_FOUND", "الطلب غير موجود.");
+    return { id: row.id!, drugName: row.drugName!, status: row.status!, createdAt: row.createdAt!, originalDrugName: null,
+      location: mocks.requestWithTwoResponses.location, imageUrl: null, responses: [], review: null };
+  },
+  async registerDevice(token) {
+    return { id: token, ownerType: "PHARMACY", ownerId: mockSession().id, platform: "WEB", createdAt: new Date().toISOString() };
+  },
+  async removeDevice() {},
   async adminAnalytics() { await pause(); return mocks.adminMetricsSample as Analytics; },
 };
 

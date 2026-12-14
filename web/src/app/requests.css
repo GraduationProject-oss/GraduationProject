@@ -1,0 +1,48 @@
+/* Requests: pharmacy inbox (WEB-05) and admin Drug Requests (WEB-06). Tokens come from accounts.css. */
+.pf-inbox { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pf-inbox-list { border: 1px solid var(--pf-border); background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px #1b435214; }
+.pf-inbox-list-head { display: grid; gap: 12px; padding: 16px; }
+.pf-inbox-list-head > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pf-inbox-list-head h2 { font-size: 16px; font-weight: 750; }
+.pf-inbox-list-head small { color: var(--pf-subtle); font-size: 12px; }
+.pf-inbox-item { display: flex; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--pf-border); align-items: flex-start; color: inherit; }
+.pf-inbox-item:hover { background: var(--pf-soft); }
+.pf-inbox-item[aria-current="true"] { background: #e6f5f3; box-shadow: inset -3px 0 0 var(--pf-teal); }
+.pf-inbox-item > div:nth-child(2) { flex: 1; min-width: 0; }
+.pf-inbox-item strong { display: block; font-size: 14px; font-weight: 750; overflow-wrap: anywhere; }
+.pf-inbox-item small, .pf-inbox-meta { color: var(--pf-subtle); font-size: 12px; }
+.pf-inbox-item > div:last-child { display: grid; gap: 4px; justify-items: end; flex: none; }
+.pf-inbox-tile { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #fcf0dd; color: #98520b; flex: none; }
+.pf-inbox-tile[data-tone="good"] { background: #e0f3f1; color: var(--pf-teal-ink); }
+.pf-inbox-tile[data-tone="muted"] { background: #e8eff1; color: #526e7d; }
+.pf-inbox-empty { padding: 34px 18px; text-align: center; color: var(--pf-subtle); font-size: 13px; border-top: 1px solid var(--pf-border); }
+.pf-inbox-more { width: 100%; padding: 12px; border-top: 1px solid var(--pf-border); color: var(--pf-teal-ink); font-size: 13px; font-weight: 700; }
+.pf-inbox-more:disabled { color: var(--pf-subtle); }
+.pf-request-detail { display: grid; gap: 18px; }
+.pf-request-heading { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.pf-request-heading h2 { font-size: 22px; font-weight: 750; line-height: 1.4; overflow-wrap: anywhere; }
+.pf-request-code { color: var(--pf-teal-ink); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.pf-kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.pf-kv { display: grid; gap: 2px; background: var(--pf-soft); border-radius: 12px; padding: 10px 14px; min-width: 0; }
+.pf-kv > span:first-child { color: var(--pf-subtle); font-size: 12px; }
+.pf-kv > :last-child { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.pf-request-image { display: grid; gap: 8px; }
+.pf-request-image h3, .pf-request-section h3 { font-size: 13px; font-weight: 700; }
+.pf-request-image img { max-height: 260px; width: auto; max-width: 100%; border-radius: 12px; border: 1px solid var(--pf-border); }
+.pf-request-section { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--pf-border); }
+.pf-durations { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-full-id { display: inline-flex; align-items: center; gap: 6px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--pf-subtle); direction: ltr; }
+.pf-full-id button { color: var(--pf-teal-ink); }
+.pf-request-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.pf-request-filters form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.pf-request-filters .pf-field { min-width: 150px; }
+.pf-request-filters input[type="date"] { min-height: 46px; border: 0; outline: none; background: transparent; font-size: 14px; }
+.pf-request-filters .pf-input { min-height: 46px; }
+.pf-request-row { cursor: pointer; }
+.pf-request-row:hover, .pf-request-row:focus-within { background: var(--pf-soft); }
+.pf-back { display: inline-flex; align-items: center; gap: 6px; color: var(--pf-teal-ink); font-size: 13px; font-weight: 700; }
+
+@media(max-width: 1050px) {
+  .pf-inbox { grid-template-columns: minmax(0, 1fr); }
+  .pf-request-filters { grid-template-columns: minmax(0, 1fr); }
+}

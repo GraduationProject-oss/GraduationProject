@@ -2,7 +2,7 @@
 
 Two state machines run at the same time. The **request** belongs to the patient and moves through six states. Each **response** belongs to one pharmacy and has its own timer. A request with three responses has one request state and three response states, and they expire independently.
 
-This is the implementation target for [OpenAPI](openapi.yaml). The current backend exposes only the health route. [Decision log](decisions.md) entries distinguish contract rules from proposals.
+This is the implementation target for [OpenAPI](openapi.yaml). The backend implements T1 (creation with distribution) and reads every response's expiry from the server clock. T2–T14 land with BE-08 to BE-10. [Decision log](decisions.md) entries distinguish contract rules from proposals.
 
 ## Request states
 

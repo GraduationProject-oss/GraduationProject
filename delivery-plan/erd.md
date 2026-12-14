@@ -20,6 +20,9 @@ erDiagram
     PHARMACY_RESPONSES o|--o| DRUG_REQUESTS : selected_by
     DRUG_REQUESTS o|--o{ NOTIFICATIONS : about
     DRUG_DICTIONARY o|--o{ DRUG_REQUESTS : matches
+    DRUG_REQUESTS ||--o{ REQUEST_RECIPIENTS : distributed_to
+    PHARMACIES ||--o{ REQUEST_RECIPIENTS : receives
+    USERS ||--o{ PRESCRIPTION_UPLOADS : uploads
 
     USERS {
         UUID id PK
@@ -102,6 +105,23 @@ erDiagram
         UUID request_id FK "unique one review per completed request"
         SMALLINT rating "CHECK 1 to 5"
         TEXT comment "nullable"
+        TIMESTAMP created_at
+    }
+
+    REQUEST_RECIPIENTS {
+        UUID id PK
+        UUID request_id FK "unique with pharmacy_id"
+        UUID pharmacy_id FK
+        INTEGER distance_meters "measured at distribution"
+        TIMESTAMP created_at
+    }
+
+    PRESCRIPTION_UPLOADS {
+        UUID id PK
+        UUID user_id FK
+        VARCHAR public_id UK "255 Cloudinary public ID or local dev path"
+        VARCHAR image_url "512 nullable"
+        VARCHAR storage "20 CLOUDINARY or LOCAL"
         TIMESTAMP created_at
     }
 
@@ -216,9 +236,14 @@ The diagram includes the following additions from BE-02. The migrations also def
 |---|---|
 | BE-03 | Resolve cross-role identifiers and session revocation (DEC-13). Per-table uniqueness does not resolve a login shared by two roles. |
 | BE-04 | Resolve optional onboarding fields (DEC-12). Only a complete, eligible pharmacy may receive requests. |
-| BE-06 | Scope idempotency to the patient. The current key is globally unique. Derive a scoped key or migrate to a composite constraint and test two patients using the same header. |
+| BE-06 | Done in `20261214150000_requests_and_distribution`: `(user_id, idempotency_key)` is unique, and `image_public_id` is unique so one upload attaches to one request. The suite tests two patients using the same header. |
 | BE-08, BE-10 | Resolve withdrawal (DEC-14), optional cancellation reasons (DEC-16) and selection history. Verify that the selected response belongs to the request and the selected pharmacy. |
 | BE-12 | `users.last_active_at` records the latest observed activity. Define a historical activity source and reporting cutoff before promising historical MAU and reservation counts (DEC-15). |
+
+### Request distribution storage
+
+- `request_recipients` is the recipient list for BE-07. It is written in the same transaction as the request, so the pharmacy inbox and response eligibility do not depend on whether Push or email succeeded. Notifications stay one row per recipient, request and channel for delivery history and per-channel retry.
+- `prescription_uploads` records each accepted prescription image and its owner (DEC-04). A request may attach only the caller's own upload, once. Retention and deletion periods remain open under DEC-04.
 
 ### Accounts and onboarding storage
 

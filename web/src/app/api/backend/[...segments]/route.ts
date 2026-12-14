@@ -28,8 +28,9 @@ function clearSession(response: NextResponse) {
 async function handler(req: NextRequest, context: { params: Promise<{ segments: string[] }> }) {
   if (config.dataSource !== "api") return errorResponse(404, "NOT_FOUND", "Route not found.");
   const { segments } = await context.params;
-  if (segments.some((part) => !/^[a-z0-9-]+$/i.test(part))) return errorResponse(404, "NOT_FOUND", "Route not found.");
-  const path = segments.join("/");
+  // FCM registration tokens (devices/tokens/{token}) also contain "_" and ":"; dots stay rejected.
+  if (segments.some((part) => !/^[a-z0-9_:-]+$/i.test(part))) return errorResponse(404, "NOT_FOUND", "Route not found.");
+  const path = segments.map(encodeURIComponent).join("/");
   const writing = req.method !== "GET";
   if (writing && req.headers.get("origin") !== (process.env.WEB_ORIGIN || req.nextUrl.origin)) {
     return errorResponse(403, "FORBIDDEN", "Request origin does not match this dashboard.");

@@ -11,8 +11,8 @@ Graduation project, first release limited to Sohag Governorate.
 | Area | What is available | Next check |
 |---|---|---|
 | Design | [46 screens](screens/README.md) and a [static prototype](design/html/index.html) | Resolve [design and API differences](delivery-plan/decisions.md#design-and-api-differences) with UX |
-| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Mock pharmacy inbox and admin request list | Compare both request IDs with Flutter in AT-01 and finish the remaining [Phase 2 verification](delivery-plan/acceptance.md#phase-2-verification) |
-| Backend | Health, account and session routes, patient and pharmacy profiles, pharmacy creation and credential delivery, account status | Verify Google sign-in and SMTP against the team environment |
+| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Live pharmacy inbox with Push and email deep links, admin Drug Requests list and detail | Configure Firebase Web Push and finish the remaining [Phase 3 verification](delivery-plan/acceptance.md#phase-3-verification) |
+| Backend | Accounts and profiles, pharmacy onboarding, medication search and correction, prescription upload, request creation and reads, distribution to eligible pharmacies with Push and email, admin request reads | Connect FastAPI, Cloudinary, FCM and SMTP in the team environment |
 | Flutter and AI | Model and service [examples](delivery-plan/fixtures/) | Deliver a runnable Flutter app and FastAPI service. Neither implementation is present here yet |
 
 ## Run locally
@@ -53,7 +53,7 @@ npm test
 npm run dev
 ```
 
-Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts tests with `$env:RUN_ACCOUNT_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database.
+Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts and requests tests with `$env:RUN_ACCOUNT_INTEGRATION='1'`, `$env:RUN_REQUEST_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database.
 
 ## Where everything is
 

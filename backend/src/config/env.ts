@@ -25,6 +25,14 @@ const schema = z.object({
   SMTP_PASS: z.string().default(""),
   MAIL_FROM: z.string().default("Pharma Finder <no-reply@pharma-finder.local>"),
   WEB_URL: z.url().default("http://localhost:3001"),
+  CLOUDINARY_CLOUD_NAME: z.string().default(""),
+  CLOUDINARY_API_KEY: z.string().default(""),
+  CLOUDINARY_API_SECRET: z.string().default(""),
+  // Development fallback for prescription images when Cloudinary is not configured. Never used in production.
+  UPLOAD_DIR: z.string().default("storage/prescriptions"),
+  FCM_SERVICE_ACCOUNT_PATH: z.string().default(""),
+  // How often failed Push or email deliveries are retried, in seconds. 0 disables the background job.
+  DELIVERY_RETRY_SECONDS: z.coerce.number().int().min(0).default(60),
 });
 
 const parsed = schema.safeParse(process.env);

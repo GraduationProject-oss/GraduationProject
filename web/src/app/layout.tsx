@@ -3,6 +3,7 @@ import { Cairo } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 import "./accounts.css";
+import "./requests.css";
 
 const cairo = Cairo({
   variable: "--font-sans",

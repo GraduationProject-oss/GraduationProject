@@ -52,6 +52,8 @@ Admins can create pharmacy accounts, track delivery, retry failed onboarding ema
 
 ### BE-05 · Implement search, image extraction, and name correction
 
+> **Status:** Implemented and verified locally against a stub AI service. `GET /api/drugs/search` ranks dictionary matches, `POST /api/drugs/correct` and `POST /api/ocr` call FastAPI with `AI_TIMEOUT_MS` and fail with 503 `AI_UNAVAILABLE`. Uploads are checked by content for JPEG, PNG or HEIC up to 8 MB, stored in Cloudinary as `authenticated` assets and recorded in `prescription_uploads`, so a request can attach only its owner's unused upload (DEC-04). Without Cloudinary, development keeps files on local disk. The FastAPI and Cloudinary integrations await the real service and team credentials. See [Phase 3 verification](acceptance.md#phase-3-verification).
+
 Provide dictionary search, POST /api/ocr for images, and POST /api/drugs/correct for names. Verify image ownership under DEC-04. Validate file type and size and keep the Cloudinary image reference access-restricted. Integrate FastAPI through a contract that returns raw text and suggestions. Keep manual request entry available during a service failure.
 
 **Acceptance criteria** Search, correction, and OCR work on sample data. A corrupt image or timeout produces a clear error and the patient can still submit by name.
@@ -60,6 +62,8 @@ Provide dictionary search, POST /api/ocr for images, and POST /api/drugs/correct
 
 ### BE-06 · Create and retrieve medication requests
 
+> **Status:** Implemented and verified locally. Requests store the original and confirmed names, the submission pin, the server timestamp and an optional upload. `Idempotency-Key` is unique per patient. Reads are scoped: the owner sees every response, a recipient pharmacy sees the request without the patient's location, an admin sees everything and anyone else gets 404.
+
 Implement creation, the patient request list, and request details. Save the original and confirmed names, request coordinates at submission, server timestamp, and optional image. Scope retries to the authenticated patient and reuse the existing request before distributing notifications.
 
 **Acceptance criteria** One ID is returned in Pending state. Changing the profile leaves the historical request location intact. Patients can read their own requests.
@@ -67,6 +71,8 @@ Implement creation, the patient request list, and request details. Save the orig
 **Reference** FR-03, UC-02, SRS Requests API
 
 ### BE-07 · Identify eligible pharmacies and distribute requests
+
+> **Status:** Implemented and verified locally with mocked senders. Eligibility requires an active account, a completed profile, a pin within `distribution.radius_km` (haversine) and, unless `distribution.include_closed_pharmacies` is true, open hours at submission in `Africa/Cairo`. Recipients are stored in `request_recipients` in the request's transaction and drive the inbox. Each recipient gets an EMAIL record and, when FCM is configured and the pharmacy has a token, a PUSH record. Failed channels are retried alone, up to three attempts, every `DELIVERY_RETRY_SECONDS`. Previews name no medication. FCM and the team SMTP await credentials.
 
 Compute distance from the request to each pharmacy eligible under the Sohag service area and proximity rule. Use recipient records to populate the pharmacy inbox. Store each notification and its recipient. Send Push using FCM and email through Nodemailer, retrying only the failed channel.
 
@@ -111,6 +117,8 @@ Implement POST for ratings and GET for pharmacy reviews. Tie a review to the com
 ## Phase 5 — Administration, Measurement, and Release
 
 ### BE-12 · Provide admin dashboard data and reports
+
+> **Status:** Phase 3 reads done. `GET /api/admin/requests` filters by status, `from`/`to` and text or full ID, and `GET /api/admin/requests/{id}` returns every response including expired ones. Reviews, notifications, settings, analytics and reports remain for Phase 5.
 
 Hand off admin request list and detail reads in Phase 3 for WEB-06. Complete reviews, notifications, settings and analytics in Phase 5 under the approved admin permissions. Implement metrics from the shared plan and generate period reports from the same data source. Provide a hand-calculated sample for each metric.
 

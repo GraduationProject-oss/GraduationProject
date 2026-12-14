@@ -1,78 +1,74 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { CalendarDays, Search, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { AccountPager, useAccountList } from "@/components/accounts/account-list";
+import { Field } from "@/components/accounts/fields";
 import { StatusBadge } from "@/components/requests/status-badge";
+import { requestCode } from "@/components/requests/request-fields";
 import { api } from "@/lib/api";
-import type { DrugRequestSummary } from "@/lib/api/types";
-import { formatDateTime } from "@/lib/format";
+import type { AdminRequestQuery, RequestStatus } from "@/lib/api/types";
+import { cairoDayStart, formatDateTime } from "@/lib/format";
 
-/** First cut of the Drug Requests page against the mock contract (WEB-02). Filters and details land in WEB-06. */
+const statuses: [RequestStatus | undefined, string][] = [
+  [undefined, "الكل"], ["PENDING", "في الانتظار"], ["RESPONDED", "وصلته ردود"], ["RESERVED", "محجوز"],
+  ["COMPLETED", "مكتمل"], ["CANCELLED", "ملغي"], ["EXPIRED", "منتهي"],
+];
+
+/** The Drug Requests page (WEB-06): every request with filters, paging and a link to its full detail. */
 export default function AdminRequestsPage() {
-  const [rows, setRows] = useState<DrugRequestSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const list = useAccountList<NonNullable<Awaited<ReturnType<typeof api.adminRequests>>["data"][number]>, AdminRequestQuery>(api.adminRequests);
 
-  useEffect(() => {
-    api
-      .adminRequests()
-      .then((page) => setRows(page.data))
-      .catch((e: Error) => setError(e.message));
-  }, []);
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const from = String(form.get("from") || "");
+    const to = String(form.get("to") || "");
+    list.filter({
+      q: String(form.get("q")).trim() || undefined,
+      from: from ? cairoDayStart(from) : undefined,
+      // The end date is inclusive for the admin, so the query runs until the start of the next day.
+      to: to ? cairoDayStart(to, 1) : undefined,
+    });
+  }
 
-  if (error)
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
-    );
-
-  return (
-    <Card>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="text-start">رقم الطلب</TableHead>
-              <TableHead className="text-start">الدواء</TableHead>
-              <TableHead className="text-start">وقت الإنشاء</TableHead>
-              <TableHead className="text-start">الردود</TableHead>
-              <TableHead className="text-start">الحالة</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows === null && (
-              <TableRow>
-                <TableCell colSpan={5}>
-                  <Skeleton className="h-6 w-full" />
-                </TableCell>
-              </TableRow>
-            )}
-            {rows?.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  مفيش طلبات في الفترة دي.
-                </TableCell>
-              </TableRow>
-            )}
-            {rows?.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell dir="ltr" className="text-end font-mono text-xs">
-                  {r.id?.slice(0, 8)}
-                </TableCell>
-                <TableCell className="font-semibold">{r.drugName}</TableCell>
-                <TableCell>{formatDateTime(r.createdAt)}</TableCell>
-                <TableCell>{r.responseCount ?? 0}</TableCell>
-                <TableCell>
-                  <StatusBadge status={r.status} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
-  );
+  return <div className="pf-accounts-page">
+    <div className="pf-request-filters">
+      <form role="search" onSubmit={search}>
+        <Field name="q" label="البحث" icon={Search} type="search" placeholder="اسم الدواء أو رقم الطلب كامل…" maxLength={100} />
+        <Field name="from" label="من يوم" icon={CalendarDays} type="date" />
+        <Field name="to" label="لحد يوم" icon={CalendarDays} type="date" />
+        <button className="pf-btn pf-btn-outline" type="submit">بحث</button>
+      </form>
+    </div>
+    <div className="pf-account-tabs flex-wrap" aria-label="تصفية حسب الحالة">
+      {statuses.map(([value, label]) => <button type="button" key={label} aria-pressed={list.query.status === value}
+        onClick={() => list.filter({ status: value })}>{label}</button>)}
+    </div>
+    {list.error ? <div role="alert" className="pf-note pf-note-error"><TriangleAlert size={18} />
+      <p>تعذّر تحميل الطلبات. <button className="pf-link" onClick={() => list.reload()}>إعادة المحاولة</button></p></div>
+      : <div className="pf-table-card" aria-busy={list.pending}>
+        <div className="pf-table-scroll">
+          <table className="pf-table"><thead><tr>
+            <th>رقم الطلب</th><th>الدواء</th><th>وقت الإنشاء</th><th>الردود</th><th>الصيدلية المختارة</th><th>الحالة</th>
+          </tr></thead><tbody>
+            {!list.page && list.pending && <tr><td colSpan={6} className="pf-table-empty">جاري تحميل الطلبات…</td></tr>}
+            {!list.pending && list.page?.data.length === 0 && <tr><td colSpan={6} className="pf-table-empty">مفيش طلبات مطابقة للفلاتر دي.</td></tr>}
+            {list.page?.data.map((row) => <tr key={row.id} className="pf-request-row" onClick={() => router.push(`/admin/requests/${row.id}`)}>
+              <td><a className="pf-link" href={`/admin/requests/${row.id}`} title={row.id} onClick={(e) => { e.preventDefault(); router.push(`/admin/requests/${row.id}`); }}>
+                <bdi>{requestCode(row.id)}</bdi></a></td>
+              <td><bdi className="font-semibold">{row.drugName}</bdi></td>
+              <td>{formatDateTime(row.createdAt)}</td>
+              <td>{row.responseCount ?? 0}{row.activeResponseCount ? <small> · {row.activeResponseCount} سارية</small> : null}</td>
+              <td>{row.selectedPharmacyName ?? "—"}</td>
+              <td><StatusBadge status={row.status} /></td>
+            </tr>)}
+          </tbody></table>
+        </div>
+        <AccountPager noun="طلب" count={list.page?.data.length ?? 0} next={list.page?.pageInfo.hasMore} previous={list.hasPrevious}
+          onNext={list.next} onPrevious={list.previous} pending={list.pending} />
+      </div>}
+  </div>;
 }
