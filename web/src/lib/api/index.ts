@@ -7,7 +7,7 @@ import { apiFetch, ApiClientError } from "./client";
 import type {
   AccountQuery, AdminPharmacyRow, AdminRequestQuery, AdminUserRow, Analytics, CredentialsDelivery, DeviceToken,
   DrugRequestDetail, DrugRequestSummary, InboxItem, InboxItemDetail, InboxQuery, NewPharmacy, Page, PharmacyProfile,
-  PharmacyProfileUpdate, SessionUser,
+  PharmacyProfileUpdate, PharmacyResponse, ResponseQuery, SessionUser,
 } from "./types";
 
 type Login = { email?: string; phone?: string; password: string; remember?: boolean };
@@ -36,6 +36,11 @@ const live = {
   updatePharmacyProfile: (body: PharmacyProfileUpdate) => apiFetch<PharmacyProfile>("/api/pharmacy/profile", json("PUT", body)),
   pharmacyInbox: (query: InboxQuery = {}) => apiFetch<Page<InboxItem>>("/api/pharmacy/inbox" + queryString(query)),
   inboxItem: (requestId: string) => apiFetch<InboxItemDetail>("/api/pharmacy/inbox/" + requestId),
+  // WEB-07: one key per form submission, so a double click or a retried request records one offer.
+  respond: (requestId: string, reservationMinutes: number, idempotencyKey: string) => apiFetch<PharmacyResponse>("/api/responses",
+    { ...json("POST", { requestId, reservationMinutes }), headers: { "Idempotency-Key": idempotencyKey } }),
+  withdrawResponse: (responseId: string) => apiFetch<void>("/api/responses/" + responseId, json("DELETE")),
+  myResponses: (query: ResponseQuery = {}) => apiFetch<Page<PharmacyResponse>>("/api/responses" + queryString(query)),
   adminRequests: (query: AdminRequestQuery = {}) => apiFetch<Page<DrugRequestSummary>>("/api/admin/requests" + queryString(query)),
   adminRequest: (requestId: string) => apiFetch<DrugRequestDetail>("/api/admin/requests/" + requestId),
   registerDevice: (token: string) => apiFetch<DeviceToken>("/api/devices/tokens",
@@ -71,6 +76,29 @@ const mockSession = () => {
   if (!user) throw new ApiClientError(401, "UNAUTHORIZED", "انتهت الجلسة.");
   return user;
 };
+
+// Mock offers live in localStorage so a response survives a reload; the fixture's own offer is the starting point.
+const responsesKey = "pf_mock_responses";
+const readMockResponses = () => readMock<Record<string, PharmacyResponse>>(responsesKey, {});
+const writeMockResponses = (rows: Record<string, PharmacyResponse>) => localStorage.setItem(responsesKey, JSON.stringify(rows));
+const clockStatus = (r: PharmacyResponse): PharmacyResponse["status"] =>
+  r.status === "ACTIVE" && new Date(r.expiresAt) <= new Date() ? "EXPIRED" : r.status;
+
+function mockInbox(): InboxItem[] {
+  const stored = readMockResponses();
+  return (mocks.pharmacyInbox as Page<InboxItem>).data.map((item) => {
+    const mine = stored[item.requestId!] ?? item.myResponse;
+    if (!mine) return item;
+    const open = item.status === "PENDING" || item.status === "RESPONDED";
+    return { ...item, status: open && mine.status !== "WITHDRAWN" ? "RESPONDED" : item.status, myResponse: { ...mine, status: clockStatus(mine) } };
+  });
+}
+
+const withRequest = (response: PharmacyResponse, item: InboxItem): PharmacyResponse => ({
+  ...response,
+  request: { id: item.requestId, drugName: item.drugName, status: item.status, hasImage: item.hasImage,
+    selectedThisResponse: response.isSelected ?? false, completedAt: null, cancelledAt: null, expiredAt: null },
+});
 
 function filtered<T extends { isActive?: boolean }>(rows: T[], query: AccountQuery, searchText: (row: T) => string): Page<T> {
   return { pageInfo: emptyPage, data: rows.filter((row) =>
@@ -154,12 +182,46 @@ const mock: typeof live = {
   async pharmacyInbox(query = {}) {
     await pause();
     const page = mocks.pharmacyInbox as Page<InboxItem>;
-    return { ...page, data: page.data.filter((item) => (!query.status || item.status === query.status) &&
+    return { ...page, data: mockInbox().filter((item) => (!query.status || item.status === query.status) &&
       (!query.responded || Boolean(item.myResponse) === (query.responded === "true"))) };
+  },
+  async respond(requestId, reservationMinutes) {
+    await pause();
+    const item = mockInbox().find((row) => row.requestId === requestId);
+    if (!item) throw new ApiClientError(403, "NOT_ELIGIBLE", "الطلب ده ما اتوزّعش على صيدليتك.");
+    if (item.myResponse) {
+      if (item.myResponse.reservationMinutes === reservationMinutes && item.myResponse.status !== "WITHDRAWN") return withRequest(item.myResponse, item);
+      throw new ApiClientError(409, "DUPLICATE_RESPONSE", "ردّيت على الطلب ده قبل كده.");
+    }
+    if (item.status !== "PENDING" && item.status !== "RESPONDED") throw new ApiClientError(409, "REQUEST_CLOSED", "الطلب اتقفل.");
+    const now = new Date();
+    const response: PharmacyResponse = {
+      id: crypto.randomUUID(), requestId, pharmacyId: mockSession().id, reservationMinutes: reservationMinutes as PharmacyResponse["reservationMinutes"],
+      respondedAt: now.toISOString(), expiresAt: new Date(now.getTime() + reservationMinutes * 60_000).toISOString(),
+      status: "ACTIVE", isSelected: false, withdrawnAt: null,
+    };
+    writeMockResponses({ ...readMockResponses(), [requestId]: response });
+    return withRequest(response, { ...item, status: "RESPONDED" });
+  },
+  async withdrawResponse(responseId) {
+    const stored = readMockResponses();
+    const entry = Object.values(stored).find((r) => r.id === responseId);
+    if (!entry || entry.status !== "ACTIVE" || new Date(entry.expiresAt) <= new Date()) {
+      throw new ApiClientError(409, "INVALID_STATE", "العرض ده مينفعش يتسحب.");
+    }
+    writeMockResponses({ ...stored, [entry.requestId]: { ...entry, status: "WITHDRAWN", withdrawnAt: new Date().toISOString() } });
+  },
+  async myResponses(query = {}) {
+    await pause();
+    const now = new Date();
+    const rows = mockInbox().filter((item) => item.myResponse).map((item) => withRequest(item.myResponse!, item))
+      .filter((r) => !query.status || r.status === query.status)
+      .filter((r) => query.open === undefined || (r.status === "ACTIVE" && new Date(r.expiresAt) > now) === (query.open === "true"));
+    return { pageInfo: emptyPage, data: rows };
   },
   async inboxItem(requestId) {
     await pause();
-    const item = (mocks.pharmacyInbox as Page<InboxItem>).data.find((row) => row.requestId === requestId);
+    const item = mockInbox().find((row) => row.requestId === requestId);
     if (!item) throw new ApiClientError(404, "NOT_FOUND", "الطلب غير موجود.");
     const request = mocks.requestWithTwoResponses.id === requestId ? mocks.requestWithTwoResponses : null;
     return {

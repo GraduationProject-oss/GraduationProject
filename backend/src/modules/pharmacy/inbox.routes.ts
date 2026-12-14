@@ -1,8 +1,9 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import { prisma } from "../../config/prisma.js";
 import { authenticate, requirePermanentPassword, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/errors.js";
+import { clock } from "../../utils/clock.js";
 import { distributionSettings } from "../distribution/settings.js";
 import { signedImageUrl } from "../drugs/storage.js";
 import { statusEnum } from "../requests/requests.routes.js";
@@ -43,12 +44,15 @@ function inboxItem(row: RecipientRow, timeZone: string, now: Date) {
   };
 }
 
-export const inboxRouter = Router();
-// The inbox opens only after onboarding: a temporary password or an incomplete profile is refused.
-inboxRouter.use("/inbox", authenticate, requireRole("PHARMACY"), requirePermanentPassword, (req, _res, next) => {
+/** The inbox and responses open only after onboarding: a temporary password or an incomplete profile is refused. */
+export const requireOnboardedPharmacy: RequestHandler = (req, res, next) => requirePermanentPassword(req, res, (err?: unknown) => {
+  if (err) return next(err);
   if (req.user!.profileSetupRequired) return next(ApiError.forbidden("Complete the pharmacy profile first."));
   next();
 });
+
+export const inboxRouter = Router();
+inboxRouter.use("/inbox", authenticate, requireRole("PHARMACY"), requireOnboardedPharmacy);
 
 /** GET /api/pharmacy/inbox — requests distributed to this pharmacy, newest first (WEB-05, BE-07). */
 inboxRouter.get("/inbox", async (req, res) => {
@@ -68,7 +72,7 @@ inboxRouter.get("/inbox", async (req, res) => {
     ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
   });
   const { timezone } = await distributionSettings();
-  const now = new Date();
+  const now = clock.now();
   const page = rows.slice(0, query.limit);
   const hasMore = rows.length > query.limit;
   res.json({
@@ -92,7 +96,7 @@ inboxRouter.get("/inbox/:requestId", async (req, res) => {
   });
   if (!row) throw ApiError.notFound();
   const settings = await distributionSettings();
-  const now = new Date();
+  const now = clock.now();
   const item = inboxItem(row, settings.timezone, now);
   await prisma.notification.updateMany({
     where: { recipientType: "PHARMACY", recipientId: pharmacyId, requestId: row.requestId, isRead: false },

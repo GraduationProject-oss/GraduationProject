@@ -1,13 +1,15 @@
 "use client";
 
-import { Bell, BellOff, CheckCircle2, FileText, Inbox, Pill, RefreshCw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Bell, BellOff, CheckCircle2, FileText, Inbox, Info, Pill, RefreshCw, Send, ShieldCheck, TriangleAlert, Undo2, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import { DashboardActions } from "@/components/layout/dashboard-shell";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { durationLabel, FullId, Kv, requestCode } from "@/components/requests/request-fields";
-import { api, ApiClientError } from "@/lib/api";
+import { isLive, offerStatus, remaining, ResponseChip, useNow } from "@/components/requests/response-status";
+import { api, ApiClientError, errorText } from "@/lib/api";
 import type { InboxItem, InboxItemDetail, InboxQuery, Page } from "@/lib/api/types";
 import { formatDateTime, formatDistance } from "@/lib/format";
 import { enablePush, pushState, registerPush, type PushState } from "@/lib/push";
@@ -112,14 +114,14 @@ export default function PharmacyInboxPage() {
           {loadingMore ? "جاري التحميل…" : "عرض طلبات أقدم"}</button>}
       </section>
       <section className="pf-panel" aria-live="polite">
-        {selected ? <InboxDetail requestId={selected} tick={tick} />
+        {selected ? <InboxDetail requestId={selected} tick={tick} onChanged={refresh} />
           : <div className="pf-inbox-empty border-0"><Inbox className="mx-auto mb-2" size={28} />اختار طلب من القائمة عشان تشوف تفاصيله.</div>}
       </section>
     </div>
   </div>;
 }
 
-function InboxDetail({ requestId, tick }: { requestId: string; tick: number }) {
+function InboxDetail({ requestId, tick, onChanged }: { requestId: string; tick: number; onChanged: () => void }) {
   const [state, setState] = useState<{ id: string; item?: InboxItemDetail; missing?: boolean; error?: boolean }>();
 
   useEffect(() => {
@@ -165,18 +167,120 @@ function InboxDetail({ requestId, tick }: { requestId: string; tick: number }) {
     <p className="pf-subtle flex items-center gap-2 text-xs"><ShieldCheck size={15} />بيانات المريض وموقعه بالظبط مش بتظهر للصيدلية.</p>
     <section className="pf-request-section">
       <h3>ردّك على الطلب</h3>
-      {mine ? <div className="pf-kv-grid">
-        <Kv label="مدة الحجز">{durationLabel(mine.reservationMinutes)}</Kv>
-        <Kv label="وقت الرد">{formatDateTime(mine.respondedAt)}</Kv>
-        <Kv label={mine.status === "ACTIVE" ? "العرض ساري لحد" : "انتهى العرض في"}>{formatDateTime(mine.expiresAt)}</Kv>
-        <Kv label="حالة العرض">{mine.status === "SELECTED" ? "المريض اختار صيدليتك" : mine.status === "ACTIVE" ? "ساري" : "انتهى"}</Kv>
-      </div> : open(item.status) ? <>
-        <p className="text-sm">لو الدواء متوفر عندك هتقدر تحجزه للمريض لمدة من دول:</p>
-        <div className="pf-durations">{item.allowedDurations?.map((m) => <span key={m} className="pf-chip pf-chip-neutral">{durationLabel(m)}</span>)}</div>
-        <div className="pf-note"><TriangleAlert size={16} /><p>إرسال الرد هيتفعّل مع خطوة الردود والحجز (WEB-07). الطلب محفوظ هنا لحد ما تقدر ترد عليه.</p></div>
-      </> : <p className="pf-subtle text-sm">الطلب ده اتقفل ومش محتاج رد.</p>}
+      {mine ? <MyOffer item={item} onChanged={onChanged} />
+        : open(item.status) ? <RespondForm item={item} onChanged={onChanged} />
+        : <p className="pf-subtle text-sm">الطلب ده اتقفل ومش محتاج رد.</p>}
     </section>
   </article>;
+}
+
+const closedText: Record<string, string> = {
+  RESERVED: "المريض اختار صيدلية تانية.", COMPLETED: "الطلب اكتمل.", CANCELLED: "المريض ألغى الطلب.", EXPIRED: "الطلب انتهى.",
+};
+
+/**
+ * WEB-07: one availability response with a reservation duration. The button stays disabled while
+ * the call is in flight and the same Idempotency-Key is reused until it succeeds, so repeated clicks
+ * record one offer. A request that closed while the page was open is reloaded instead of retried.
+ */
+function RespondForm({ item, onChanged }: { item: InboxItemDetail; onChanged: () => void }) {
+  const durations = item.allowedDurations?.length ? item.allowedDurations : [30, 60, 120, 240, 1440];
+  const [minutes, setMinutes] = useState<number>();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string>();
+  const key = useRef<string>(undefined);
+
+  async function submit() {
+    if (!minutes || busy) return;
+    key.current ??= crypto.randomUUID();
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      await api.respond(item.requestId!, minutes, key.current);
+      key.current = undefined;
+      toast.success(`اتبعت ردّك على ${requestCode(item.requestId)} · محجوز ${durationLabel(minutes)}`);
+      onChanged();
+    } catch (err) {
+      const code = err instanceof ApiClientError ? err.code : undefined;
+      if (code === "REQUEST_CLOSED" || code === "DUPLICATE_RESPONSE") {
+        toast.info(code === "REQUEST_CLOSED" ? "الطلب اتقفل قبل ما الرد يوصل، حدّثنا الصفحة." : "ردّك على الطلب ده متسجّل بالفعل.");
+        key.current = undefined;
+        onChanged();
+      } else if (code === "NOT_ELIGIBLE") {
+        setProblem("الطلب ده ما اتوزّعش على صيدليتك، فمينفعش ترد عليه.");
+      } else {
+        setProblem(errorText(err, "تعذّر إرسال الرد. حاول تاني."));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="grid gap-3">
+    <p className="text-sm">لو الدواء متوفر عندك اختار هتحجزه للمريض قد إيه:</p>
+    <div className="pf-durations" role="radiogroup" aria-label="مدة الحجز">
+      {durations.map((m) => <button key={m} type="button" role="radio" aria-checked={minutes === m} className="pf-duration"
+        onClick={() => { setMinutes(m); key.current = undefined; }} disabled={busy}>{durationLabel(m)}</button>)}
+    </div>
+    {problem && <div role="alert" className="pf-note pf-note-error"><TriangleAlert size={16} /><p>{problem}</p></div>}
+    <div className="flex flex-wrap items-center gap-3">
+      <button type="button" className="pf-btn pf-btn-teal" disabled={!minutes || busy} onClick={submit}>
+        <Send size={16} />{busy ? "جاري الإرسال…" : "متوفر، ابعت الرد"}</button>
+      <small className="pf-subtle">وقت انتهاء العرض بيتحسب من ساعة الخادم لحظة الإرسال.</small>
+    </div>
+  </div>;
+}
+
+/** The pharmacy's own offer with a live countdown, and withdrawal of an active, unselected offer (DEC-14). */
+function MyOffer({ item, onChanged }: { item: InboxItemDetail; onChanged: () => void }) {
+  const mine = item.myResponse!;
+  const now = useNow();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const status = offerStatus(mine, now || undefined);
+  const live = isLive(mine, item.status, now || undefined);
+  const left = remaining(mine.expiresAt, now);
+  const canWithdraw = live && status === "ACTIVE" && !mine.isSelected;
+  const closedNote = status === "SELECTED" && item.status === "COMPLETED" ? "المريض استلم الدواء من صيدليتك."
+    : status === "SELECTED" && item.status === "CANCELLED" ? "المريض ألغى الطلب بعد ما حجز عندك."
+    : status === "SELECTED" && item.status === "EXPIRED" ? "الحجز انتهى من غير ما المريض يستلم."
+    : status === "WITHDRAWN" ? "سحبت عرضك على الطلب ده."
+    : closedText[item.status ?? ""];
+
+  async function withdraw() {
+    setBusy(true);
+    try {
+      await api.withdrawResponse(mine.id);
+      toast.success("اتسحب عرضك والمريض مش هيشوفه تاني.");
+    } catch (err) {
+      toast.error(err instanceof ApiClientError && err.code === "INVALID_STATE"
+        ? "العرض ده اتختار أو انتهى، فمينفعش يتسحب." : errorText(err, "تعذّر سحب العرض."));
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+      onChanged();
+    }
+  }
+
+  return <div className="grid gap-3">
+    {status === "SELECTED" && item.status === "RESERVED" && <div className="pf-note pf-note-success"><UserCheck size={16} />
+      <p><b>المريض اختار صيدليتك.</b> جهّز الدواء، الحجز ساري لحد {formatDateTime(mine.expiresAt)}.</p></div>}
+    {!live && closedNote && <div className="pf-note"><Info size={16} /><p>{closedNote} مفيش حاجة مطلوبة منك.</p></div>}
+    <div className="pf-kv-grid">
+      <Kv label="مدة الحجز">{durationLabel(mine.reservationMinutes)}</Kv>
+      <Kv label="وقت الرد">{formatDateTime(mine.respondedAt)}</Kv>
+      {mine.withdrawnAt ? <Kv label="اتسحب في">{formatDateTime(mine.withdrawnAt)}</Kv>
+        : <Kv label={live ? "ساري لحد" : "مدة العرض كانت لحد"}>{formatDateTime(mine.expiresAt)}</Kv>}
+      <Kv label="حالة العرض"><ResponseChip response={mine} now={now} requestStatus={item.status} /></Kv>
+      {live && left && <Kv label="المتبقي"><bdi>{left}</bdi></Kv>}
+    </div>
+    {canWithdraw && (confirming ? <div className="pf-note pf-note-warning items-center">
+      <TriangleAlert size={16} /><p className="flex-1">سحب العرض نهائي ومش هتقدر ترد على الطلب ده تاني.</p>
+      <button type="button" className="pf-btn pf-btn-danger" disabled={busy} onClick={withdraw}>{busy ? "جاري السحب…" : "اسحب العرض"}</button>
+      <button type="button" className="pf-btn pf-btn-outline" disabled={busy} onClick={() => setConfirming(false)}>رجوع</button>
+    </div> : <div><button type="button" className="pf-btn pf-btn-outline" onClick={() => setConfirming(true)}>
+      <Undo2 size={16} />الدواء خلص؟ اسحب العرض</button></div>)}
+  </div>;
 }
 
 function PushBanner({ onMessage }: { onMessage: () => void }) {

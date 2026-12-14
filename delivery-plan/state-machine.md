@@ -2,7 +2,7 @@
 
 Two state machines run at the same time. The **request** belongs to the patient and moves through six states. Each **response** belongs to one pharmacy and has its own timer. A request with three responses has one request state and three response states, and they expire independently.
 
-This is the implementation target for [OpenAPI](openapi.yaml). The backend implements T1 (creation with distribution) and reads every response's expiry from the server clock. T2–T14 land with BE-08 to BE-10. [Decision log](decisions.md) entries distinguish contract rules from proposals.
+This is the implementation target for [OpenAPI](openapi.yaml). The backend implements T1–T14 (BE-06 to BE-10) and reads every deadline from the server clock. Each state-changing write locks the request row and first applies any deadline that has passed. A background job (`EXPIRY_SWEEP_SECONDS`) applies T4, T7, T10 and T11 for requests nobody touches. [Decision log](decisions.md) entries distinguish contract rules from proposals.
 
 ## Request states
 
@@ -47,8 +47,10 @@ stateDiagram-v2
     [*] --> ACTIVE : pharmacy responds (POST /api/responses)
     ACTIVE --> EXPIRED : expiresAt reached (server clock)
     ACTIVE --> SELECTED : patient selects this response
+    ACTIVE --> WITHDRAWN : pharmacy withdraws an unselected offer (DEC-14)
     EXPIRED --> [*]
     SELECTED --> [*]
+    WITHDRAWN --> [*]
 ```
 
 An offer is selectable only when the parent request is `RESPONDED`, the response belongs to that request, its status is `ACTIVE` and server time is strictly before `expiresAt`. Count only those offers in `activeResponseCount`. A `SELECTED` response records the winner even after the request closes. A sibling that still says `ACTIVE` cannot reopen the request.
@@ -72,7 +74,7 @@ Each row names the permitted actor. Check role, ownership or inbox eligibility b
 | T11 | ACTIVE | EXPIRED | Timer | System | Scheduled job | Server time is at or after `expiresAt` | Response leaves the patient's active list and the pharmacy's active list; apply T7 only to a RESPONDED parent with no valid offers |
 | T12 | ACTIVE | SELECTED | Selection | Patient | `POST /api/requests/{requestId}/select` | Same guards as T5 | Response marked SELECTED; other responses stay ACTIVE until their own expiry but cannot be selected |
 | T13 | RESPONDED | RESPONDED | Additional offer | Pharmacy | `POST /api/responses` | A different eligible pharmacy responds while the request is still open, using a valid duration | Keep the first response time and assign the new response its own deadline |
-| T14 | ACTIVE | Pending DEC-14 | Withdraw | Pharmacy | `DELETE /api/responses/{responseId}` | Own active, unselected offer | Contract returns 204 on success. Decide how to store withdrawal and re-evaluate the last offer before implementation |
+| T14 | ACTIVE | WITHDRAWN | Withdraw | Pharmacy | `DELETE /api/responses/{responseId}` | Own ACTIVE, unselected offer before `expiresAt` on a RESPONDED request | 204. The row keeps `withdrawn_at` and is hidden from the patient. The pharmacy cannot respond again. If no valid offer remains, the request returns to PENDING (DEC-14) |
 
 ### Rules the implementation must keep
 

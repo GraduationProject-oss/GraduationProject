@@ -33,6 +33,8 @@ const schema = z.object({
   FCM_SERVICE_ACCOUNT_PATH: z.string().default(""),
   // How often failed Push or email deliveries are retried, in seconds. 0 disables the background job.
   DELIVERY_RETRY_SECONDS: z.coerce.number().int().min(0).default(60),
+  // How often passed response, reservation and pending deadlines are applied, in seconds. 0 disables the job (BE-08, BE-10).
+  EXPIRY_SWEEP_SECONDS: z.coerce.number().int().min(0).default(30),
 });
 
 const parsed = schema.safeParse(process.env);

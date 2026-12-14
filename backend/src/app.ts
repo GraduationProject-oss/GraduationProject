@@ -16,6 +16,8 @@ import { devicesRouter } from "./modules/devices/devices.routes.js";
 import { drugsRouter, ocrRouter } from "./modules/drugs/drugs.routes.js";
 import { inboxRouter } from "./modules/pharmacy/inbox.routes.js";
 import { requestsRouter } from "./modules/requests/requests.routes.js";
+import { responsesRouter } from "./modules/responses/responses.routes.js";
+import { reviewsRouter } from "./modules/reviews/reviews.routes.js";
 
 /**
  * Module routers are mounted here as each task lands. Paths follow delivery-plan/openapi.yaml:
@@ -56,6 +58,8 @@ export function createApp() {
   api.use("/drugs", drugsRouter);
   api.use("/ocr", ocrRouter);
   api.use("/requests", requestsRouter);
+  api.use("/responses", responsesRouter);
+  api.use("/reviews", reviewsRouter);
   api.use("/pharmacy", pharmacyRouter);
   api.use("/pharmacy", inboxRouter);
   api.use("/devices", devicesRouter);

@@ -11,8 +11,8 @@ Graduation project, first release limited to Sohag Governorate.
 | Area | What is available | Next check |
 |---|---|---|
 | Design | [46 screens](screens/README.md) and a [static prototype](design/html/index.html) | Resolve [design and API differences](delivery-plan/decisions.md#design-and-api-differences) with UX |
-| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Live pharmacy inbox with Push and email deep links, admin Drug Requests list and detail | Configure Firebase Web Push and finish the remaining [Phase 3 verification](delivery-plan/acceptance.md#phase-3-verification) |
-| Backend | Accounts and profiles, pharmacy onboarding, medication search and correction, prescription upload, request creation and reads, distribution to eligible pharmacies with Push and email, admin request reads | Connect FastAPI, Cloudinary, FCM and SMTP in the team environment |
+| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Live pharmacy inbox with Push and email deep links, availability responses with withdrawal, active responses with countdowns, request history, admin Drug Requests list and detail | Configure Firebase Web Push and finish the remaining [Phase 3](delivery-plan/acceptance.md#phase-3-verification) and [Phase 4](delivery-plan/acceptance.md#phase-4-verification) checks |
+| Backend | Accounts and profiles, pharmacy onboarding, medication search and correction, prescription upload, request creation and reads, distribution to eligible pharmacies with Push and email, pharmacy responses and ranking, reservation, completion, cancellation, expiry and ratings, admin request reads | Connect FastAPI, Cloudinary, FCM and SMTP in the team environment |
 | Flutter and AI | Model and service [examples](delivery-plan/fixtures/) | Deliver a runnable Flutter app and FastAPI service. Neither implementation is present here yet |
 
 ## Run locally

@@ -12,6 +12,8 @@ export interface DistributionSettings {
   includeClosedPharmacies: boolean;
   allowedDurations: number[];
   timezone: string;
+  /** DEC-07: minutes a request may stay PENDING without a response; null disables automatic expiry. */
+  pendingTimeoutMinutes: number | null;
 }
 
 const defaults: DistributionSettings = {
@@ -22,6 +24,7 @@ const defaults: DistributionSettings = {
   includeClosedPharmacies: false,
   allowedDurations: [30, 60, 120, 240, 1440],
   timezone: "Africa/Cairo",
+  pendingTimeoutMinutes: 1440,
 };
 
 function number(value: string | undefined, fallback: number) {
@@ -34,6 +37,7 @@ export async function distributionSettings(): Promise<DistributionSettings> {
     where: { key: { in: [
       "service_area.governorate", "service_area.center_lat", "service_area.center_lng", "service_area.radius_km",
       "distribution.radius_km", "distribution.include_closed_pharmacies", "response.allowed_minutes", "timezone",
+      "request.pending_timeout_minutes",
     ] } },
   });
   const value = (key: string) => rows.find((row) => row.key === key)?.value;
@@ -49,5 +53,13 @@ export async function distributionSettings(): Promise<DistributionSettings> {
     includeClosedPharmacies: value("distribution.include_closed_pharmacies") === "true",
     allowedDurations: durations?.length ? durations : defaults.allowedDurations,
     timezone: value("timezone") ?? defaults.timezone,
+    pendingTimeoutMinutes: pendingTimeout(value("request.pending_timeout_minutes")),
   };
+}
+
+/** A missing key keeps the seed value; an empty, "null" or non-positive value turns the timeout off (DEC-07). */
+function pendingTimeout(value: string | undefined) {
+  if (value === undefined) return defaults.pendingTimeoutMinutes;
+  const minutes = Number(value);
+  return value.trim() !== "" && Number.isFinite(minutes) && minutes > 0 ? minutes : null;
 }

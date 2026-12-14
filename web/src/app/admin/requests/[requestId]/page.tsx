@@ -4,17 +4,13 @@ import { ArrowRight, MapPin, RefreshCw, Star, TriangleAlert } from "lucide-react
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { StatusChip } from "@/components/accounts/fields";
 import { DashboardActions } from "@/components/layout/dashboard-shell";
 import { StatusBadge } from "@/components/requests/status-badge";
 import { durationLabel, FullId, Kv, requestCode } from "@/components/requests/request-fields";
 import { api, ApiClientError } from "@/lib/api";
-import type { DrugRequestDetail, PharmacyResponse } from "@/lib/api/types";
+import { ResponseChip } from "@/components/requests/response-status";
+import type { DrugRequestDetail } from "@/lib/api/types";
 import { formatDateTime, formatDistance } from "@/lib/format";
-
-const responseTone: Record<PharmacyResponse["status"], ["good" | "neutral" | "warn", string]> = {
-  ACTIVE: ["good", "ساري"], SELECTED: ["warn", "تم اختياره"], EXPIRED: ["neutral", "انتهى"],
-};
 
 /** One request as the admin sees it (WEB-06): the full id, its state, and every response including expired ones. */
 export default function AdminRequestDetailPage() {
@@ -65,6 +61,8 @@ export default function AdminRequestDetailPage() {
         {request.expiresAt && <Kv label="نهاية الحجز">{formatDateTime(request.expiresAt)}</Kv>}
         {request.completedAt && <Kv label="وقت الإكمال">{formatDateTime(request.completedAt)}</Kv>}
         {request.cancelledAt && <Kv label="وقت الإلغاء">{formatDateTime(request.cancelledAt)}</Kv>}
+        {request.cancellationReason && <Kv label="سبب الإلغاء">{request.cancellationReason}</Kv>}
+        {request.expiredAt && <Kv label="وقت الانتهاء">{formatDateTime(request.expiredAt)}</Kv>}
       </div>
       <section className="pf-request-section">
         <h3>ردود الصيدليات ({request.responses?.length ?? 0})</h3>
@@ -73,7 +71,6 @@ export default function AdminRequestDetailPage() {
             <th>الصيدلية</th><th>المسافة</th><th>التقييم</th><th>مدة الحجز</th><th>وقت الرد</th><th>ينتهي</th><th>الحالة</th>
           </tr></thead><tbody>
             {request.responses.map((response) => {
-              const [tone, label] = responseTone[response.status];
               return <tr key={response.id}>
                 <td><strong>{response.pharmacy?.name ?? "—"}</strong>{response.pharmacy?.phone && <small className="block"><bdi>{response.pharmacy.phone}</bdi></small>}</td>
                 <td>{formatDistance(response.pharmacy?.distanceMeters)}</td>
@@ -81,7 +78,7 @@ export default function AdminRequestDetailPage() {
                 <td>{durationLabel(response.reservationMinutes)}</td>
                 <td>{formatDateTime(response.respondedAt)}</td>
                 <td>{formatDateTime(response.expiresAt)}</td>
-                <td><StatusChip tone={tone}>{label}</StatusChip></td>
+                <td><ResponseChip response={response} /></td>
               </tr>;
             })}
           </tbody></table></div></div>}

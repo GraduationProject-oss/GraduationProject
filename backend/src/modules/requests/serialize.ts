@@ -1,3 +1,4 @@
+import { clock } from "../../utils/clock.js";
 import type { Prisma, ResponseStatus } from "../../generated/prisma/client.js";
 import { distanceMeters, isOpenAt, todayHours } from "../distribution/geo.js";
 import { signedImageUrl } from "../drugs/storage.js";
@@ -31,7 +32,7 @@ type DetailRow = Prisma.DrugRequestGetPayload<{ include: typeof detailInclude }>
 type ResponseRow = DetailRow["responses"][number];
 type RequestRow = Omit<DetailRow, "responses" | "selectedResponse" | "review">;
 
-export function effectiveStatus(response: { status: ResponseStatus; expiresAt: Date }, now = new Date()): ResponseStatus {
+export function effectiveStatus(response: { status: ResponseStatus; expiresAt: Date }, now = clock.now()): ResponseStatus {
   return response.status === "ACTIVE" && response.expiresAt <= now ? "EXPIRED" : response.status;
 }
 
@@ -47,7 +48,7 @@ export function requestLocation(row: { requestLatitude: Prisma.Decimal; requestL
   return { latitude: row.requestLatitude.toNumber(), longitude: row.requestLongitude.toNumber() };
 }
 
-export function serializeSummary(row: SummaryRow, now = new Date()) {
+export function serializeSummary(row: SummaryRow, now = clock.now()) {
   return {
     id: row.id,
     ...names(row),
@@ -73,7 +74,7 @@ export function serializeRequest(row: RequestRow, options: { includeLocation: bo
   };
 }
 
-export function serializeResponse(response: ResponseRow, origin: { latitude: number; longitude: number }, timeZone: string, now = new Date()) {
+export function serializeResponse(response: ResponseRow, origin: { latitude: number; longitude: number }, timeZone: string, now = clock.now()) {
   const p = response.pharmacy;
   const latitude = p.latitude?.toNumber() ?? null;
   const longitude = p.longitude?.toNumber() ?? null;
@@ -95,6 +96,7 @@ export function serializeResponse(response: ResponseRow, origin: { latitude: num
     expiresAt: response.expiresAt,
     status: effectiveStatus(response, now),
     isSelected: response.isSelected,
+    withdrawnAt: response.withdrawnAt,
   };
 }
 
@@ -106,13 +108,22 @@ export function rankResponses<T extends ReturnType<typeof serializeResponse>>(re
     a.respondedAt.getTime() - b.respondedAt.getTime());
 }
 
+export type Viewer = "PATIENT" | "PHARMACY" | "ADMIN";
+
+/**
+ * One request for its viewer. The owner sees every offer except withdrawn ones (DEC-14), a recipient
+ * pharmacy sees only its own offer and never the patient's location or cancellation reason (DEC-04),
+ * and an admin sees everything.
+ */
 export function serializeDetail(
   row: DetailRow,
-  options: { includeLocation: boolean; onlyPharmacyId?: string; timeZone: string },
-  now = new Date(),
+  options: { includeLocation: boolean; onlyPharmacyId?: string; timeZone: string; viewer: Viewer },
+  now = clock.now(),
 ) {
   const origin = requestLocation(row);
-  const visible = options.onlyPharmacyId ? row.responses.filter((r) => r.pharmacyId === options.onlyPharmacyId) : row.responses;
+  const { viewer } = options;
+  const visible = options.onlyPharmacyId ? row.responses.filter((r) => r.pharmacyId === options.onlyPharmacyId)
+    : viewer === "PATIENT" ? row.responses.filter((r) => r.status !== "WITHDRAWN") : row.responses;
   const review = row.review && !options.onlyPharmacyId ? {
     id: row.review.id, requestId: row.review.requestId, userId: row.review.userId, pharmacyId: row.review.pharmacyId,
     pharmacyName: row.review.pharmacy.name, rating: row.review.rating, comment: row.review.comment, createdAt: row.review.createdAt,
@@ -121,6 +132,8 @@ export function serializeDetail(
     ...serializeRequest(row, options),
     completedAt: row.completedAt,
     cancelledAt: row.cancelledAt,
+    expiredAt: row.expiredAt,
+    ...(viewer === "PHARMACY" ? {} : { cancellationReason: row.cancellationReason }),
     selectedPharmacyId: options.onlyPharmacyId && row.selectedPharmacyId !== options.onlyPharmacyId ? null : row.selectedPharmacyId,
     selectedResponseId: options.onlyPharmacyId && row.selectedPharmacyId !== options.onlyPharmacyId ? null : row.selectedResponseId,
     expiresAt: row.status === "RESERVED" ? row.selectedResponse?.expiresAt ?? null : null,

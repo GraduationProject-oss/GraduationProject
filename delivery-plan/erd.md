@@ -85,6 +85,8 @@ erDiagram
         TIMESTAMP updated_at
         TIMESTAMP completed_at "nullable"
         TIMESTAMP cancelled_at "nullable"
+        VARCHAR cancellation_reason "500 nullable"
+        TIMESTAMP expired_at "nullable"
     }
 
     PHARMACY_RESPONSES {
@@ -95,7 +97,8 @@ erDiagram
         TIMESTAMP responded_at
         TIMESTAMP expires_at
         BOOLEAN is_selected "default false"
-        VARCHAR status "20 ACTIVE EXPIRED SELECTED"
+        VARCHAR status "20 ACTIVE EXPIRED SELECTED WITHDRAWN"
+        TIMESTAMP withdrawn_at "nullable"
     }
 
     REVIEWS {
@@ -237,7 +240,7 @@ The diagram includes the following additions from BE-02. The migrations also def
 | BE-03 | Resolve cross-role identifiers and session revocation (DEC-13). Per-table uniqueness does not resolve a login shared by two roles. |
 | BE-04 | Resolve optional onboarding fields (DEC-12). Only a complete, eligible pharmacy may receive requests. |
 | BE-06 | Done in `20261214150000_requests_and_distribution`: `(user_id, idempotency_key)` is unique, and `image_public_id` is unique so one upload attaches to one request. The suite tests two patients using the same header. |
-| BE-08, BE-10 | Resolve withdrawal (DEC-14), optional cancellation reasons (DEC-16) and selection history. Verify that the selected response belongs to the request and the selected pharmacy. |
+| BE-08, BE-10 | Done in `20261214170000_responses_and_closure`: `WITHDRAWN` and `withdrawn_at` keep withdrawn offers (DEC-14), `cancellation_reason` stores the optional reason, `expired_at` records expiry, and a CHECK allows at most one of `completed_at`, `cancelled_at` and `expired_at`. Selection verifies that the response belongs to the request and stores its pharmacy. |
 | BE-12 | `users.last_active_at` records the latest observed activity. Define a historical activity source and reporting cutoff before promising historical MAU and reservation counts (DEC-15). |
 
 ### Request distribution storage

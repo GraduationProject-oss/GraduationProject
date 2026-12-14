@@ -785,7 +785,8 @@ export interface paths {
          * @description The reservation action. Moves the request from `RESPONDED` to `RESERVED` and marks one
          *     response as selected (state-machine T5). The SRS endpoint list left this action open; this is
          *     the contract for it (BE-10, FL-09). A request that is not `RESPONDED`, or a response that has
-         *     already expired, is rejected.
+         *     already expired or been withdrawn, is rejected. Repeating the selection that reserved the request
+         *     returns it with 200. A `responseId` from another request is a 422.
          */
         post: {
             parameters: {
@@ -907,7 +908,7 @@ export interface paths {
         get?: never;
         /**
          * Mark a reserved request completed
-         * @description Allowed only from `RESERVED` and before the reservation expires. Records `completedAt` and keeps the selected pharmacy (FR-10).
+         * @description Allowed only from `RESERVED` and strictly before the reservation deadline. Records `completedAt` and keeps the selected pharmacy (FR-10). A retry after completion returns the completed request with 200.
          */
         put: {
             parameters: {
@@ -955,13 +956,17 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List my active responses
-         * @description The pharmacy sees its own responses, active first. Use requestId to read the corresponding inbox item (WEB-07).
+         * List my responses
+         * @description The pharmacy's own offers, each with the request it answers (WEB-07, WEB-08). `open=true`
+         *     returns the offers still in play, soonest deadline first: ACTIVE before `expiresAt` on a
+         *     `RESPONDED` request, or SELECTED on a `RESERVED` request before its deadline. Otherwise newest
+         *     first. `status` filters by the clock-derived offer state.
          */
         get: {
             parameters: {
                 query?: {
-                    status?: "ACTIVE" | "EXPIRED" | "SELECTED";
+                    status?: "ACTIVE" | "EXPIRED" | "SELECTED" | "WITHDRAWN";
+                    open?: boolean;
                     limit?: components["parameters"]["Limit"];
                     /** @description Opaque cursor from `pageInfo.nextCursor`. */
                     cursor?: components["parameters"]["Cursor"];
@@ -1129,7 +1134,10 @@ export interface paths {
         post?: never;
         /**
          * Withdraw a response
-         * @description The pharmacy withdraws its own active offer before selection. Persistence and last-offer behavior are pending DEC-14.
+         * @description The pharmacy withdraws its own ACTIVE, unselected offer before it expires (T14, DEC-14). The row
+         *     is kept with status WITHDRAWN and `withdrawnAt`, and the patient no longer sees it. The pharmacy
+         *     cannot respond to that request again. Withdrawing the last valid offer returns the request to
+         *     `PENDING`, so other recipients can still respond; the pending timeout keeps counting from creation.
          */
         delete: {
             parameters: {
@@ -2469,6 +2477,13 @@ export interface components {
             completedAt?: string | null;
             /** Format: date-time */
             cancelledAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Server time the request expired (T4
+             */
+            expiredAt?: string | null;
+            /** @description The reason sent with the cancellation. Omitted for pharmacies. */
+            cancellationReason?: string | null;
             /** Format: uuid */
             selectedPharmacyId?: string | null;
             /** Format: uuid */
@@ -2516,9 +2531,31 @@ export interface components {
              * @description Server deadline calculated from respondedAt plus reservationMinutes. Selection preserves this deadline (DEC-05).
              */
             expiresAt: string;
-            /** @enum {string} */
-            status: "ACTIVE" | "EXPIRED" | "SELECTED";
+            /**
+             * @description Read from the server clock, so an offer past `expiresAt` reads EXPIRED before the expiry job runs. WITHDRAWN is the pharmacy's own withdrawal (DEC-14) and is not shown to the patient.
+             * @enum {string}
+             */
+            status: "ACTIVE" | "EXPIRED" | "SELECTED" | "WITHDRAWN";
             isSelected?: boolean;
+            /** Format: date-time */
+            withdrawnAt?: string | null;
+            /** @description Present only in the pharmacy's own lists (`POST` and `GET /api/responses`). */
+            request?: components["schemas"]["RespondedRequest"];
+        };
+        /** @description The request an offer answers, as its pharmacy may see it. Never the patient's identity or location. */
+        RespondedRequest: {
+            /** Format: uuid */
+            id?: string;
+            drugName?: string;
+            status?: components["schemas"]["RequestStatus"];
+            hasImage?: boolean;
+            selectedThisResponse?: boolean;
+            /** Format: date-time */
+            completedAt?: string | null;
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            /** Format: date-time */
+            expiredAt?: string | null;
         };
         InboxItem: {
             /** Format: uuid */

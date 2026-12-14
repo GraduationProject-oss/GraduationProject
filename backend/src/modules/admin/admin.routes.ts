@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../config/prisma.js";
 import { authenticate, requireAdminWrite, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/errors.js";
+import { clock } from "../../utils/clock.js";
 import { email, pairedLocation, withUniqueIdentifiers } from "../auth/identity.js";
 import { profileFields } from "../pharmacy/pharmacy.routes.js";
 import { credentialsTitle, newCredentials, queueCredentials, sendCredentials } from "./credentials.js";
@@ -174,7 +175,7 @@ adminRouter.get("/requests", async (req, res) => {
     },
     include: summaryInclude,
   });
-  const now = new Date();
+  const now = clock.now();
   res.json(requestPage(rows.map((row) => serializeSummary(row, now)), query.limit));
 });
 
@@ -185,7 +186,7 @@ adminRouter.get("/requests/:requestId", async (req, res) => {
   const row = await prisma.drugRequest.findUnique({ where: { id: id.data }, include: detailInclude });
   if (!row) throw ApiError.notFound();
   const { timezone } = await distributionSettings();
-  res.json(serializeDetail(row, { includeLocation: true, timeZone: timezone }));
+  res.json(serializeDetail(row, { includeLocation: true, timeZone: timezone, viewer: "ADMIN" }));
 });
 
 adminRouter.patch("/pharmacies/:pharmacyId/status", requireAdminWrite, async (req, res) => {

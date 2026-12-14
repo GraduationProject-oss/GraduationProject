@@ -19,8 +19,9 @@ The Next.js dashboards serve pharmacy and admin accounts in Arabic RTL. Follow [
 
 5. Create a request as the seeded patient through `POST /api/requests` at a Sohag location, for example `26.5569, 31.6948`. Signed in as `nour@pharma-finder.local`, open the [inbox](http://localhost:3001/pharmacy/inbox) or the `/pharmacy/inbox/{requestId}` link from the email. The Tahta pharmacy `amal@pharma-finder.local` is out of range and sees nothing. The admin finds the request under [Drug Requests](http://localhost:3001/admin/requests).
 6. For browser notifications set the `NEXT_PUBLIC_FIREBASE_*` values, including the VAPID key, in Web and `FCM_SERVICE_ACCOUNT_PATH` in the API. Without them the inbox refreshes every 30 seconds while visible.
+7. In the request detail pick a reservation duration and send the response. Follow it under [active responses](http://localhost:3001/pharmacy/active). As the patient call `POST /api/requests/{id}/select`, then `PUT .../complete` or `PUT .../cancel`. The active list, inbox and [history](http://localhost:3001/pharmacy/history) follow within 30 seconds or on refresh.
 
-The Next.js server keeps live dashboard tokens in HTTP-only cookies and relays calls to the API. Use HTTPS outside local development. Responding to a request lands in WEB-07.
+The Next.js server keeps live dashboard tokens in HTTP-only cookies and relays calls to the API. Use HTTPS outside local development.
 
 ## After changing the contract
 

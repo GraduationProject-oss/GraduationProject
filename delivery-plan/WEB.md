@@ -74,6 +74,8 @@ Connect the Drug Requests page to the request list and detail APIs. Show ID, med
 
 ### WEB-07 · Submit an availability response and manage active responses
 
+> **Status:** Implemented and verified in the browser against the live API. The inbox detail offers the five durations, disables the button while sending and reuses one `Idempotency-Key`. A double click recorded one offer. A request that closes while the page is open is reloaded. Active responses show KPIs, the server expiry time, a live countdown and the patient's reservation, and drop an offer at its deadline. An active, unselected offer can be withdrawn after confirmation.
+
 Offer 30 minutes, 1 hour, 2 hours, 4 hours, and 24 hours. Submit the contract’s duration unit and display the server’s expiration time in the active list. Handle repeat clicks and requests that close while the page is open. Under DEC-14, test withdrawal of an active offer and rejection after selection.
 
 **Acceptance criteria** Repeated submission yields one response. After expiration, the response leaves the active list and stays out after a refresh.
@@ -81,6 +83,8 @@ Offer 30 minutes, 1 hour, 2 hours, 4 hours, and 24 hours. Submit the contract’
 **Reference** FR-07, FR-14, UC-08
 
 ### WEB-08 · Refresh request details after patient selection
+
+> **Status:** Implemented. Inbox, active responses and history read server state and refresh every 30 seconds while visible. The browser showed a patient's selection, then their cancellation, in the active list, inbox detail and history, and the response form was no longer offered. The admin request detail shows withdrawn offers, the cancellation reason and the expiry time.
 
 Use server state for requests and responses. Update actions after reservation, completion, cancellation, or expiration. Refetch if a pharmacy attempts an action that has become unavailable.
 

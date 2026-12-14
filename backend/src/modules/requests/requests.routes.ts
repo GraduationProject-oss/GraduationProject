@@ -7,6 +7,8 @@ import { isUniqueError } from "../auth/identity.js";
 import { deliverRequest, eligiblePharmacies, recordDistribution } from "../distribution/distribution.js";
 import { distanceMeters } from "../distribution/geo.js";
 import { distributionSettings } from "../distribution/settings.js";
+import { lockAndSettle } from "../lifecycle/lifecycle.js";
+import { clock } from "../../utils/clock.js";
 import { normalizeDrugName, perUser } from "../drugs/drugs.routes.js";
 import { detailInclude, serializeDetail, serializeSummary, summaryInclude } from "./serialize.js";
 import type { Prisma } from "../../generated/prisma/client.js";
@@ -72,7 +74,7 @@ requestsRouter.post("/", requireRole("PATIENT"), perUser(20), async (req, res) =
     const existing = await existingForKey(userId, key);
     if (existing) {
       void deliverRequest(existing.id);
-      return res.status(200).json(serializeDetail(existing, { includeLocation: true, timeZone: settings.timezone }));
+      return res.status(200).json(serializeDetail(existing, { includeLocation: true, timeZone: settings.timezone, viewer: "PATIENT" }));
     }
   }
   const body = createBody.parse(req.body);
@@ -114,10 +116,10 @@ requestsRouter.post("/", requireRole("PATIENT"), perUser(20), async (req, res) =
     if (!isUniqueError(error)) throw error;
     const existing = key ? await existingForKey(userId, key) : null;
     if (!existing) throw invalid("imagePublicId", "This prescription is already attached to another request.");
-    return res.status(200).json(serializeDetail(existing, { includeLocation: true, timeZone: settings.timezone }));
+    return res.status(200).json(serializeDetail(existing, { includeLocation: true, timeZone: settings.timezone, viewer: "PATIENT" }));
   }
   void deliverRequest(created.id);
-  res.status(201).json(serializeDetail(created, { includeLocation: true, timeZone: settings.timezone }));
+  res.status(201).json(serializeDetail(created, { includeLocation: true, timeZone: settings.timezone, viewer: "PATIENT" }));
 });
 
 /** GET /api/requests — the caller's own requests, newest first (BE-06). */
@@ -128,7 +130,7 @@ requestsRouter.get("/", requireRole("PATIENT"), async (req, res) => {
     where: { userId: req.user!.id, status: query.status },
     include: summaryInclude,
   });
-  const now = new Date();
+  const now = clock.now();
   res.json(requestPage(rows.map((row) => serializeSummary(row, now)), query.limit));
 });
 
@@ -151,5 +153,98 @@ requestsRouter.get("/:requestId", async (req, res) => {
   const { timezone } = await distributionSettings();
   res.json(serializeDetail(row, {
     includeLocation: user.role !== "PHARMACY", onlyPharmacyId: user.role === "PHARMACY" ? user.id : undefined, timeZone: timezone,
+    viewer: user.role,
+  }));
+});
+
+const selectBody = z.strictObject({ responseId: z.uuid() });
+const cancelBody = z.strictObject({ reason: z.string().trim().max(500).nullish() }).optional();
+const closed = () => ApiError.conflict("REQUEST_CLOSED", "This request is already closed.");
+
+/**
+ * Runs one patient action on the caller's request inside a transaction that holds the request row
+ * lock and has already applied every passed deadline (BE-10, state-machine rule 3). Another
+ * patient's request reads as 404. The result is the request as its owner sees it after the change.
+ */
+async function patientAction(
+  requestId: string,
+  userId: string,
+  action: (tx: Prisma.TransactionClient, status: string, now: Date) => Promise<unknown>,
+) {
+  const id = z.uuid().safeParse(requestId);
+  if (!id.success) throw ApiError.notFound();
+  const now = clock.now();
+  const settings = await distributionSettings();
+  // Expiry found while settling is committed even when the action itself is rejected.
+  const outcome = await prisma.$transaction(async (tx) => {
+    const owner = await tx.drugRequest.findFirst({ where: { id: id.data, userId }, select: { id: true } });
+    if (!owner) return { error: ApiError.notFound() };
+    const status = await lockAndSettle(tx, id.data, now);
+    try {
+      await action(tx, status!, now);
+    } catch (error) {
+      if (error instanceof ApiError) return { error };
+      throw error;
+    }
+    return {};
+  });
+  if (outcome.error) throw outcome.error;
+  const row = await prisma.drugRequest.findUniqueOrThrow({ where: { id: id.data }, include: detailInclude });
+  return serializeDetail(row, { includeLocation: true, timeZone: settings.timezone, viewer: "PATIENT" }, now);
+}
+
+/**
+ * POST /api/requests/{id}/select — reserves one valid offer (T5, T12). The offer must belong to the
+ * request, be ACTIVE and strictly before its `expiresAt`; the request keeps that deadline (DEC-05).
+ * Other offers stay ACTIVE until their own expiry but can no longer be selected (DEC-10). Repeating
+ * the same selection returns the reserved request.
+ */
+requestsRouter.post("/:requestId/select", requireRole("PATIENT"), async (req, res) => {
+  const { responseId } = selectBody.parse(req.body);
+  res.json(await patientAction(String(req.params.requestId), req.user!.id, async (tx, status, now) => {
+    const response = await tx.pharmacyResponse.findFirst({ where: { id: responseId, requestId: String(req.params.requestId) } });
+    if (!response) throw new ApiError(422, "VALIDATION_ERROR", "Check the highlighted fields.", [{ field: "responseId", message: "This offer does not belong to the request." }]);
+    if (status === "RESERVED" && response.isSelected) return;
+    if (status !== "RESPONDED") throw closed();
+    if (response.status !== "ACTIVE" || response.expiresAt <= now) {
+      throw ApiError.conflict("RESPONSE_EXPIRED", "This offer is no longer available.");
+    }
+    await tx.pharmacyResponse.update({ where: { id: response.id }, data: { status: "SELECTED", isSelected: true } });
+    await tx.drugRequest.update({
+      where: { id: response.requestId },
+      data: { status: "RESERVED", selectedPharmacyId: response.pharmacyId, selectedResponseId: response.id },
+    });
+  }));
+});
+
+/**
+ * PUT /api/requests/{id}/cancel — allowed from PENDING, RESPONDED and RESERVED (DEC-09; T3, T6, T9).
+ * Selection and response history are kept; open offers become unselectable with the request.
+ */
+requestsRouter.put("/:requestId/cancel", requireRole("PATIENT"), async (req, res) => {
+  const body = cancelBody.parse(req.body ?? undefined);
+  res.json(await patientAction(String(req.params.requestId), req.user!.id, async (tx, status, now) => {
+    if (!["PENDING", "RESPONDED", "RESERVED"].includes(status)) throw closed();
+    await tx.drugRequest.update({
+      where: { id: String(req.params.requestId) },
+      data: { status: "CANCELLED", cancelledAt: now, cancellationReason: body?.reason || null },
+    });
+  }));
+});
+
+/**
+ * PUT /api/requests/{id}/complete — only from RESERVED and strictly before the reservation deadline
+ * (T8). At or after the deadline the request has already been settled to EXPIRED (T10), and the call
+ * fails with RESERVATION_EXPIRED. A retry after completion returns the completed request.
+ */
+requestsRouter.put("/:requestId/complete", requireRole("PATIENT"), async (req, res) => {
+  res.json(await patientAction(String(req.params.requestId), req.user!.id, async (tx, status, now) => {
+    if (status === "COMPLETED") return;
+    if (status === "EXPIRED") {
+      const request = await tx.drugRequest.findUniqueOrThrow({ where: { id: String(req.params.requestId) }, select: { selectedResponseId: true } });
+      if (request.selectedResponseId) throw ApiError.conflict("RESERVATION_EXPIRED", "The reservation has expired.");
+    }
+    if (status !== "RESERVED") throw ApiError.conflict("INVALID_STATE", "Only a reserved request can be completed.");
+    await tx.drugRequest.update({ where: { id: String(req.params.requestId) }, data: { status: "COMPLETED", completedAt: now } });
   }));
 });

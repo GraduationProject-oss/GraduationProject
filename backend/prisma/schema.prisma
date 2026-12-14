@@ -24,6 +24,7 @@ enum ResponseStatus {
   ACTIVE
   EXPIRED
   SELECTED
+  WITHDRAWN // DEC-14: the pharmacy withdrew an unselected offer; the row stays for history
 }
 
 enum RecipientType {
@@ -173,6 +174,8 @@ model DrugRequest {
   updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz
   completedAt        DateTime?     @map("completed_at") @db.Timestamptz
   cancelledAt        DateTime?     @map("cancelled_at") @db.Timestamptz
+  cancellationReason String?       @map("cancellation_reason") @db.VarChar(500)
+  expiredAt          DateTime?     @map("expired_at") @db.Timestamptz
 
   user             User               @relation(fields: [userId], references: [id])
   dictionaryEntry  DrugDictionary?    @relation(fields: [dictionaryId], references: [id])
@@ -187,6 +190,7 @@ model DrugRequest {
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
   @@index([status])
+  @@index([status, createdAt])
   @@map("drug_requests")
 }
 
@@ -199,6 +203,7 @@ model PharmacyResponse {
   expiresAt          DateTime       @map("expires_at") @db.Timestamptz
   isSelected         Boolean        @default(false) @map("is_selected")
   status             ResponseStatus @default(ACTIVE)
+  withdrawnAt        DateTime?      @map("withdrawn_at") @db.Timestamptz
 
   request           DrugRequest  @relation("RequestResponses", fields: [requestId], references: [id])
   pharmacy          Pharmacy     @relation(fields: [pharmacyId], references: [id])
@@ -206,6 +211,7 @@ model PharmacyResponse {
 
   @@unique([requestId, pharmacyId])
   @@index([status, expiresAt])
+  @@index([pharmacyId, respondedAt])
   @@map("pharmacy_responses")
 }
 

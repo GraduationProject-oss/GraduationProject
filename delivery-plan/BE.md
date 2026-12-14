@@ -84,6 +84,8 @@ Compute distance from the request to each pharmacy eligible under the Sohag serv
 
 ### BE-08 · Record availability and expire individual responses
 
+> **Status:** Implemented and verified locally. `POST /api/responses` accepts only a recipient pharmacy and the five durations, records `respondedAt` and `expiresAt` from the server clock, returns the stored offer for a repeat and 409 `DUPLICATE_RESPONSE` for another duration. The first offer moves PENDING to RESPONDED and records `firstResponseAt`. `GET /api/responses?open=true` lists the pharmacy's live offers. Withdrawal follows DEC-14. An expiry job (`EXPIRY_SWEEP_SECONDS`) and every state-changing write apply passed deadlines. See [Phase 4 verification](acceptance.md#phase-4-verification).
+
 Check pharmacy eligibility, request state, and duration, including 30 minutes. Record response and expiration timestamps from the server clock and prevent duplicates. Move Pending to Responded on the first valid response. Provide a list of active responses for the pharmacy. Resolve withdrawal storage and last-offer behavior under DEC-14, then test T13 and T14.
 
 **Acceptance criteria** One request has two independent responses. The shorter response expires on time and the other remains valid under the agreed policy.
@@ -91,6 +93,8 @@ Check pharmacy eligibility, request state, and duration, including 30 minutes. R
 **Reference** FR-07, FR-14, UC-08
 
 ### BE-09 · Rank responses and authorize contact details
+
+> **Status:** Implemented. `GET /api/responses/request/{id}` and the request detail rank by distance, then rating, then earliest response. Contact details reach only the request's owner and admins. Another patient receives 404 and a pharmacy 403.
 
 Return pharmacy name, distance, rating, hours, and reservation time. Sort shortest distance first, then highest rating, then earliest response. Expose contact details to the patient only for pharmacies that responded to their request and enforce this across read endpoints.
 
@@ -100,6 +104,8 @@ Return pharmacy name, distance, rating, hours, and reservation time. Sort shorte
 
 ### BE-10 · Implement reservation, completion, cancellation, and expiration
 
+> **Status:** Implemented and verified locally. Selection, completion, cancellation, responses and expiry lock the request row and settle passed deadlines in the same transaction. Selection keeps the offer's deadline. Completion fails with `RESERVATION_EXPIRED` from the deadline instant, before the job runs. Cancellation stores the optional reason. `expired_at` records expiry. Racing selections produce one winner and racing completion and cancellation produce one terminal state.
+
 Implement selection of a valid response and transition to Reserved under the agreed rule. Implement completion, cancellation, and expiration. Store the selected pharmacy and completion timestamp. Use a transaction to handle concurrent selection, cancellation, and expiration, and validate availability at write time between expiration checks.
 
 **Acceptance criteria** One request completes with exactly one selected pharmacy and a completion timestamp, another is cancelled, and a third expires under the agreed policy. Concurrent completion and cancellation produce a consistent final state.
@@ -107,6 +113,8 @@ Implement selection of a valid response and transition to Reserved under the agr
 **Reference** FR-10, FR-11, FR-14, BRD §8, SRS §4
 
 ### BE-11 · Accept ratings and return pharmacy reviews
+
+> **Status:** Implemented. `POST /api/reviews` accepts 1–5 stars and an optional comment from the owner of a COMPLETED request for its selected pharmacy and recomputes the average in the same transaction. A repeat returns the stored review with 200. `GET /api/reviews/pharmacy/{id}` pages reviews with the average and count. The author ID is shown only to the author and admins.
 
 Implement POST for ratings and GET for pharmacy reviews. Tie a review to the completed request’s owner and selected pharmacy. Validate 1–5 stars and allow an optional comment. Update the average and handle repeat submissions.
 
