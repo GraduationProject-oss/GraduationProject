@@ -3,7 +3,9 @@
     "purpose": "Mock responses for FL-01 (app setup and data models). One sample per model the app needs, plus all six request states.",
     "used_by": "FL-01, FL-05, FL-06, FL-07, FL-08, FL-09, FL-10",
     "how_to_use": "Keep these behind the same interface as the network client so the app can run offline. Switch the source through configuration, never through screen code.",
-    "not_real": "Sample identifiers, names, and coordinates."
+    "not_real": "Sample identifiers, names, and coordinates.",
+    "asOf": "2026-01-14T09:30:00Z",
+    "clockScope": "PENDING and RESPONDED use the shared Web clock. Other states and review are independent examples."
   },
 
   "authSession": {
@@ -63,17 +65,17 @@
 
   "requestStates": {
     "PENDING": {
-      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
-      "drugName": "Augmentin 1g",
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab",
+      "drugName": "Concor 5mg",
       "status": "PENDING",
-      "createdAt": "2026-01-14T09:12:00Z",
+      "createdAt": "2026-01-14T09:05:00Z",
       "responseCount": 0,
       "activeResponseCount": 0,
       "selectedPharmacyName": null,
       "expiresAt": null
     },
     "RESPONDED": {
-      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       "drugName": "Augmentin 1g",
       "status": "RESPONDED",
       "createdAt": "2026-01-14T09:12:00Z",
@@ -88,7 +90,7 @@
       "status": "RESERVED",
       "createdAt": "2026-01-14T09:12:00Z",
       "responseCount": 2,
-      "activeResponseCount": 1,
+      "activeResponseCount": 0,
       "selectedPharmacyName": "صيدلية النور",
       "expiresAt": "2026-01-14T09:48:00Z"
     },
@@ -110,7 +112,7 @@
       "responseCount": 1,
       "activeResponseCount": 0,
       "selectedPharmacyName": null,
-      "expiresAt": "2026-01-14T07:30:00Z"
+      "expiresAt": null
     },
     "CANCELLED": {
       "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6",
@@ -125,7 +127,7 @@
   },
 
   "requestDetailWithResponses": {
-    "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+    "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     "drugName": "Augmentin 1g",
     "originalDrugName": "Augmentin",
     "status": "RESPONDED",
@@ -142,7 +144,7 @@
     "responses": [
       {
         "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
-        "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         "pharmacyId": "11111111-1111-4111-8111-111111111111",
         "pharmacy": {
           "id": "11111111-1111-4111-8111-111111111111",
@@ -156,7 +158,7 @@
           "phone": "+201000000101",
           "whatsapp": "+201000000101",
           "isOpenNow": true,
-          "todayHours": { "dayOfWeek": 0, "openingTime": "09:00", "closingTime": "23:00", "isClosed": false }
+          "todayHours": { "dayOfWeek": 3, "openingTime": "09:00", "closingTime": "23:00", "isClosed": false }
         },
         "reservationMinutes": 30,
         "respondedAt": "2026-01-14T09:18:00Z",
@@ -166,7 +168,7 @@
       },
       {
         "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
-        "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+        "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         "pharmacyId": "22222222-2222-4222-8222-222222222222",
         "pharmacy": {
           "id": "22222222-2222-4222-8222-222222222222",
@@ -180,12 +182,12 @@
           "phone": "+201000000102",
           "whatsapp": "+201000000102",
           "isOpenNow": true,
-          "todayHours": { "dayOfWeek": 0, "openingTime": "10:00", "closingTime": "22:00", "isClosed": false }
+          "todayHours": { "dayOfWeek": 3, "openingTime": "10:00", "closingTime": "22:00", "isClosed": false }
         },
         "reservationMinutes": 120,
         "respondedAt": "2026-01-14T09:24:00Z",
         "expiresAt": "2026-01-14T11:24:00Z",
-        "status": "EXPIRED",
+        "status": "ACTIVE",
         "isSelected": false
       }
     ]

@@ -320,8 +320,8 @@ export interface paths {
         };
         /**
          * Search the medication dictionary
-         * @description Type-ahead search over `DRUG_DICTIONARY`. Called on every keystroke by FL-05, so it must stay
-         *     under one second (BRD §11). `q` shorter than two characters returns an empty list.
+         * @description Type-ahead search over `DRUG_DICTIONARY`. FL-05 clears suggestions locally until there are at least two
+         *     characters. Search must stay under one second (BRD §11).
          */
         get: {
             parameters: {
@@ -347,7 +347,7 @@ export interface paths {
                          * @example {
                          *       "data": [
                          *         {
-                         *           "drugId": "8d1f...",
+                         *           "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
                          *           "displayName": "Panadol Extra",
                          *           "normalizedName": "panadol extra",
                          *           "score": 0.98
@@ -417,7 +417,7 @@ export interface paths {
                          *       "input": "Panadol Exrta",
                          *       "suggestions": [
                          *         {
-                         *           "drugId": "8d1f...",
+                         *           "drugId": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
                          *           "displayName": "Panadol Extra",
                          *           "normalizedName": "panadol extra",
                          *           "score": 0.94
@@ -429,6 +429,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["Unauthorized"];
+                422: components["responses"]["ValidationError"];
                 /** @description The correction service is unavailable. The client keeps manual entry available. */
                 503: {
                     headers: {
@@ -587,10 +588,10 @@ export interface paths {
         put?: never;
         /**
          * Create a medication request
-         * @description The patient submits the confirmed medication name, the submission location, and optionally an
+         * @description The patient submits one confirmed medication name, the submission location, and optionally an
          *     image reference returned by `POST /api/ocr`. The request is created in `PENDING` and
          *     distributed to eligible pharmacies (BE-06, BE-07). A retry with the same `Idempotency-Key`
-         *     returns the existing request with 200 instead of creating a second one.
+         *     returns the same patient’s existing request with 200. A key never grants access to another patient’s request.
          */
         post: {
             parameters: {
@@ -864,7 +865,7 @@ export interface paths {
         };
         /**
          * List my active responses
-         * @description The signed-in pharmacy's own responses, active first, with the request each one answers (WEB-07 "manage active responses").
+         * @description The pharmacy sees its own responses, active first. Use requestId to read the corresponding inbox item (WEB-07).
          */
         get: {
             parameters: {
@@ -897,8 +898,8 @@ export interface paths {
         /**
          * Respond that the medication is available
          * @description A pharmacy submits availability with a reservation duration. The first valid response moves the
-         *     request to `RESPONDED` (T2). A repeat submission by the same pharmacy for the same request
-         *     returns the existing response with 200; a different duration returns 409.
+         *     request to `RESPONDED` (T2). Other eligible pharmacies may respond while it remains `RESPONDED` (T13).
+         *     Repeating the same duration returns the existing response with 200. A different duration returns 409.
          */
         post: {
             parameters: {
@@ -915,7 +916,7 @@ export interface paths {
                         /** Format: uuid */
                         requestId: string;
                         /**
-                         * @description The five durations offered in the dashboard. Integer minutes, not hours (DEC-05).
+                         * @description The five durations offered in the dashboard in integer minutes (DEC-05).
                          * @enum {integer}
                          */
                         reservationMinutes: 30 | 60 | 120 | 240 | 1440;
@@ -1037,7 +1038,7 @@ export interface paths {
         post?: never;
         /**
          * Withdraw a response
-         * @description The pharmacy withdraws an active offer that has not been selected.
+         * @description The pharmacy withdraws its own active offer before selection. Persistence and last-offer behavior are pending DEC-14.
          */
         delete: {
             parameters: {
@@ -2142,7 +2143,7 @@ export interface components {
                  * @enum {string}
                  */
                 code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "TOKEN_EXPIRED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "DUPLICATE_IDENTIFIER" | "ACCOUNT_SUSPENDED" | "NOT_ELIGIBLE" | "REQUEST_CLOSED" | "REQUEST_NOT_COMPLETED" | "INVALID_STATE" | "RESPONSE_EXPIRED" | "RESERVATION_EXPIRED" | "DUPLICATE_RESPONSE" | "FILE_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "AI_UNAVAILABLE" | "RATE_LIMITED" | "INTERNAL_ERROR";
-                /** @description Human-readable */
+                /** @description Human-readable, safe to log, localizable by the client. */
                 message: string;
                 /** @description Correlates with server logs. */
                 requestId: string;
@@ -2256,7 +2257,7 @@ export interface components {
             suggestions: components["schemas"]["DrugSuggestion"][];
         };
         OcrResult: {
-            /** @description Raw extracted text */
+            /** @description Raw extracted text, empty when nothing could be read. */
             text: string;
             suggestions: components["schemas"]["DrugSuggestion"][];
             /** @description Restricted Cloudinary reference to attach to the request. */
@@ -2267,9 +2268,9 @@ export interface components {
             latencyMs?: number;
         };
         CreateRequest: {
-            /** @description The name the patient confirmed */
+            /** @description The name the patient confirmed, after any correction. */
             drugName: string;
-            /** @description What was typed or read from the image */
+            /** @description What was typed or read from the image, kept for review (AI-07). */
             originalDrugName?: string | null;
             /** @description Submission location. Kept even if the profile changes later (BE-06). */
             location: {
@@ -2304,7 +2305,7 @@ export interface components {
             status?: components["schemas"]["RequestStatus"];
             /** Format: date-time */
             createdAt?: string;
-            /** @description Total responses received */
+            /** @description Total responses received, including expired ones. */
             responseCount?: number;
             /** @description Offers that can still be selected. */
             activeResponseCount?: number;
@@ -2329,7 +2330,7 @@ export interface components {
             /** @description Ranked by distance, then rating, then earliest response (BE-09). */
             responses?: components["schemas"]["PharmacyResponse"][];
             /** @description Present once the request is completed and rated. */
-            review?: components["schemas"]["Review"] | null;
+            review?: components["schemas"]["Review"] | (never | null);
         };
         PharmacySummary: {
             /** Format: uuid */
@@ -2364,7 +2365,7 @@ export interface components {
             respondedAt: string;
             /**
              * Format: date-time
-             * @description Server-computed. Clients count down from this
+             * @description Server deadline calculated from respondedAt plus reservationMinutes. Selection preserves this deadline (DEC-05).
              */
             expiresAt: string;
             /** @enum {string} */
@@ -2379,14 +2380,14 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
             distanceMeters?: number;
-            /** @description Coarse area for context */
+            /** @description Coarse area for context, never the patient's contact details. */
             patientArea?: string | null;
             hasImage?: boolean;
             /** @description This pharmacy's own response, when it already submitted one. */
-            myResponse?: components["schemas"]["PharmacyResponse"] | null;
+            myResponse?: components["schemas"]["PharmacyResponse"] | (never | null);
         };
         InboxItemDetail: components["schemas"]["InboxItem"] & {
-            /** @description Restricted reference */
+            /** @description Restricted reference, available to the eligible pharmacy only. */
             imageUrl?: string | null;
             originalDrugName?: string | null;
             /**
@@ -2530,7 +2531,7 @@ export interface components {
                 longitude?: number;
             };
             /**
-             * @description Radius used to pick eligible pharmacies (README, product decisions).
+             * @description Radius from the submission point to eligible pharmacies (DEC-11).
              * @example 5000
              */
             distributionRadiusMeters?: number;

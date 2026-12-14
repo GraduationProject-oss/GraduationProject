@@ -1,5 +1,7 @@
 # Pharma Finder — شاشات التصميم
 
+> الصور دي مرجع للتصميم. راجع [حالة التنفيذ](../README.md) و[الفروق بين الشاشات والـ API](../delivery-plan/decisions.md#design-and-api-differences) قبل ربط أي زر. تقدر تفتح [النموذج التفاعلي](../design/html/index.html) محليًا.
+
 صور كل شاشات المشروع (الويب 1440×1024 · تطبيق الموبايل 390×844 بدقة مضاعفة).
 الألوان: Primary `#123B50` · Secondary `#159A91` · Background `#EAF4F4`.
 

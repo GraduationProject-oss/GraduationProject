@@ -2,6 +2,10 @@
 
 ## Version 1.0
 
+> **Implementation guide · 14 December 2026.** This file combines the business requirements (BRD), software requirements (SRS) and original technical design (TD). Each restarts its section numbering. Use the [delivery plan](README.md) for the five team phases, [OpenAPI](openapi.yaml) for message formats, the [ERD](erd.md) for storage and the [state machine](state-machine.md) for transitions. See the [decision log](decisions.md) for proposals and the [acceptance tests](acceptance.md) for verification.
+>
+> Release 1 covers Sohag. The three business roadmap stages are separate from the five delivery phases. The patient app uses Flutter in the delivery plan. The original React Native and Expo notes below are historical.
+
 ### Project Name
 
 Pharma Finder
@@ -175,66 +179,38 @@ Permissions:
 
 ## FR-01 User Registration
 
-Patient can register using:
-
-* Email
-* Phone Number
-* Google Login
-
-Validation:
-
-* Unique email
-* Unique phone
+A patient registers with an email address or phone number and a password, or signs up through Google. Check the supplied email and phone for duplicates after normalization. See [DEC-13](decisions.md) for cross-role identity handling.
 
 ---
 
 ## FR-02 User Login
 
-Authentication methods:
+Patients can sign in using any of the following methods.
 
 * Email + Password
 * Phone + Password
 * Google Login
 
+Pharmacies use credentials issued by an admin. Administrators use their assigned accounts. Enforce active status and role on protected operations.
+
 ---
 
 ## FR-03 Create Medication Request
 
-Patient enters:
+Submit one confirmed name per request. A typed request works without an image or AI. Confirm a location before submission and keep that point even after a profile edit. A retry with the same patient and idempotency key returns the existing request.
 
-* Medication Name
-
-Optional:
-
-* Prescription Image
-
-System stores:
-
-* User Location
-* Request Timestamp
-
-Status:
-
-Pending
+Store the submission coordinates and server timestamp. The initial state is PENDING.
 
 ---
 
 ## FR-04 OCR Processing
 
-Input:
+1. The patient uploads an optional prescription image.
+2. OCR returns extracted text and name correction suggests candidates.
+3. The patient reviews and edits one medication name.
+4. The patient confirms the request separately under FR-03.
 
-Prescription Image
-
-Output:
-
-Extracted Text
-
-Flow:
-
-Image Upload
-→ OCR Processing
-→ Extract Text
-→ Send to Drug Correction
+If several names are detected, the patient chooses one. Unclear text or a service failure leaves manual entry available. See [DEC-04](decisions.md) for image handling.
 
 ---
 
@@ -246,7 +222,7 @@ Misspelled Drug Name
 
 Output:
 
-Suggested Correct Name
+Zero or more candidate names. Preserve the original spelling and let the patient edit or reject a suggestion.
 
 Example:
 
@@ -257,7 +233,7 @@ Panadol Exrta
 
 ## FR-06 Request Distribution
 
-System broadcasts request to pharmacies.
+Distribute one inbox item per eligible pharmacy using the request location. The pharmacy must be active and within the agreed area and radius. See [DEC-11](decisions.md) for the proposed proximity and opening-hours rules.
 
 Notification Channels:
 
@@ -268,21 +244,7 @@ Notification Channels:
 
 ## FR-07 Pharmacy Response
 
-Pharmacy can:
-
-Respond Available
-
-Fields:
-
-* Reservation Duration
-
-Examples:
-
-* 30 Minutes
-* 1 Hour
-* 2 Hours
-* 4 Hours
-* 24 Hours
+An eligible pharmacy that has the medication can respond once per request. Send `reservationMinutes` as 30, 60, 120, 240 or 1440 (30 minutes, 1, 2, 4 or 24 hours). The server starts the timer when it accepts the response.
 
 ---
 
@@ -298,9 +260,11 @@ Patient sees:
 
 Sorting:
 
-1. Distance
-2. Rating
-3. Response Time
+1. Shortest distance
+2. Highest rating for equal distances
+3. Earliest response for equal distances and ratings
+
+The owner may select one valid response. The server records its ID and pharmacy, changes the request to RESERVED and retains the original deadline.
 
 ---
 
@@ -311,15 +275,13 @@ Patient may contact through:
 * WhatsApp
 * Phone Call
 
-Only after pharmacy responds.
+Only the owner of the request can use the responding pharmacy’s contact details for this flow. Calling or opening WhatsApp leaves the request state unchanged.
 
 ---
 
 ## FR-10 Request Completion
 
-Patient marks request as:
-
-Completed
+After pickup, the patient can mark their own RESERVED request as COMPLETED before its deadline.
 
 System stores:
 
@@ -330,25 +292,13 @@ System stores:
 
 ## FR-11 Request Cancellation
 
-Patient can cancel request.
-
-Status:
-
-Cancelled
+The patient can cancel their own PENDING, RESPONDED or RESERVED request. Record the cancellation time and change the state to CANCELLED. A terminal request cannot be reopened.
 
 ---
 
 ## FR-12 Pharmacy Rating
 
-Allowed only after:
-
-Completed Request
-
-Rating Range:
-
-1–5 Stars
-
-Optional Comment
+After completion, the patient who owns the request may rate the selected pharmacy with 1–5 stars and an optional comment. A repeat submission returns the existing review and leaves the average unchanged.
 
 ---
 
@@ -359,49 +309,33 @@ Fields:
 * Name
 * Address
 * Phone
-* WhatsApp
+* WhatsApp (optional)
 * Location
 * Working Hours
+
+Save seven distinct weekdays in local time. A closed day needs no hours. Each open day needs both an opening and a closing time.
 
 ---
 
 ## FR-14 Reservation Expiration
 
-Reservation automatically expires after selected duration.
-
-Status:
-
-Expired
+Each offer expires independently at its own deadline. The selected reservation expires at the selected offer’s deadline. An expired offer cannot be selected. When the reservation expires, set the request to EXPIRED.
 
 ---
 
 # 8. Request Lifecycle
 
-Pending
+| Current state | Action | Next state |
+|---|---|---|
+| PENDING | First eligible pharmacy responds | RESPONDED |
+| RESPONDED | Another pharmacy responds or one offer expires while another remains valid | RESPONDED |
+| RESPONDED | Patient selects a valid response | RESERVED |
+| RESERVED | Patient confirms pickup before the deadline | COMPLETED |
+| PENDING, RESPONDED or RESERVED | Patient cancels | CANCELLED |
+| RESERVED | Selected offer reaches its deadline | EXPIRED |
+| PENDING or RESPONDED | No-response timeout or last-offer expiry, subject to DEC-07 and DEC-08 | EXPIRED |
 
-↓
-
-Responded
-
-↓
-
-Reserved
-
-↓
-
-Completed
-
-OR
-
-↓
-
-Expired
-
-OR
-
-↓
-
-Cancelled
+See the [transition rules](state-machine.md) for concurrency, retries and withdrawal. Rating a completed request does not change its status.
 
 ---
 
@@ -485,7 +419,7 @@ Techniques:
 
 Output:
 
-Correct Drug Name
+Candidate names for patient review. An empty list leaves manual entry available.
 
 ---
 
@@ -560,8 +494,8 @@ DrugDictionary
 
 ## Mobile
 
-* React Native
-* Expo
+* Flutter and Dart for the patient app in the [current delivery plan](FL.md)
+* Original proposal retained for reference only — React Native and Expo
 
 ---
 
@@ -661,6 +595,9 @@ Phase 3
 * Active Pharmacies
 * User Satisfaction
 * Monthly Active Users
+
+---
+
 # SRS - Software Requirements Specification
 
 ## Pharma Finder v1.0
@@ -687,28 +624,24 @@ Microservice Ready Modular Architecture
 
 # 2. High Level Architecture
 
-Frontend (Next.js)
+```mermaid
+flowchart LR
+    Mobile[Patient Flutter app] --> API[Express API]
+    Web[Pharmacy and admin web] --> API
+    API --> DB[(PostgreSQL via Prisma)]
+    API --> AI[FastAPI for OCR and correction]
+    API --> Storage[Restricted image storage]
+    API --> Push[FCM]
+    API --> Mail[Email]
+```
 
-↓
-
-Backend API (Node.js + Express)
-
-↓
-
-PostgreSQL Database
-
-↓
-
-AI Service (Python + FastAPI)
-
-↓
-
-OCR Model
-Drug Correction Model
+The diagram describes the target architecture. The API owns authorization, distribution and state changes. The mobile app submits a confirmed name through the API even when AI is unavailable.
 
 ---
 
 # 3. Database Design
+
+> **Historical schema.** Use the [current ERD](erd.md) for database work, including weekly schedules, response selection and submission coordinates.
 
 ## Users Table
 
@@ -872,10 +805,10 @@ Patient
 
 Flow:
 
-* Enter Drug Name
-* Submit Request
-* Save Request
-* Notify Pharmacies
+* Enter or review one medication name and confirm the submission pin.
+* Submit once and reuse the same key if a network retry is needed.
+* The system saves the PENDING request and notifies eligible pharmacies. The patient opens the request by ID.
+* Cancel while permitted under FR-11 or continue to UC-04 once offers arrive.
 
 ---
 
@@ -889,7 +822,8 @@ Flow:
 * Upload Image
 * OCR Processing
 * Extract Text
-* Suggest Drug
+* Suggest names and show the extracted text.
+* Confirm one name or switch to manual entry, then continue to UC-02.
 
 ---
 
@@ -902,7 +836,8 @@ Flow:
 
 * Open Request
 * View Available Pharmacies
-* Sort By Distance
+* Sort using FR-08 and show remaining time for each response.
+* Select a valid response to reserve it or refresh when the server rejects an expired offer.
 
 ---
 
@@ -913,9 +848,9 @@ Patient
 
 Flow:
 
-* Select Pharmacy
-* Open WhatsApp
-* Contact Pharmacy
+* Choose a responding pharmacy to contact.
+* Open WhatsApp or call the pharmacy. Offer the phone fallback if WhatsApp is unavailable.
+* Keep reservation selection separate from contact.
 
 ---
 
@@ -926,8 +861,8 @@ Patient
 
 Flow:
 
-* Complete Request
-* Submit Rating
+* Confirm pickup from the selected pharmacy before the reservation expires.
+* Once COMPLETED, submit one rating of 1–5 stars with an optional comment.
 
 ---
 
@@ -995,7 +930,8 @@ Admin
 Flow:
 
 * Open Dashboard
-* View Metrics
+* View metrics for a chosen period and inspect matching requests.
+* Export the same period as CSV under the permissions in [DEC-06](decisions.md).
 
 ---
 
@@ -1013,6 +949,8 @@ Flow:
 ---
 
 # 9. API Design
+
+> **Historical endpoint subset.** Use the [current API contract](openapi.yaml). In particular, reservation requires `POST /api/requests/{requestId}/select` with `responseId`. Completion and cancellation are distinct operations.
 
 ## Authentication
 
@@ -1124,7 +1062,7 @@ Input:
 Extracted Text
 
 Output:
-Correct Drug Name
+Candidate medication names for patient review
 
 ---
 
@@ -1164,9 +1102,14 @@ PostgreSQL Cloud
 
 Storage:
 Cloudinary
+
+---
+
 # Pharma Finder - ERD & Technical Design v1.0
 
 # 1. Entity Relationship Diagram (ERD)
+
+> **Historical design.** The [canonical ERD](erd.md) supersedes TD §§1–2. The original diagram and table lists are retained for reference.
 
 ```mermaid
 erDiagram
@@ -1476,6 +1419,8 @@ created_at TIMESTAMP
 
 # 3. API Contract
 
+> **Historical examples.** Use [OpenAPI](openapi.yaml) and its [fixtures](fixtures/) when building clients. Replace `reservationHours` with `reservationMinutes`, supply a confirmed location on creation and read `accessToken` and `refreshToken` from the session.
+
 AUTH
 
 POST /api/auth/register
@@ -1718,6 +1663,8 @@ src
 ---
 
 # 6. Mobile Structure
+
+> **Historical React Native outline.** Follow [FL-01](FL.md) for Flutter navigation, models and data sources.
 
 src
 

@@ -2,7 +2,7 @@
 
 The proposed web scope is the pharmacy and admin dashboards, built with Next.js, TypeScript, Tailwind CSS, and Shadcn UI. One of the two web developers can start with the pharmacy experience while the other starts with administration. Both use shared components and an API client.
 
-[Shared delivery plan and product decisions](README.md)
+[Delivery plan](README.md) · [Local Web setup](../web/README.md) · [Design gaps](decisions.md#design-and-api-differences) · [Acceptance tests](acceptance.md)
 
 ## Phase 1 — User Journeys and Integration Contracts
 
@@ -56,7 +56,7 @@ Display the eligible pharmacy’s inbox and request details. Handle Web Push per
 
 ### WEB-06 · Monitor requests from the admin dashboard
 
-Connect the Drug Requests page to the request list and detail APIs. Show ID, medication, creation time, status, and responses the admin can access. Cover empty results and retrieval failures.
+Connect the Drug Requests page to the request list and detail APIs. Show ID, medication, creation time, status and responses the admin can access. The mock list currently truncates both IDs to `aaaaaaaa`. Make each request distinguishable and expose the full ID in details. Cover empty results and retrieval failures.
 
 **Acceptance criteria** The admin can find the test request and see the same status as the API after a refresh.
 
@@ -66,7 +66,7 @@ Connect the Drug Requests page to the request list and detail APIs. Show ID, med
 
 ### WEB-07 · Submit an availability response and manage active responses
 
-Offer 30 minutes, 1 hour, 2 hours, 4 hours, and 24 hours. Submit the contract’s duration unit and display the server’s expiration time in the active list. Handle repeat clicks and requests that close while the page is open.
+Offer 30 minutes, 1 hour, 2 hours, 4 hours, and 24 hours. Submit the contract’s duration unit and display the server’s expiration time in the active list. Handle repeat clicks and requests that close while the page is open. Under DEC-14, test withdrawal of an active offer and rejection after selection.
 
 **Acceptance criteria** Repeated submission yields one response. After expiration, the response leaves the active list and stays out after a refresh.
 
@@ -84,7 +84,7 @@ Use server state for requests and responses. Update actions after reservation, c
 
 ### WEB-09 · Manage users, pharmacies, and platform activity
 
-Implement user search, suspension, reactivation, and pharmacy status management. Connect the Reviews, Notifications, and Settings pages to the approved actions and data for each permission. Show the result against the affected record.
+Implement user search, suspension, reactivation, and pharmacy status management. Connect the Reviews, Notifications, and Settings pages to the approved actions and data for each permission. Show the result against the affected record. Follow DEC-06 for admin permissions and DEC-16 for unsupported design actions.
 
 **Acceptance criteria** An admin can find, suspend, and reactivate a user and verify that a pharmacy’s status matches its eligibility to receive requests.
 
@@ -92,7 +92,7 @@ Implement user search, suspension, reactivation, and pharmacy status management.
 
 ### WEB-10 · Show analytics and generate reports
 
-Connect user, pharmacy, request, drug, and performance views to the shared metrics definitions. Show reporting periods, units, and missing data. Provide reports in the approved format.
+Connect user, pharmacy, request, drug, and performance views to the shared metrics definitions. Show reporting periods, units, and missing data. Pass the required `from` and `to` timestamps to both endpoints and handle `text/csv` separately from JSON. Check the [worked example](acceptance.md#3-verify-metrics-by-hand).
 
 **Acceptance criteria** Dashboard and report values for the same period match Backend’s reference sample, including a period with no requests.
 

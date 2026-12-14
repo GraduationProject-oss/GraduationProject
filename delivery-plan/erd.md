@@ -1,23 +1,25 @@
 # Data Model (Canonical ERD)
 
-This is the single database model for release 1. It replaces the two older versions that still appear in `Pharma Finder.md`: the mermaid ERD in TD §1 and the field lists in SRS §3. Both are kept for history and marked superseded there; this file is what migrations are written against (BE-02).
+The diagram follows the [Prisma schema](../backend/prisma/schema.prisma) and [migrations](../backend/prisma/migrations/). It supersedes SRS §3 and Technical Design §§1–2 in the [original design](Pharma%20Finder.md). Use the [decision log](decisions.md) for pending schema work.
 
-PostgreSQL, UUID primary keys, `created_at` / `updated_at` on every mutable table, soft delete through `is_active` where the table has one.
+PostgreSQL uses UUID primary keys. Timestamps and activation flags are shown per table. Device ownership is a logical association through `owner_type` and `owner_id`. Each token belongs to one user, pharmacy or admin.
 
 ```mermaid
 erDiagram
     USERS ||--o{ DRUG_REQUESTS : submits
     USERS ||--o{ REVIEWS : writes
-    USERS ||--o{ DEVICE_TOKENS : registers
-    PHARMACIES ||--o{ DRUG_REQUESTS : selected_for
+    USERS o|..o{ DEVICE_TOKENS : registers
+    ADMIN_USERS o|..o{ DEVICE_TOKENS : registers
+    PHARMACIES o|--o{ DRUG_REQUESTS : selected_for
     PHARMACIES ||--o{ PHARMACY_RESPONSES : sends
     PHARMACIES ||--o{ PHARMACY_SCHEDULE : has
     PHARMACIES ||--o{ REVIEWS : receives
-    PHARMACIES ||--o{ DEVICE_TOKENS : registers
+    PHARMACIES o|..o{ DEVICE_TOKENS : registers
     DRUG_REQUESTS ||--o{ PHARMACY_RESPONSES : receives
     DRUG_REQUESTS ||--o| REVIEWS : has
-    DRUG_REQUESTS ||--o{ NOTIFICATIONS : about
-    DRUG_DICTIONARY ||--o{ DRUG_REQUESTS : matches
+    PHARMACY_RESPONSES o|--o| DRUG_REQUESTS : selected_by
+    DRUG_REQUESTS o|--o{ NOTIFICATIONS : about
+    DRUG_DICTIONARY o|--o{ DRUG_REQUESTS : matches
 
     USERS {
         UUID id PK
@@ -40,7 +42,8 @@ erDiagram
         VARCHAR name "255"
         VARCHAR email UK "255"
         VARCHAR phone UK "20"
-        VARCHAR whatsapp "20"
+        VARCHAR whatsapp "20 nullable"
+        TEXT password_hash
         TEXT address
         DECIMAL latitude "10,8"
         DECIMAL longitude "11,8"
@@ -70,8 +73,11 @@ erDiagram
         DECIMAL request_longitude "11,8 submission location"
         VARCHAR image_url "512 nullable Cloudinary reference"
         VARCHAR image_public_id "255 nullable for deletion and retention"
+        UUID dictionary_id FK "nullable"
+        VARCHAR idempotency_key UK "100 nullable"
+        TIMESTAMP first_response_at "nullable"
         UUID selected_pharmacy_id FK "nullable"
-        UUID selected_response_id FK "nullable"
+        UUID selected_response_id FK, UK "nullable"
         TIMESTAMP created_at
         TIMESTAMP updated_at
         TIMESTAMP completed_at "nullable"
@@ -175,7 +181,7 @@ Every change below comes from a task in the plan, not from a new product idea.
 
 ### Added during BE-02 implementation
 
-These columns are in `backend/prisma/schema.prisma` but not in the diagram above. Each fills a gap a task requires.
+The diagram includes the following additions from BE-02. The migrations also define database checks for rating, allowed minutes, weekly hours and patient identifiers.
 
 | Change | Why | Source |
 |---|---|---|
@@ -191,7 +197,7 @@ These columns are in `backend/prisma/schema.prisma` but not in the diagram above
 - `REVIEWS` is unique on `request_id`: one review per completed request.
 - `PHARMACY_SCHEDULE` is unique on `(pharmacy_id, day_of_week)`.
 - `DEVICE_TOKENS.token` is unique; a re-registered token updates the existing row instead of adding one.
-- `NOTIFICATIONS (recipient_type, recipient_id, request_id, channel)` is unique, so a retry cannot create a second inbox entry.
+- For a non-null request ID, `NOTIFICATIONS (recipient_type, recipient_id, request_id, channel)` prevents duplicate delivery records per channel. Group by recipient and request for the inbox so Push and email share one row.
 
 ## Field conventions
 
@@ -200,7 +206,19 @@ These columns are in `backend/prisma/schema.prisma` but not in the diagram above
 - **Distance** is not stored on a request; it is computed per pharmacy at distribution and response time and returned in meters.
 - **Money** does not appear in release 1: there are no payments, subscriptions, or delivery fees in scope.
 - **Ratings** are an integer 1–5 in `REVIEWS`; `PHARMACIES.rating` is the cached average the dashboards read, recalculated on each accepted review.
-- **Health data**: prescription images are the only health data stored. Access and retention rules are an open decision (DEC-04); until it is decided, `image_url` must not be public and images must not be served without an authenticated request.
+- **Sensitive data** includes prescription images, typed and confirmed medication names, location and contact details. Follow [DEC-04](decisions.md) for access and retention.
+- **Medication name mapping** stores the original input in `drug_name` (fall back to the confirmed name) and the confirmed correction in `corrected_drug_name` when present. Return `corrected_drug_name ?? drug_name` as API `drugName`. Keep raw OCR text out of the name fields.
+- **Settings** use kilometers in the seed. Convert `distribution.radius_km` to API `distributionRadiusMeters`. Keep service area and pharmacy proximity separate.
+
+## Schema work before integration
+
+| Task | Verify before closing |
+|---|---|
+| BE-03 | Resolve cross-role identifiers and session revocation (DEC-13). Per-table uniqueness does not resolve a login shared by two roles. |
+| BE-04 | Resolve optional onboarding fields (DEC-12). Only a complete, eligible pharmacy may receive requests. |
+| BE-06 | Scope idempotency to the patient. The current key is globally unique. Derive a scoped key or migrate to a composite constraint and test two patients using the same header. |
+| BE-08, BE-10 | Resolve withdrawal (DEC-14), optional cancellation reasons (DEC-16) and selection history. Verify that the selected response belongs to the request and the selected pharmacy. |
+| BE-12 | The schema has no sign-in history or selection timestamp. Define an activity source and reporting cutoff before promising historical MAU and reservation counts (DEC-15). |
 
 ## Tables deliberately not added
 
@@ -209,4 +227,4 @@ These columns are in `backend/prisma/schema.prisma` but not in the diagram above
 | `INVENTORY`, `STOCK` | Inventory management is out of scope for release 1 (BRD §5) |
 | `PAYMENTS`, `SUBSCRIPTIONS` | Out of scope for release 1 (BRD §5) |
 | `AUDIT_LOG` | Not required by any task in the plan. If an admin action needs a trail, add it with a task and a decision, not silently |
-| `ANALYTICS_EVENTS` | Metrics are computed from `DRUG_REQUESTS`, `PHARMACY_RESPONSES`, and `REVIEWS` timestamps; a separate event table is a later optimization |
+| `ANALYTICS_EVENTS` | Request and response timestamps support basic counts. Decide how to capture missing activity and selection events under DEC-15 |

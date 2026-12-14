@@ -1,0 +1,57 @@
+# Release 1 decision log
+
+Use this log with the [contract](openapi.yaml), [state transitions](state-machine.md) and [data model](erd.md). The lead records the approver, date and linked change when a decision closes. Team names below identify who should resolve each question.
+
+- **Contract** means clients can rely on the documented behavior. Implementation and tests are tracked separately.
+- **Open** means the team still needs to choose a rule. Seed values and proposed tests let teams work in parallel.
+- **Gap** means two artifacts disagree or a required capability is missing. Resolve the mismatch in the affected files before integration.
+
+## Decisions by delivery stage
+
+| ID | Status | Working rule and decision needed | Responsible team and deadline |
+|---|---|---|---|
+| DEC-01 | Open | Use Arabic RTL, `ar-EG`, local opening hours in `Africa/Cairo`, and UTC timestamps on the wire. Agree on Arabic spelling variants, phone normalization and overnight schedules. | UX, AI, Backend and both clients before UX-02 and BE-04 |
+| DEC-02 | Open | Choose a permitted, versioned medication dictionary and a held-out sample. Agree how to score spelling variants, strengths, unknown names and ambiguous OCR before tuning. The five seed names are demo data. | AI and lead before AI-02/03 |
+| DEC-03 | Open | Assign owners for the integration URL, Google clients by platform, Maps, FCM, SMTP, database, image storage and AI service. Share configuration privately. The example hostname in OpenAPI is a placeholder. | Lead and service owners before each live integration, starting at BE-03 |
+| DEC-04 | Open | Define who may see an image, how uploads are tied to a patient, how long unused and attached images remain, and how deletion is verified. Use synthetic images for tests. Proposal below. | Lead, Backend, AI and Flutter before BE-05 |
+| DEC-05 | Contract | Send `reservationMinutes` as 30, 60, 120, 240 or 1440. A response starts its own timer. Selecting it keeps the same deadline. | Backend, Web and Flutter at BE-08 |
+| DEC-06 | Open | Follow the per-operation admin roles below for mocks. Confirm support access to exports, notifications and sensitive detail fields. | Lead, Backend and Web before BE-04 |
+| DEC-07 | Open | The seed uses 1,440 minutes without a response. A null timeout disables automatic expiry of pending requests. Confirm the production value and whether edits apply to existing requests. | Lead and Backend before BE-07 |
+| DEC-08 | Open | Proposed closure occurs when the last selectable offer expires. Decide whether a new pharmacy may respond after that instant. | Lead and Backend before BE-08 |
+| DEC-09 | Contract | Patients may cancel their own PENDING, RESPONDED or RESERVED request. Confirm any proposed change with the lead and update the contract first. | Backend and clients at BE-10 |
+| DEC-10 | Open | Proposed behavior keeps other offers until their original expiry. They become unselectable immediately after selection. Confirm the pharmacy history display. | UX, Backend and Web before WEB-08 |
+| DEC-11 | Open | Use a confirmed map pin if permission is denied. The seed models a 25 km service area and a separate 5 km distribution radius, excluding closed pharmacies. Confirm the actual Sohag boundary, distance formula and closed-day policy. | Lead, UX, Flutter and Backend before FL-07/BE-07 |
+| DEC-12 | Gap | The API accepts a new pharmacy with only name, email and phone. Prisma requires address and both coordinates. Prefer a migration for an incomplete profile and exclude it from distribution until complete. Alternatively require all fields at creation in API and UX. Never insert a dummy pin. | Backend, UX and Web before BE-04 |
+| DEC-13 | Gap | Login infers role from an identifier but uniqueness currently applies per table. Agree how to prevent ambiguous logins across roles. Specify session storage, refresh rotation, logout revocation and suspension of issued sessions. | Backend, Web and Flutter before BE-03 |
+| DEC-14 | Gap | The API permits withdrawal of an unselected active response. Storage has no withdrawn state. Decide how to preserve history, whether a replacement is allowed and what happens to the last offer. See T14. | Lead, Backend, Web and Flutter before BE-08 |
+| DEC-15 | Open | Agree on reporting cutoff, activity source, unavailable-drug window, latency statistic, load and uptime window. Record how selection and activity are measured before collecting data. | Lead, Testing and Backend before BE-03 for activity and BE-10 for selection |
+| DEC-16 | Gap | Resolve design-only actions in the table below. Add contract coverage and acceptance tests for approved actions, or label them as deferred in the design handoff. | UX, lead and feature owners before the relevant screen |
+
+## Admin permissions currently specified by OpenAPI
+
+| Operations | SUPER_ADMIN | ADMIN | SUPPORT |
+|---|---|---|---|
+| Read users, pharmacies, requests, reviews, notification log and settings | Yes | Yes | Yes |
+| Read analytics and download CSV | Yes | Yes | Yes |
+| Create pharmacies, change user or pharmacy status, update settings | Yes | Yes | No |
+
+Check `x-required-admin-roles` on the server for each operation. The common session role is `ADMIN`. The separate `adminRole` distinguishes the three columns. Navigation visibility alone cannot grant permission.
+
+## Prescription handling proposal for DEC-04
+
+1. Keep manual entry independent of upload. Show the patient the extracted text and let them confirm one medication. Never submit a suggestion automatically.
+2. Validate that an attachment belongs to the caller and came from an accepted upload. Reject a substituted URL or another account's reference. Keep image access restricted even when a URL is known.
+3. Show the pharmacy only the inbox fields before opening a request. Apply the same role restrictions on `GET /api/requests/{requestId}` so the generic route cannot reveal extra data. Omit optional image and precise location fields from views without an approved need. Keep medication names, OCR text, image links and coordinates out of notification previews and test logs.
+4. Test successful deletion, an abandoned upload, a failed deletion retry and access after expiry. Record the chosen retention periods and evidence here.
+
+## Design and API differences
+
+Use the [screen catalog](../screens/README.md) and [HTML prototype](../design/html/index.html) as visual references. The following controls need decisions before anyone treats them as live features.
+
+| Screens | Contract coverage and next action |
+|---|---|
+| Web auth 04, mobile 21, admin 03 | Login and credential delivery exist in the contract. First-login password change, recovery codes and resending credentials need flows and endpoints. Resolve alongside DEC-13. |
+| Pharmacy 01, 03 | A response means **available**. There is no negative response payload. Do not send a positive response for “unavailable”. Withdrawal is a separate action under DEC-14. |
+| Pharmacy 04–06, mobile 20 | The inbox, device tokens and admin delivery log cover part of these designs. Define history totals, patient and pharmacy notification feeds, read status and preferences before wiring those controls. |
+| Mobile 14–15 | Cancellation accepts an optional reason but storage lacks a reason field. A review accepts stars and an optional comment. Tags have no contract field. |
+| Admin 09 | Settings expose city, center, distribution radius in meters, pending timeout and timezone. Editable role permissions, duration presets, service boundary and closed-pharmacy policy need separate agreement. |

@@ -1,37 +1,33 @@
 # Phases, Milestones, and Estimates
 
-The five phases are already defined in `delivery-plan/README.md`, with the work in parallel, the handoffs, and the test that closes each phase. This file is the place to put the two things the plan does not have yet: **a date for each milestone** and **an estimate for each phase**.
-
-**The dates are blank on purpose.** Nobody has agreed them. A date invented here would become a commitment the team never made, and the first thing to break when a phase slips. The project lead and the five team leads fill this table in together, then it becomes the board's milestones.
+Use the [delivery plan](README.md) to split work and the [acceptance tests](acceptance.md) to close each milestone. Target dates and estimates remain open until agreed by the team. Status below reflects repository evidence on 14 December 2026. Work on later tasks can start before an earlier milestone passes.
 
 ## Milestone table (to be filled by the project lead)
 
 | Phase | Milestone name | Tasks in this phase | Target date | Estimate | Status |
 |---|---|---|---|---|---|
-| 1 | Contracts and design signed off | UX-01–02, BE-01–02, AI-01–02, WEB-01–02, FL-01–02 | `TODO(team)` | `TODO(team)` | In progress (BE-02 done; WEB-01, WEB-02 started) |
-| 2 | Accounts and profiles working end to end | UX-03–04, BE-03–04, WEB-03–04, FL-03–04, AI-03–04 | `TODO(team)` | `TODO(team)` | Not started |
-| 3 | A request reaches a pharmacy and both channels fire | UX-05–06, FL-05–07, WEB-05–06, BE-05–07, AI-05–06 | `TODO(team)` | `TODO(team)` | Not started |
+| 1 | Contracts and design signed off | UX-01–02, BE-01–02, AI-01–02, WEB-01–02, FL-01–02 | `TODO(team)` | `TODO(team)` | In progress. BE-02 recorded as done. Contract, mock data, designs and Web lists available. Flutter demo outstanding |
+| 2 | Accounts and profiles working end to end | UX-03–04, BE-03–04, WEB-03–04, FL-03–04, AI-03–04 | `TODO(team)` | `TODO(team)` | BE-03 middleware started. Account endpoints pending |
+| 3 | A request reaches a pharmacy and both channels fire | UX-05–06, FL-05–07, WEB-05–06, BE-05–07, BE-12 request reads, AI-05–06 | `TODO(team)` | `TODO(team)` | Not started |
 | 4 | Responses, reservation, completion, cancellation, expiry | UX-07–08, WEB-07–08, FL-08–10, BE-08–11, AI-07 | `TODO(team)` | `TODO(team)` | Not started |
-| 5 | Admin, metrics, and release candidate | UX-09–10, WEB-09–11, BE-12–13, AI-08, FL-11 | `TODO(team)` | `TODO(team)` | Not started |
+| 5 | Admin, metrics, and release candidate | UX-09–10, WEB-09–11, remaining BE-12 work, BE-13, AI-08, FL-11 | `TODO(team)` | `TODO(team)` | BE-13 health and middleware started. Release checks pending |
 
 ## Exit criteria for each milestone
 
-Taken from the end-of-phase test in `delivery-plan/README.md`. A milestone is done when its test passes, not when its tasks are marked closed.
-
-| Phase | The test that closes it |
-|---|---|
-| 1 | Open the same mock request on mobile and web and identify who can respond, choose a pharmacy, and rate it |
-| 2 | A patient registers; an admin creates a pharmacy account; the pharmacy receives credentials, signs in, and sets its location and hours |
-| 3 | A typed request and a prescription request both reach an eligible pharmacy; Push and email point to the same request; manual entry works when OCR fails |
-| 4 | Completion and rating, cancellation, and expiry all work; one response expires while another to the same request stays valid |
-| 5 | An admin inspects the same request and generates a report that matches the reference data; the integrated journey is recorded |
+| Phase | Testing handoff | Evidence to attach |
+|---|---|---|
+| 1 | AT-01 | Same two request IDs in Web and Flutter, two deadlines and correct actor permissions |
+| 2 | AT-02–04 | Real sign-in for each role, pharmacy creation and saved schedule, rejection of unauthorized actions |
+| 3 | AT-05–07 | Typed and image requests, manual fallback, matching inbox and delivery records |
+| 4 | AT-08–12 | Timed scenario, race outcomes, cancellation, expiry and one review per completion |
+| 5 | AT-13 and non-functional checks | Matching CSV and dashboard, integration build, AI evaluation, measured latency and available uptime evidence |
 
 ## How to estimate
 
 1. **Estimate per task, roll up per phase.** Every task already has acceptance criteria, so an estimate is the effort to meet them, including the test evidence the phase asks for.
 2. **Pick one unit and keep it.** Either person-days or points; the number matters less than using the same scale in every phase.
 3. **Estimate the handoff, not only the build.** Phase 1 is mostly contracts and design; if the handoff slips, every phase after it slips, so put the handoff on the milestone, not just the tasks.
-4. **Carry the open decisions.** A task that waits on `decisions.md` should show the decision ID in its estimate note, so a slipped date has a visible cause.
+4. **Carry the open decisions.** A task that waits on the [decision log](decisions.md) should show the decision ID in its estimate note, so a slipped date has a visible cause.
 5. **Record the assumption.** One line per phase: who is assumed available and at what fraction. This is where a graduation-project calendar usually diverges from a plan.
 
 ## Board setup (once)

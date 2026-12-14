@@ -2,13 +2,15 @@
 
 The team owns the database, authorization, request state, response ranking, and integrations. One of the two Backend developers can start with accounts and requests, while the other starts with distribution, AI, and notifications, then analytics.
 
-[Shared delivery plan and product decisions](README.md)
+[Delivery plan](README.md) · [Schema gaps](erd.md#schema-work-before-integration) · [Decisions](decisions.md) · [Acceptance tests](acceptance.md)
 
 ## Phase 1 — User Journeys and Integration Contracts
 
 ### BE-01 · Deliver the API contract and sample data
 
-Write an OpenAPI contract or equivalent request collection for the documented endpoints. Add endpoints for search, inbox, response selection, pharmacy profiles, administration, and reports. Specify duration, distance, timestamp, error formats, and role-specific fields. Share success, empty, and conflict examples with Web, Flutter, and AI.
+> **Status** — The [contract](openapi.yaml) and [sample data](fixtures/) exist. Complete the cross-client check in AT-01.
+
+Verify the documented endpoints for search, inbox, response selection, pharmacy profiles, administration and reports. Specify duration, distance, timestamp, error formats, and role-specific fields. Share success, empty, and conflict examples with Web, Flutter, and AI.
 
 **Acceptance criteria** Both clients can display the same request with two responses, interpret 30 minutes correctly, and run request examples before the live service is ready.
 
@@ -16,7 +18,7 @@ Write an OpenAPI contract or equivalent request collection for the documented en
 
 ### BE-02 · Design the data model and request states
 
-> **Status:** ✅ Done — `backend/prisma/schema.prisma` follows erd.md; the init migration (with CHECK constraints) and the RLS migration run on an empty PostgreSQL; `npm run db:seed` (re-runnable) links a patient, a request with two responses, a completed request with its selected pharmacy, and a review. Service area, radius, and timeout live in `system_settings`. Applied and seeded on the team Supabase project (eu-west-1) on 2026-12-09; all 12 tables have RLS on. To apply to another database: `npm run db:deploy && npm run db:seed`.
+> **Status:** ✅ Done — `backend/prisma/schema.prisma` follows erd.md; the init migration (with CHECK constraints) and the RLS migration run on an empty PostgreSQL; `npm run db:seed` (re-runnable) links a patient, a request with two responses, a completed request with its selected pharmacy, and a review. Service area, radius, and timeout live in `system_settings`. Applied and seeded on the team Supabase project (eu-west-1) on 2026-12-09; the RLS migration covers 11 application tables plus `_prisma_migrations`. Follow the [development setup](../README.md#3-prepare-a-development-database-and-check-health) before applying migrations or sample data.
 
 Set up PostgreSQL, Prisma, and Express modules for accounts, pharmacies, requests, responses, reviews, notifications, analytics, and medications. Integrate AdminUsers, SystemSettings, and weekly schedules. Store the location at submission and an image reference, support pharmacy and Google authentication, and distinguish response expiration from request expiration.
 
@@ -30,7 +32,7 @@ Set up PostgreSQL, Prisma, and Express modules for accounts, pharmacies, request
 
 > **Status:** 🟡 Started — JWT `authenticate` middleware, `requireRole` guard, and the TOKEN_EXPIRED/UNAUTHORIZED errors exist. Register, login, Google, refresh, and profile endpoints are not built yet.
 
-Implement register, login, Google sign-in, and profile GET and PUT. Support patient email or phone with a password and Google sign-in, issued pharmacy credentials, and admin accounts. Normalize identifiers and enforce uniqueness, bcrypt, JWT, role, record ownership, and active account checks.
+Resolve DEC-13 and the activity source in DEC-15. Implement registration, login, Google sign-in, refresh rotation, logout and profile GET and PUT. Support patient email or phone with a password and Google sign-in, issued pharmacy credentials, and admin accounts. Normalize identifiers and enforce uniqueness, bcrypt, JWT, role, record ownership, and active account checks.
 
 **Acceptance criteria** Every sign-in method works. Normalized duplicates are rejected. A patient cannot read another patient’s profile and a pharmacy cannot access an admin route.
 
@@ -38,7 +40,7 @@ Implement register, login, Google sign-in, and profile GET and PUT. Support pati
 
 ### BE-04 · Create pharmacy accounts and manage profiles and schedules
 
-Allow admins to create pharmacy accounts, generate and send credentials, and track delivery. Implement user search, suspension and activation, and pharmacy status management. Save pharmacy name, address, contact channels, pin, and hours for each day.
+Resolve DEC-12 before writing incomplete pharmacy profiles. Allow admins to create pharmacy accounts, generate and send credentials, and track delivery. Implement user search, suspension and activation, and pharmacy status management. Save pharmacy name, address, contact channels, pin, and hours for each day.
 
 **Acceptance criteria** Issued credentials work and a pharmacy can save a closed day. Suspension takes effect on an existing session and reactivation restores access.
 
@@ -48,7 +50,7 @@ Allow admins to create pharmacy accounts, generate and send credentials, and tra
 
 ### BE-05 · Implement search, image extraction, and name correction
 
-Provide dictionary search, POST /api/ocr for images, and POST /api/drugs/correct for names. Validate file type and size and keep the Cloudinary image reference access-restricted. Integrate FastAPI through a contract that returns raw text and suggestions. Keep manual request entry available during a service failure.
+Provide dictionary search, POST /api/ocr for images, and POST /api/drugs/correct for names. Verify image ownership under DEC-04. Validate file type and size and keep the Cloudinary image reference access-restricted. Integrate FastAPI through a contract that returns raw text and suggestions. Keep manual request entry available during a service failure.
 
 **Acceptance criteria** Search, correction, and OCR work on sample data. A corrupt image or timeout produces a clear error and the patient can still submit by name.
 
@@ -56,7 +58,7 @@ Provide dictionary search, POST /api/ocr for images, and POST /api/drugs/correct
 
 ### BE-06 · Create and retrieve medication requests
 
-Implement creation, the patient request list, and request details. Save the original and confirmed names, request coordinates at submission, server timestamp, and optional image. Make retries reuse the existing request before distributing notifications.
+Implement creation, the patient request list, and request details. Save the original and confirmed names, request coordinates at submission, server timestamp, and optional image. Scope retries to the authenticated patient and reuse the existing request before distributing notifications.
 
 **Acceptance criteria** One ID is returned in Pending state. Changing the profile leaves the historical request location intact. Patients can read their own requests.
 
@@ -74,7 +76,7 @@ Compute distance from the request to each pharmacy eligible under the Sohag serv
 
 ### BE-08 · Record availability and expire individual responses
 
-Check pharmacy eligibility, request state, and duration, including 30 minutes. Record response and expiration timestamps from the server clock and prevent duplicates. Move Pending to Responded on the first valid response. Provide a list of active responses for the pharmacy.
+Check pharmacy eligibility, request state, and duration, including 30 minutes. Record response and expiration timestamps from the server clock and prevent duplicates. Move Pending to Responded on the first valid response. Provide a list of active responses for the pharmacy. Resolve withdrawal storage and last-offer behavior under DEC-14, then test T13 and T14.
 
 **Acceptance criteria** One request has two independent responses. The shorter response expires on time and the other remains valid under the agreed policy.
 
@@ -108,7 +110,7 @@ Implement POST for ratings and GET for pharmacy reviews. Tie a review to the com
 
 ### BE-12 · Provide admin dashboard data and reports
 
-Serve admin data for requests, reviews, notifications, settings, and analytics under approved AdminUsers permissions. Implement metrics from the shared plan and generate period reports from the same data source. Provide a hand-calculated sample for each metric.
+Hand off admin request list and detail reads in Phase 3 for WEB-06. Complete reviews, notifications, settings and analytics in Phase 5 under the approved admin permissions. Implement metrics from the shared plan and generate period reports from the same data source. Provide a hand-calculated sample for each metric.
 
 **Acceptance criteria** Counts, rates, and drug and pharmacy rankings match the sample. The report agrees with the dashboard and handles zero denominators.
 

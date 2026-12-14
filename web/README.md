@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pharma Finder Web
 
-## Getting Started
+The Next.js dashboards serve pharmacy and admin accounts in Arabic RTL. Follow [local setup](../README.md#1-inspect-the-mock-dashboards) to start Web on port **3001**. The Express API uses port **3000**.
 
-First, run the development server:
+## Mock walkthrough
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Set `NEXT_PUBLIC_DATA_SOURCE=mock` in `.env.local` and restart the dev server after changes.
+2. Visit [sign-in](http://localhost:3001/sign-in) as `pharmacy@example.com` with any nonempty test password. Open [the inbox](http://localhost:3001/pharmacy/inbox).
+3. In a separate browser profile sign in as `admin@example.com`. Mock emails beginning with lowercase `admin` select the admin role. Open [Drug Requests](http://localhost:3001/admin/requests).
+4. Compare the pending and responded rows with the [shared example](../delivery-plan/acceptance.md). The inbox shows the pharmacy's view. The admin list shows the total response count. Verify full IDs in the fixtures because the table abbreviates them.
+5. Try opening the admin route as a pharmacy. Expect access denial. The sign-in form and two lists use fixtures. Other dashboard pages identify upcoming [Web tasks](../delivery-plan/WEB.md).
+
+## Switch to the integration API
+
+Set `NEXT_PUBLIC_DATA_SOURCE=api` and `NEXT_PUBLIC_API_URL=http://localhost:3000` for local integration when the corresponding endpoints are available. The current backend only mounts health. Browser-visible configuration must contain no private credentials.
+
+## After changing the contract
+
+Run in `web/` after editing [OpenAPI](../delivery-plan/openapi.yaml). Keep the generated types under version control. When the [Web fixture](../delivery-plan/fixtures/web-02-mocks.json) changes, copy it to `src/mocks/web-02-mocks.json` and recheck both lists.
+
+```powershell
+npm run gen:api
+npm run typecheck
+npm run lint
+npm run build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

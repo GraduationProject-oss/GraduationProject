@@ -1,6 +1,7 @@
 {
   "_meta": {
-    "purpose": "Mock API responses for WEB-02 (build screens against the contract). Every object here validates against delivery-plan/openapi.yaml.",
+    "purpose": "WEB-02 mock responses. The request list and inbox share a test clock. Analytics examples use independent reporting periods.",
+    "asOf": "2026-01-14T09:30:00Z",
     "used_by": "WEB-02, WEB-05, WEB-06, WEB-07, WEB-10",
     "how_to_use": "Serve these bodies from a local mock server or import them into the app's mock data source. The data source is switched by environment configuration, so no screen changes when the real API arrives.",
     "not_real": "Names, phone numbers, coordinates, and IDs are invented sample data. Sohag coordinates are approximate city points, not real pharmacies."
@@ -19,7 +20,7 @@
       "phone": "+201000000101",
       "whatsapp": "+201000000101",
       "isOpenNow": true,
-      "todayHours": { "dayOfWeek": 0, "openingTime": "09:00", "closingTime": "23:00", "isClosed": false }
+      "todayHours": { "dayOfWeek": 3, "openingTime": "09:00", "closingTime": "23:00", "isClosed": false }
     },
     {
       "id": "22222222-2222-4222-8222-222222222222",
@@ -33,7 +34,7 @@
       "phone": "+201000000102",
       "whatsapp": "+201000000102",
       "isOpenNow": true,
-      "todayHours": { "dayOfWeek": 0, "openingTime": "10:00", "closingTime": "22:00", "isClosed": false }
+      "todayHours": { "dayOfWeek": 3, "openingTime": "10:00", "closingTime": "22:00", "isClosed": false }
     }
   ],
 
@@ -69,7 +70,7 @@
           "phone": "+201000000101",
           "whatsapp": "+201000000101",
           "isOpenNow": true,
-          "todayHours": { "dayOfWeek": 0, "openingTime": "09:00", "closingTime": "23:00", "isClosed": false }
+          "todayHours": { "dayOfWeek": 3, "openingTime": "09:00", "closingTime": "23:00", "isClosed": false }
         },
         "reservationMinutes": 30,
         "respondedAt": "2026-01-14T09:18:00Z",
@@ -93,7 +94,7 @@
           "phone": "+201000000102",
           "whatsapp": "+201000000102",
           "isOpenNow": true,
-          "todayHours": { "dayOfWeek": 0, "openingTime": "10:00", "closingTime": "22:00", "isClosed": false }
+          "todayHours": { "dayOfWeek": 3, "openingTime": "10:00", "closingTime": "22:00", "isClosed": false }
         },
         "reservationMinutes": 120,
         "respondedAt": "2026-01-14T09:24:00Z",
@@ -111,8 +112,8 @@
     "status": "PENDING",
     "location": { "latitude": 26.5569, "longitude": 31.6948 },
     "imageUrl": "https://res.cloudinary.com/example/image/upload/v1/prescriptions/sample.jpg",
-    "createdAt": "2026-01-14T10:05:00Z",
-    "updatedAt": "2026-01-14T10:05:00Z",
+    "createdAt": "2026-01-14T09:05:00Z",
+    "updatedAt": "2026-01-14T09:05:00Z",
     "completedAt": null,
     "cancelledAt": null,
     "selectedPharmacyId": null,
@@ -138,7 +139,7 @@
         "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab",
         "drugName": "Concor 5mg",
         "status": "PENDING",
-        "createdAt": "2026-01-14T10:05:00Z",
+        "createdAt": "2026-01-14T09:05:00Z",
         "responseCount": 0,
         "activeResponseCount": 0,
         "selectedPharmacyName": null,
@@ -170,12 +171,12 @@
         }
       },
       {
-        "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaac",
-        "drugName": "Panadol Extra",
+        "requestId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab",
+        "drugName": "Concor 5mg",
         "status": "PENDING",
-        "createdAt": "2026-01-14T10:20:00Z",
-        "distanceMeters": 860,
-        "patientArea": "سوهاج، الحي الأول",
+        "createdAt": "2026-01-14T09:05:00Z",
+        "distanceMeters": 420,
+        "patientArea": "سوهاج، شارع الجمهورية",
         "hasImage": true,
         "myResponse": null
       }
@@ -190,7 +191,7 @@
 
   "adminMetricsSample": {
     "period": { "from": "2026-01-01T00:00:00Z", "to": "2026-01-31T23:59:59Z" },
-    "users": { "total": 1240, "new": 180, "active": 640, "monthlyActive": 900, "dataAvailable": true },
+    "users": { "total": 1240, "new": 180, "active": 640, "monthlyActive": 640, "dataAvailable": true },
     "pharmacies": {
       "total": 48,
       "active": 41,

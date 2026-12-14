@@ -2,7 +2,9 @@
 
 The team designs the patient mobile experience and the pharmacy and admin web experiences, then reviews their implementation. Hand off each approved flow so development can begin while the remaining designs are in progress.
 
-[Shared delivery plan and product decisions](README.md)
+[Delivery plan](README.md) · [Screens](../screens/README.md) · [HTML prototype](../design/html/index.html) · [Design gaps](decisions.md#design-and-api-differences)
+
+Use the numbered screens for handoff now. Figma file and approved flow links remain `TODO(team)`. For each flow, name the actor, visible fields, allowed actions, error recovery and acceptance case before handoff.
 
 ## Phase 1 — User Journeys and Integration Contracts
 

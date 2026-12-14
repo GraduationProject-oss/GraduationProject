@@ -4,37 +4,56 @@ Pharma Finder helps a patient in Sohag find a medication that is out of stock ne
 
 Graduation project, first release limited to Sohag Governorate.
 
-## Status
+## Start here
 
-Phase 1 in progress. The backend API (`backend/`) and the web dashboards (`web/`) are scaffolded; the Flutter app and the AI service are not in this repository yet. Each task in the team files carries a **Status** line once work on it starts.
+**Phase 1 is in progress as of 14 December 2026.** Follow the [five steps to start](delivery-plan/README.md#where-to-start), then use the [milestones](delivery-plan/milestones.md) and [acceptance tests](delivery-plan/acceptance.md) to check each handoff.
 
-## Run it locally
+| Area | What is available | Next check |
+|---|---|---|
+| Design | [46 screens](screens/README.md) and a [static prototype](design/html/index.html) | Resolve [design and API differences](delivery-plan/decisions.md#design-and-api-differences) with UX |
+| Web | Mock sign-in, role navigation, pharmacy inbox and admin request list | Compare both request IDs with Flutter in AT-01. The remaining dashboard pages are placeholders |
+| Backend | Prisma schema, migrations, sample data and middleware. [Express](backend/src/app.ts) mounts only `GET /api/health` | Resolve [DEC-12 and DEC-13](delivery-plan/decisions.md), then implement accounts and profiles |
+| Flutter and AI | Model and service [examples](delivery-plan/fixtures/) | Deliver a runnable Flutter app and FastAPI service. Neither implementation is present here yet |
 
-Requires Node.js 22+ and a PostgreSQL database (the team uses Supabase).
+## Run locally
 
-**Backend** (`backend/`, Express 5 + Prisma 7 + PostgreSQL, port 3000)
+Use Node.js 22+ and npm. Run each block from the repository root in a separate PowerShell terminal. Existing environment files are preserved.
 
-1. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` (Supabase transaction pooler, port 6543) and `DIRECT_URL` (session pooler, port 5432).
-2. Install, apply the migrations, and seed the Sohag sample data:
+### 1. Inspect the mock dashboards
 
-   ```powershell
-   cd backend; npm install; npm run db:deploy; npm run db:seed
-   ```
+```powershell
+Set-Location web
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm ci
+npm run dev
+```
 
-3. Start the API with `npm run dev`, then open `http://localhost:3000/api/health`. Tests: `npm test`.
+Set `NEXT_PUBLIC_DATA_SOURCE=mock` in `web/.env.local` before starting. Open [sign-in](http://localhost:3001/sign-in). Use `pharmacy@example.com` or `admin@example.com` with any nonempty test password. In the admin dashboard choose **طلبات الأدوية**. See the [Web guide](web/README.md) for expected results and contract updates.
 
-**Web** (`web/`, Next.js 16 + Tailwind + shadcn, RTL Arabic, port 3001)
+### 2. Configure the API
 
-1. Copy `web/.env.example` to `web/.env.local`. `NEXT_PUBLIC_DATA_SOURCE=mock` runs every screen on the contract fixtures with no backend; set it to `api` to call the Express service.
-2. Install and run:
+Use a development PostgreSQL database. Copy the template once.
 
-   ```powershell
-   cd web; npm install; npm run dev
-   ```
+```powershell
+Set-Location backend
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
 
-3. Open `http://localhost:3001`. In mock mode, an email starting with `admin` opens the admin dashboard; any other email opens the pharmacy dashboard.
+Edit `backend/.env` before installing dependencies. Set `DIRECT_URL` for Prisma CLI and seed, `DATABASE_URL` for the running API, and separate JWT secrets. The team’s Supabase example uses ports 5432 and 6543 respectively. Keep credentials private.
 
-After changing `openapi.yaml`, run `npm run gen:api` in `web/` to regenerate the contract types.
+### 3. Prepare a development database and check health
+
+Continue in the backend terminal. Confirm the database target first. Migrations change its schema. Seeding writes demo accounts, settings and schedules, including updates on repeat runs. Skip seeding on an existing shared database unless a refresh is intended.
+
+```powershell
+npm ci
+npm run db:deploy
+npm run db:seed
+npm test
+npm run dev
+```
+
+Open [API health](http://localhost:3000/api/health). Check `checks.database` for `ok`. A database failure returns 503. The optional AI check can return `unknown` when unreachable or `fail` for a failed health response. Tests require a reachable database and cover health and an unknown route. Live sign-in and request workflows still need their API routes.
 
 ## Where everything is
 
@@ -46,14 +65,15 @@ After changing `openapi.yaml`, run `npm run gen:api` in `web/` to regenerate the
 | [`delivery-plan/state-machine.md`](delivery-plan/state-machine.md) | Request and response states, transitions, who may trigger each one |
 | [`delivery-plan/decisions.md`](delivery-plan/decisions.md) | Decision log: what is still open, what it blocks, what is proposed |
 | [`delivery-plan/milestones.md`](delivery-plan/milestones.md) | The five delivery phases with the milestone and estimate template the team fills in |
-| [`delivery-plan/fixtures/`](delivery-plan/fixtures/) | Mock JSON responses that match the contract, for building screens before the API exists |
+| [`delivery-plan/fixtures/`](delivery-plan/fixtures/) | Synthetic JSON examples for Web, Flutter and AI |
+| [`delivery-plan/acceptance.md`](delivery-plan/acceptance.md) | Test steps, timing, expected results and a reporting example |
 
 ## Read the docs in this order
 
 1. **[delivery-plan/README.md](delivery-plan/README.md)** — team ownership, the five phases, handoffs, the end-of-phase test, and the cross-team acceptance test. Start here.
 2. **[delivery-plan/Pharma Finder.md](delivery-plan/Pharma%20Finder.md)** — the product documents: BRD, SRS, and the original technical design. Cite sections as `BRD §n`, `SRS §n`, or `TD §n`; each document restarts its numbering.
-3. **[delivery-plan/openapi.yaml](delivery-plan/openapi.yaml)** — how the API actually behaves. When a document and the contract disagree, the contract wins and the document gets corrected.
-4. **[delivery-plan/erd.md](delivery-plan/erd.md)** and **[delivery-plan/state-machine.md](delivery-plan/state-machine.md)** — the data model and the request lifecycle the API enforces.
+3. **[delivery-plan/openapi.yaml](delivery-plan/openapi.yaml)** — the planned API behavior. This contract takes precedence over historical endpoint examples.
+4. **[delivery-plan/erd.md](delivery-plan/erd.md)** and **[delivery-plan/state-machine.md](delivery-plan/state-machine.md)** — the data model and the request lifecycle to implement.
 5. **[delivery-plan/decisions.md](delivery-plan/decisions.md)** — read before designing a screen or an endpoint that touches location, expiry, language, or admin permissions.
 6. Your own team file: [UX](delivery-plan/UX.md), [Web](delivery-plan/WEB.md), [Backend](delivery-plan/BE.md), [Flutter](delivery-plan/FL.md), [AI](delivery-plan/AI.md).
 
@@ -63,7 +83,4 @@ After changing `openapi.yaml`, run `npm run gen:api` in `web/` to regenerate the
 - Task IDs (`UX-01`, `BE-06`, `WEB-11`, `FL-09`, `AI-03`) are stable references. Use them in branch names, pull request titles, and project-board items so a task, its code, and its review stay linked.
 - Documentation changes that change a contract (an endpoint, a field, a state, an error code) must update `openapi.yaml` in the same pull request.
 - Anything marked `TODO(team)` in these documents is deliberately blank: a date, a link, an owner, or a decision that only the project lead and the team can fill in. Do not fill one in by guessing.
-
-## Before the first integration
-
-`openapi.yaml` and the fixtures exist so Web, Flutter, and AI can build against the same shapes without waiting for the live service. Two things are still required before the front-end teams start real screens, and both are marked in place: the Figma links in [UX.md](delivery-plan/UX.md) and the phase dates in [milestones.md](delivery-plan/milestones.md).
+- Keep [Figma links](delivery-plan/UX.md) and [phase dates](delivery-plan/milestones.md) open until the team supplies them. Mock work can proceed using the checked-in designs and fixtures.

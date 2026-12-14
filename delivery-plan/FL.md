@@ -2,7 +2,7 @@
 
 The team owns the patient app in Flutter and Dart. The app uses the Backend API for accounts, medication search, requests, and prescriptions, and receives status and expiration times from the server.
 
-[Shared delivery plan and product decisions](README.md)
+[Delivery plan](README.md) · [Model fixtures](fixtures/fl-01-models.json) · [Shared test clock](acceptance.md#1-reproduce-the-shared-example) · [Decisions](decisions.md)
 
 ## Phase 1 — User Journeys and Integration Contracts
 
@@ -44,7 +44,7 @@ Load the profile on entry and edit permitted fields through PUT. Show confirmed 
 
 ### FL-05 · Search by name and review suggestions
 
-Search the medication dictionary as the patient types, display correction suggestions, distinguish original and selected names, and allow editing. Ignore stale responses when the patient changes the query.
+Clear suggestions locally below two characters. Search the medication dictionary as the patient types, display correction suggestions, distinguish original and selected names, and allow editing. Ignore stale responses when the patient changes the query.
 
 **Acceptance criteria** The sample Panadol Exrta suggests Panadol Extra, and submission uses the name the patient confirms.
 
@@ -60,7 +60,7 @@ Preview the image, upload it to Backend as multipart data, and show extracted te
 
 ### FL-07 · Submit a medication request and track its status
 
-Get the request location and confirm it according to the manual location decision. Submit the name, location, and optional image reference. Open the request by the returned ID and connect the patient’s request list to the API.
+Get the request location and confirm it according to the manual location decision. Submit the confirmed `drugName`, optional `originalDrugName`, location and optional owned image reference. Reuse the same `Idempotency-Key` across retries for one submission. Open the request by the returned ID and connect the patient’s request list to the API.
 
 **Acceptance criteria** One Pending request appears with the server time and remains in the list after reopening. The app clearly shows when there are no responses.
 
@@ -78,7 +78,7 @@ Show name, distance, rating, opening hours, and remaining time for each response
 
 ### FL-09 · Choose a response and track the reservation
 
-Submit the selected pharmacy through the agreed reservation action and show Reserved after server confirmation. Compute the countdown from the expiration timestamp and refresh on resume or after the server rejects an expired response.
+Send `responseId` to `POST /api/requests/{requestId}/select` and show Reserved after server confirmation. Compute the countdown from the expiration timestamp and refresh on resume or after the server rejects an expired response.
 
 **Acceptance criteria** The patient can select one of two valid responses and see the chosen pharmacy. An expired response cannot be selected from a stale screen.
 

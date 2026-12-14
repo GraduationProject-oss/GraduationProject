@@ -1,14 +1,14 @@
 # Pharma Finder AI Team
 
-The team delivers two Python and FastAPI services to Backend. One extracts text from prescription images and the other suggests names from the medication dictionary. The patient reviews the medication name before submitting the request.
+The team delivers two FastAPI operations to Backend for prescription text extraction and medication name suggestions. The patient reviews the medication name before submitting the request.
 
-[Shared delivery plan and product decisions](README.md)
+[Delivery plan](README.md) · [Fixed examples](fixtures/ai-01-examples.json) · [Dictionary and privacy decisions](decisions.md) · [Acceptance tests](acceptance.md)
 
 ## Phase 1 — User Journeys and Integration Contracts
 
 ### AI-01 · Define input and output formats
 
-Agree with Backend on the image input and raw text output for OCR, then the name input and suggestion output for correction. Document empty text, unsupported images, unreadable text, multiple names, and no match. Share fixed examples with Flutter through Backend.
+The JSON examples are hand-written. Supply matching synthetic image files and expected results for actual evaluation. Agree with Backend on the image input and raw text output for OCR, then the name input and suggestion output for correction. Document empty text, unsupported images, unreadable text, multiple names, and no match. Share fixed examples with Flutter through Backend.
 
 **Acceptance criteria** Flutter can exercise upload and review using sample responses before a live model is available.
 
@@ -42,11 +42,11 @@ Try EasyOCR and/or TrOCR on representative images, including an unclear image. R
 
 ## Phase 3 — Search, Prescriptions, and Request Distribution
 
-### AI-05 · Deliver both FastAPI services for integration
+### AI-05 · Deliver both FastAPI operations for integration
 
-Implement OCR and name correction against the agreed contract. Coordinate with Backend on passing extracted text to correction. Return the suggestion separately from the raw text, and handle errors and timeouts explicitly.
+Implement OCR and name correction against the agreed contract. Provide `GET /health` at the FastAPI base URL for the existing Backend probe. Coordinate with Backend on passing extracted text to correction. Return the suggestion separately from the raw text, and handle errors and timeouts explicitly.
 
-**Acceptance criteria** Backend can call both services for a sample image and Flutter can display the text and editable suggestion. Standalone correction also works for typed names.
+**Acceptance criteria** Backend can call both operations for a sample image and Flutter can display the text and editable suggestion. Standalone correction also works for typed names.
 
 **Reference** FR-04, FR-05, SRS §11
 

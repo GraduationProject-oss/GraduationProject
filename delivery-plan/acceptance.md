@@ -1,0 +1,68 @@
+# Acceptance tests for the Sohag release
+
+Testing owns the run record. Each team supplies the build, test data and evidence for its part. These are test instructions. Mark an unavailable service or client **Blocked** and keep mock checks separate from integration results.
+
+## 1. Reproduce the shared example
+
+1. Compare the [Web fixture](fixtures/web-02-mocks.json) and [Flutter fixture](fixtures/fl-01-models.json). The Web app reads a [local copy](../web/src/mocks/web-02-mocks.json). Check the pending request and the two-offer request in both clients.
+2. For the two-offer case use request `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa` and a test clock on **14 January 2026 UTC**. Compare full IDs in the data, since multiple fixtures start with the same eight characters.
+3. Use the times below in a test harness. Static JSON records one snapshot at 09:30. It does not advance on its own. For live tests create fresh requests and apply the same time differences.
+
+| UTC | Action | Expected result |
+|---|---|---|
+| 09:12 | Patient sends one request | PENDING, no offers |
+| 09:18 | Pharmacy A responds for 30 minutes | RESPONDED, first response in 360 seconds, deadline 09:48 |
+| 09:24 | Pharmacy B responds for 120 minutes | Two offers, second deadline 11:24. First response time unchanged |
+| 09:30 | Compare screens | A first at 420 m, B second at 1,180 m. Remaining times are 18 and 114 minutes |
+| 09:48 | Try to select A using the stale list | 409 `RESPONSE_EXPIRED`. Only B is selectable and the request is still RESPONDED |
+| 09:50 | Select B by `responseId` | RESERVED until 11:24, zero selectable offers, selected pharmacy B |
+| 10:00 | Complete and rate B twice | COMPLETED, one review, unchanged average on retry |
+| 11:24 | In a separate run leave B reserved until the deadline | EXPIRED, completion and rating blocked |
+
+## 2. Check each requirement
+
+Run each row with fresh data where the previous case would leave a terminal state. Use [OpenAPI](openapi.yaml) for payloads and [transitions](state-machine.md) for the write guards.
+
+| Case | Phase | Requirement and use case | Steps and expected result |
+|---|---|---|---|
+| AT-01 | 1 | BE-01, FL-01, WEB-02 | Compare both fixture pairs above. Open the mock inbox and admin requests. Compare the same requests on a Flutter device. Only the eligible pharmacy responds. Only the owning patient selects an offer and rates the selected pharmacy after completion. |
+| AT-02 | 2 | FR-01, FR-02, UC-01, UC-07 | Register by email and by phone. Sign in using each and Google. Cancel Google and retry. A normalized duplicate returns 409. Sign out and verify the old refresh token fails. |
+| AT-03 | 2 | FR-13, UC-09, UC-10 | Create a pharmacy. Simulate delivery failure and verify the admin sees FAILED. With successful delivery, sign in, save a pin and seven distinct days including a closure. Reload. Reject duplicate days and missing hours for an open day. |
+| AT-04 | 2 | UC-12, SRS §12 | Search, suspend and reactivate a test user. Test an already open session after suspension. Expect 404 when another patient reads a request and deny a pharmacy access to admin routes. Check SUPPORT reads and rejected writes against DEC-06. |
+| AT-05 | 3 | FR-03, UC-02 | Deny GPS, confirm a pin, submit a typed name and retry with the same key. Expect 201 then 200 with the same ID. Changing the profile leaves the request pin unchanged. A different patient using that key never receives the first patient's record. |
+| AT-06 | 3 | FR-04, FR-05, UC-03 | Run the [AI examples](fixtures/ai-01-examples.json). Test typo, unknown name, multiple names, unreadable image, oversize, unsupported type and timeout. Check empty suggestions, 200 with a warning, 413, 415 and 503 as applicable. Confirm one editable name. Upload alone creates no request. Reject another patient's image reference. |
+| AT-07 | 3 | FR-06, UC-02, UC-08 | Send typed and image requests to two eligible pharmacies. Include one outside the radius and one suspended. Only eligible inboxes receive them. Verify Push and email link to the same request. Retry a failed email without repeating Push. Deny Push and verify the inbox still works. |
+| AT-08 | 4 | FR-07, UC-08 | Test 30, 60, 120, 240 and 1440 minutes on separate requests. Reject 45. Repeat an offer unchanged for 200, change its duration for 409. Try an ineligible pharmacy for 403. Verify a second eligible pharmacy can respond. |
+| AT-09 | 4 | FR-08, FR-09, UC-04, UC-05 | Use equal distances, then equal ratings. Sort by distance ascending, rating descending and response time ascending. Verify contact only for a responding pharmacy on the owner's request. Try WhatsApp missing and call fallback. Contact alone never reserves. |
+| AT-10 | 4 | FR-10, FR-14, T5, T8, T10 | Run both endings of the timed example. Reject completion before selection. Race two selections and verify exactly one winning response and pharmacy. |
+| AT-11 | 4 | FR-11, FR-14, T3–T7, T9 | Cancel separately from PENDING, RESPONDED and RESERVED. Race completion against cancellation and verify one terminal outcome. Test no response, last-offer expiry and withdrawal under DEC-07, DEC-08 and DEC-14. |
+| AT-12 | 4 | FR-12, UC-06 | Rate completed requests with 1 and 5 stars and no comment. Reject 0, 6, early reviews, another owner and cancelled requests. Retry and check the number of reviews and average. |
+| AT-13 | 5 | UC-11, BRD §9 | Compare the dashboard, filtered requests and CSV over identical timestamps. Use the reference below, an empty period and a period with requests but zero responses. |
+
+## 3. Verify metrics by hand
+
+Use four requests created in one reporting period with all events before the cutoff. A completed request received two responses, first at +60 seconds. A cancelled request received none. An expired reservation received one at +180 seconds. A pending request received none.
+
+| Metric | Expected value |
+|---|---|
+| Requests | 4 total, 1 completed, 1 cancelled, 1 expired, 1 pending |
+| Success rate | 2 of 4 = 0.50, displayed as 50% |
+| Completion rate | 1 of 4 = 0.25, displayed as 25% |
+| Average first response | (60 + 180) / 2 = 120 seconds |
+| No responses but some requests | Success rate 0, average response time null |
+| No requests | Both rates and average null, performance `dataAvailable: false` |
+
+## 4. Record non-functional evidence
+
+- **Access and data handling** — Check role and owner restrictions, token expiry, upload access, input validation, HTTPS, CORS and rate limiting. Attach redacted evidence only.
+- **Performance** — Record build, environment, request mix, load, duration, sample count, errors and agreed statistic. Compare API latency with **< 2 s** and dictionary search with **< 1 s**. Report OCR separately and identify any exceptions to the API target for approval.
+- **Availability** — Agree on the observation window and probe interval. Record successful checks divided by scheduled checks against **99%**, with missing checks and AI degradation listed separately. A single health response cannot establish uptime.
+- **Expansion** — In an isolated test environment change the service area and radius. Verify eligibility changes without a code change. Restore the original configuration.
+
+## 5. Save the result
+
+Copy a row for each run. Record the full synthetic request ID and UTC time in the evidence. Use Pass, Fail or Blocked after execution.
+
+| Case | Build and environment | Expected vs observed | Result | Evidence or blocker | Owner and retest |
+|---|---|---|---|---|---|
+| AT-01 | — | — | Unrun | — | — |
