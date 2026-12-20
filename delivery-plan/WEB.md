@@ -8,7 +8,7 @@ The proposed web scope is the pharmacy and admin dashboards, built with Next.js,
 
 ### WEB-01 · Set up the application and role-based navigation
 
-> **Status:** The shared RTL dashboard layout, role navigation, form components and API client are implemented. Live test accounts verified role routing, denial and token renewal. The shared location picker accepts coordinates and device location, with Google Maps awaiting a verification run with a configured key.
+> **Status:** The shared RTL dashboard layout, role navigation, form components and API client are implemented. Live test accounts verified role routing, denial and token renewal. The shared location picker accepts coordinates and device location, on a MapLibre map with free OpenFreeMap tiles and the project style in `web/public/map/`.
 
 Set up both dashboard layouts, shared form, table, and map components, and the API client. Give pharmacy and admin their own routes and handle loading, access denied, and session expiration.
 
@@ -40,9 +40,9 @@ Route each role to its dashboard after sign-in. Add an admin form for creating p
 
 ### WEB-04 · Edit the pharmacy profile and operating hours
 
-> **Status:** Implemented. Browser testing verified the saved address, coordinate pin and weekly closure after reload. The API tests cover invalid schedules and overnight hours. Verification of Google Maps click and drag selection requires the team's Maps API key. See [Phase 2 verification](acceptance.md#phase-2-verification).
+> **Status:** Implemented. Browser testing verified the saved address, coordinate pin and weekly closure after reload. The API tests cover invalid schedules and overnight hours. Pin selection uses MapLibre and OpenFreeMap and needs no key. The admin request detail shows the patient's pin and the responding pharmacies on the same map. See [Phase 2 verification](acceptance.md#phase-2-verification).
 
-Connect the profile form to Backend and use Google Maps for pin selection. Allow editing contact details, address, and each day’s hours, including closures. Show time and coordinate errors next to the relevant fields.
+Connect the profile form to Backend and use the shared MapLibre map for pin selection. Allow editing contact details, address, and each day’s hours, including closures. Show time and coordinate errors next to the relevant fields.
 
 **Acceptance criteria** Saved location, phone numbers, hours, and closed days are visible after reloading.
 

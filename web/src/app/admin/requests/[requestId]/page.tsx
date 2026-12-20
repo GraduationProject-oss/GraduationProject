@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/requests/status-badge";
 import { durationLabel, FullId, Kv, requestCode } from "@/components/requests/request-fields";
 import { api, ApiClientError } from "@/lib/api";
 import { ResponseChip } from "@/components/requests/response-status";
+import { RequestMap } from "@/components/map/request-map";
 import type { DrugRequestDetail } from "@/lib/api/types";
 import { formatDateTime, formatDistance } from "@/lib/format";
 
@@ -55,7 +56,7 @@ export default function AdminRequestDetailPage() {
         <Kv label="طريقة الطلب">{request.imageUrl ? "صورة روشتة" : "اسم الدواء"}</Kv>
         {request.location && <Kv label="موقع الطلب">
           <a className="pf-link inline-flex items-center gap-1" target="_blank" rel="noreferrer"
-            href={`https://www.google.com/maps?q=${request.location.latitude},${request.location.longitude}`}>
+            href={`https://www.openstreetmap.org/?mlat=${request.location.latitude}&mlon=${request.location.longitude}#map=17/${request.location.latitude}/${request.location.longitude}`}>
             <MapPin size={14} /><bdi>{request.location.latitude?.toFixed(5)}, {request.location.longitude?.toFixed(5)}</bdi></a>
         </Kv>}
         {request.expiresAt && <Kv label="نهاية الحجز">{formatDateTime(request.expiresAt)}</Kv>}
@@ -64,6 +65,10 @@ export default function AdminRequestDetailPage() {
         {request.cancellationReason && <Kv label="سبب الإلغاء">{request.cancellationReason}</Kv>}
         {request.expiredAt && <Kv label="وقت الانتهاء">{formatDateTime(request.expiredAt)}</Kv>}
       </div>
+      {request.location && <section className="pf-request-section">
+        <h3>على الخريطة</h3>
+        <RequestMap location={request.location} responses={request.responses ?? []} />
+      </section>}
       <section className="pf-request-section">
         <h3>ردود الصيدليات ({request.responses?.length ?? 0})</h3>
         {!request.responses?.length ? <p className="pf-subtle text-sm">لسه مفيش صيدلية ردّت على الطلب ده.</p>

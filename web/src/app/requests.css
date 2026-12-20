@@ -70,3 +70,13 @@
   .pf-inbox { grid-template-columns: minmax(0, 1fr); }
   .pf-request-filters { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Request map (WEB-06): the patient's pin and the responding pharmacies. */
+.pf-request-map { display: grid; gap: 8px; }
+.pf-request-map-canvas { height: 320px; border-radius: 13px; overflow: hidden; background: #eef5f4; }
+.pf-map-popup { display: grid; gap: 2px; font-family: var(--font-sans), sans-serif; font-size: 12px; color: var(--pf-ink); }
+.pf-map-popup strong { font-size: 13px; }
+.pf-map-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--pf-subtle); }
+.pf-map-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.pf-map-legend span { width: 10px; height: 10px; border-radius: 50%; }
+.pf-map-legend .pf-legend-patient { background: var(--pf-ink); box-shadow: 0 0 0 3px #159a9140; }

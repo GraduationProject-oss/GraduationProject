@@ -177,10 +177,17 @@
 .pf-location-map { position: relative; overflow: hidden; height: 180px; border-radius: 13px; }
 .pf-location-map-small { height: 142px; }
 .pf-setup .pf-location-map { height: 216px; }
-.pf-map-canvas { position: absolute; inset: 0; visibility: hidden; }
-.pf-map-canvas[data-loaded="true"] { visibility: visible; }
+.pf-location-map .pf-map-canvas { position: absolute; inset: 0; visibility: hidden; }
+.pf-location-map .pf-map-canvas[data-loaded="true"] { visibility: visible; }
+.pf-marker { display: grid; justify-items: center; gap: 2px; cursor: pointer; filter: drop-shadow(0 3px 4px #12253a40); }
+.pf-marker small { color: white; background: var(--pf-ink); padding: 3px 8px; border-radius: 7px; font: 600 12px/1.5 var(--font-sans), sans-serif; white-space: nowrap; }
+.pf-marker-muted { opacity: .75; }
+.pf-marker-muted small { background: #6f8794; }
+.pf-marker-patient { width: 18px; height: 18px; border-radius: 50%; background: var(--pf-ink); border: 3px solid white; box-shadow: 0 0 0 10px #159a9133, 0 2px 6px #12253a55; }
+.pf-map-canvas .maplibregl-ctrl-attrib { font-size: 10px; }
+.pf-map-canvas .maplibregl-ctrl-group button { width: 30px; height: 30px; }
 .pf-location-pin { position: absolute; top: 48%; left: 51%; transform: translate(-50%,-50%); display: grid; justify-items: center; pointer-events: none; }
-.pf-my-location { position: absolute; bottom: 9px; left: 9px; min-height: 30px; padding-inline: 9px; font-size: 12px; background: white; }
+.pf-my-location { position: absolute; top: 9px; right: 9px; min-height: 30px; padding-inline: 9px; font-size: 12px; background: white; }
 .pf-location .pf-input { min-height: 36px; }
 .pf-location .pf-input > input { min-height: 34px; font-size: 13px; }
 .pf-schedule-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding-bottom: 16px; }
