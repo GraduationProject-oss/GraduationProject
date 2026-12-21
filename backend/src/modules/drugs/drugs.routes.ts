@@ -17,15 +17,6 @@ export function normalizeDrugName(value: string) {
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Deterministic relevance for type-ahead: exact, then prefix, then word prefix, then substring. */
-function score(query: string, name: string) {
-  if (name === query) return 1;
-  const coverage = query.length / name.length;
-  if (name.startsWith(query)) return round(Math.min(0.99, 0.85 + 0.14 * coverage));
-  if (name.split(" ").some((word) => word.startsWith(query))) return round(0.7 + 0.14 * coverage);
-  return round(0.5 + 0.19 * coverage);
-}
-
 export const suggestion = (row: { id: string; drugName: string; normalizedName: string }, value: number) =>
   ({ drugId: row.id, displayName: row.drugName, normalizedName: row.normalizedName, score: round(value) });
 
@@ -46,7 +37,7 @@ async function toSuggestions(names: AiName[]) {
 const searchQuery = z.object({
   q: z.string().trim().min(2).max(60),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  cursor: z.string().regex(/^\d{1,4}$/).optional(),
+  cursor: z.string().regex(/^\d{1,9}$/).optional(),
 });
 const correctBody = z.strictObject({ drugName: z.string().trim().min(1, "Enter a medication name.").max(255) });
 
@@ -91,15 +82,25 @@ drugsRouter.use(authenticate);
 drugsRouter.get("/search", async (req, res) => {
   const query = searchQuery.parse(req.query);
   const q = normalizeDrugName(query.q);
-  const rows = await prisma.drugDictionary.findMany({
-    where: { OR: [{ normalizedName: { contains: q } }, { drugName: { contains: query.q, mode: "insensitive" } }] },
-    take: 500,
-  });
-  const ranked = rows.map((row) => suggestion(row, score(q, row.normalizedName)))
-    .sort((a, b) => b.score - a.score || a.displayName.localeCompare(b.displayName) || a.drugId.localeCompare(b.drugId));
   const offset = Number(query.cursor ?? 0);
-  const data = ranked.slice(offset, offset + query.limit);
-  const hasMore = ranked.length > offset + query.limit;
+  // Rank before pagination. Literal matching keeps SQL wildcards out of type-ahead.
+  const rows = await prisma.$queryRaw<{id:string;drugName:string;normalizedName:string;relevance:number}[]>`
+    SELECT id, drug_name AS "drugName", normalized_name AS "normalizedName",
+      round(CASE
+        WHEN normalized_name = ${q} THEN 1
+        WHEN starts_with(normalized_name, ${q}) THEN least(0.99, 0.85 + 0.14 * coverage)
+        WHEN strpos(normalized_name, ' ' || ${q}) > 0 THEN 0.70 + 0.14 * coverage
+        ELSE 0.50 + 0.19 * coverage
+      END, 2)::float8 AS relevance
+    FROM (
+      SELECT id, drug_name, normalized_name,
+        ${Array.from(q).length}::numeric / greatest(1, char_length(normalized_name)) AS coverage
+      FROM drug_dictionary WHERE strpos(normalized_name, ${q}) > 0
+    ) matches
+    ORDER BY relevance DESC, drug_name, id
+    LIMIT ${query.limit + 1} OFFSET ${offset}`;
+  const data = rows.slice(0, query.limit).map(row => suggestion(row, row.relevance));
+  const hasMore = rows.length > query.limit;
   res.json({ data, pageInfo: { hasMore, nextCursor: hasMore ? String(offset + query.limit) : null } });
 });
 

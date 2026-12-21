@@ -116,6 +116,8 @@ Connect user, pharmacy, request, drug, and performance views to the shared metri
 
 ### WEB-11 · Deliver the integrated web build
 
+> Local build and pharmacy notification workflow verified. See the [release handoff](release.md) for remaining hosted and device checks.
+
 Deploy to Vercel and connect to the integration environment over HTTPS. Test sign-in, notification deep links, saving, and reports in desktop and mobile-width browsers.
 
 **Acceptance criteria** Complete a pharmacy journey from account creation through a response that appears in the patient app, and record the admin test results.

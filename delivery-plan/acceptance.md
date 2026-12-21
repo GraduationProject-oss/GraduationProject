@@ -59,6 +59,14 @@ Use four requests created in one reporting period with all events before the cut
 - **Availability** — Agree on the observation window and probe interval. Record successful checks divided by scheduled checks against **99%**, with missing checks and AI degradation listed separately. A single health response cannot establish uptime.
 - **Expansion** — In an isolated test environment change the service area and radius. Verify eligibility changes without a code change. Restore the original configuration.
 
+## Local verification on 21 December 2026
+
+- Node 24, local PostgreSQL 17 and Chrome. All seven migrations applied to an empty database. The bootstrap command created the first administrator. Importing a synthetic dictionary twice found zero new entries on the second pass.
+- All 35 API tests passed, including single-use email recovery, support write denial, per-pharmacy read state, storage deletion retries and preservation of images on open requests. Provider responses were simulated.
+- Production builds ran locally. Chrome at 390 and 1280 pixels showed the pharmacy notices without horizontal page overflow. Opening a notice, marking all as read, filtering and offering 30 minutes were exercised through Web. A patient API session selected the offer and completed the request. Admin detail and CSV completion count matched the API.
+- Loopback timings with 15 sequential attempts per route and a 20 ms pause gave p95 of 46 ms for health, 7 ms for session and 12 ms for dictionary search. All 45 HTTP calls succeeded. All health probes reported AI unavailable. The sample used a tiny synthetic dictionary and does not establish production capacity or availability.
+- Remaining checks include the real providers, device flows, approved dictionary, retention values, hosted HTTPS, agreed-load and uptime tests. See [release handoff](release.md).
+
 ## 5. Save the result
 
 Copy a row for each run. Record the full synthetic request ID and UTC time in the evidence. Use Pass, Fail or Blocked after execution.

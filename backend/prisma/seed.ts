@@ -35,6 +35,7 @@ const time = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00Z`);
 const at = (iso: string) => new Date(iso);
 
 async function main() {
+  if (process.env.NODE_ENV === "production") throw Error("Development fixtures cannot run in production.");
   const hash = await bcrypt.hash(DEV_PASSWORD, 10);
 
   // Service area and policy values are settings, not code (erd.md, README product decisions).

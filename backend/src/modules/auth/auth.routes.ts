@@ -1,3 +1,5 @@
+import { createHash, randomBytes } from "node:crypto";
+import { mailer } from "../../config/mailer.js";
 import bcrypt from "bcryptjs";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
@@ -92,6 +94,44 @@ authRouter.post("/register", authLimit, async (req, res) => {
   const account = await loadAccount("PATIENT", patient.id);
   assertActive(account);
   res.status(201).json(await startSession(account));
+});
+
+const resetDigest = (token: string) => createHash("sha256").update(token).digest("hex");
+
+authRouter.post("/recovery", authLimit, async (req, res) => {
+  const address = email.parse(req.body?.email);
+  if (!mailer) throw new ApiError(503, "INTERNAL_ERROR", "Email unavailable.");
+  const token = randomBytes(24).toString("hex");
+  const resetHash = resetDigest(token);
+  const { count } = await prisma.user.updateMany({
+    where: { email:address, isActive:true, passwordHash:{not:null},
+      OR:[{resetUntil:null},{resetUntil:{lte:new Date(Date.now() + 14 * 60000)}}] },
+    data: { resetHash, resetUntil: new Date(Date.now() + 15 * 60000) },
+  });
+  res.sendStatus(202);
+  if (!count) return;
+  try {
+    const sent = await mailer.sendMail({from:env.MAIL_FROM, to:address, subject:"استعادة حساب Pharma Finder",
+      text: "انسخ الرمز التالي في التطبيق خلال ١٥ دقيقة. لو ما طلبتش تغيير كلمة المرور تجاهل الرسالة.\n" + token });
+    if (!sent.accepted.length) throw Error("Rejected");
+  } catch {
+    await prisma.user.updateMany({where:{email:address,resetHash}, data:{resetHash:null,resetUntil:null}});
+  }
+});
+
+authRouter.post("/recovery/confirm", authLimit, async (req, res) => {
+  const body = z.object({email, token:z.string().regex(/^[a-f0-9]{48}$/), password}).parse(req.body);
+  const resetHash = resetDigest(body.token);
+  const passwordHash = await bcrypt.hash(body.password, 10);
+  await prisma.$transaction(async tx => {
+    const users = await tx.user.updateManyAndReturn({
+      where:{email:body.email, resetHash, resetUntil:{gt:new Date()}, isActive:true},
+      data:{passwordHash, resetHash:null, resetUntil:null}, select:{id:true},
+    });
+    if (!users.length) throw ApiError.unauthorized("Invalid or expired code.");
+    await tx.authSession.deleteMany({where:{role:"PATIENT", accountId:users[0].id}});
+  });
+  res.sendStatus(204);
 });
 
 authRouter.post("/login", authLimit, async (req, res) => {

@@ -30,6 +30,8 @@ erDiagram
         VARCHAR email UK "255 nullable when phone is the identifier"
         VARCHAR phone UK "20 nullable when email is the identifier"
         TEXT password_hash "nullable for Google-only accounts"
+        TEXT reset_hash "one-use email token digest, nullable"
+        TIMESTAMPTZ reset_until "nullable"
         VARCHAR google_sub UK "255 nullable"
         DECIMAL latitude "10,8 nullable"
         DECIMAL longitude "11,8 nullable"
@@ -125,6 +127,7 @@ erDiagram
         VARCHAR public_id UK "255 Cloudinary public ID or local dev path"
         VARCHAR image_url "512 nullable"
         VARCHAR storage "20 CLOUDINARY or LOCAL"
+        TIMESTAMPTZ deleting_at "revoked, awaiting storage deletion"
         TIMESTAMP created_at
     }
 
@@ -246,7 +249,7 @@ The diagram includes the following additions from BE-02. The migrations also def
 ### Request distribution storage
 
 - `request_recipients` is the recipient list for BE-07. It is written in the same transaction as the request, so the pharmacy inbox and response eligibility do not depend on whether Push or email succeeded. Notifications stay one row per recipient, request and channel for delivery history and per-channel retry.
-- `prescription_uploads` records each accepted prescription image and its owner (DEC-04). A request may attach only the caller's own upload, once. Retention and deletion periods remain open under DEC-04.
+- `prescription_uploads` records each accepted prescription image and its owner (DEC-04). A request may attach only the caller's own upload, once. The hourly cleanup uses separately configured retention windows for abandoned uploads and terminal requests. Zero disables that category.
 
 ### Accounts and onboarding storage
 

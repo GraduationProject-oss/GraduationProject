@@ -34,7 +34,9 @@ export function createApp() {
   app.set("trust proxy", 1);
 
   app.use(requestId);
-  app.use(pinoHttp({ logger, customProps: (req) => ({ requestId: req.id }) }));
+  app.use(pinoHttp({ logger, customProps: (req) => ({ requestId: req.id }),
+    customSuccessMessage: req => req.method + " request completed",
+    customErrorMessage: req => req.method + " request failed" }));
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true, exposedHeaders: ["X-Request-Id", "Retry-After"] }));
   app.use(express.json({ limit: "1mb" }));

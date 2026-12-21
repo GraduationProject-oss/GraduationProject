@@ -15,6 +15,7 @@ const schema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.coerce.number().int().positive().default(900),
   JWT_REFRESH_EXPIRES_IN: z.coerce.number().int().positive().default(2_592_000),
   AI_SERVICE_URL: z.string().url().default("http://localhost:8000"),
+  AI_SERVICE_TOKEN: z.string().default(""),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
   GOOGLE_CLIENT_ID_WEB: z.string().default(""),
   GOOGLE_CLIENT_ID_ANDROID: z.string().default(""),
@@ -29,6 +30,8 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().default(""),
   CLOUDINARY_API_SECRET: z.string().default(""),
   // Development fallback for prescription images when Cloudinary is not configured. Never used in production.
+  UNUSED_UPLOAD_HOURS: z.coerce.number().int().min(0).max(87600).default(0),
+  CLOSED_UPLOAD_DAYS: z.coerce.number().int().min(0).max(3650).default(0),
   UPLOAD_DIR: z.string().default("storage/prescriptions"),
   FCM_SERVICE_ACCOUNT_PATH: z.string().default(""),
   // How often failed Push or email deliveries are retried, in seconds. 0 disables the background job.
@@ -43,4 +46,16 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+const settings = parsed.data;
+if (settings.NODE_ENV === "production") {
+  if (settings.JWT_ACCESS_SECRET === settings.JWT_REFRESH_SECRET ||
+    [settings.JWT_ACCESS_SECRET, settings.JWT_REFRESH_SECRET].some(v => v.length < 32 || v.startsWith("change-me"))) {
+    throw Error("Set distinct JWT secrets of at least 32 characters.");
+  }
+  const origin = new URL(settings.WEB_URL);
+  if (origin.protocol !== "https:" || !settings.CORS_ORIGINS.includes(origin.origin) ||
+      settings.CORS_ORIGINS.some(v => !v.startsWith("https://") || new URL(v).origin !== v)) {
+    throw Error("Set WEB_URL and matching HTTPS CORS_ORIGINS.");
+  }
+}
+export const env = settings;

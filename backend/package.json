@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "description": "Pharma Finder API (Express + Prisma + PostgreSQL)",
   "scripts": {
+    "release:build": "npm ci --include=dev && npm run build",
+    "test:integration": "node scripts/integration.mjs",
+    "release:check": "node scripts/check.mjs",
+    "ops:setup": "tsx scripts/setup.ts",
+    "probe": "node scripts/probe.mjs",
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "start": "node dist/src/server.js",

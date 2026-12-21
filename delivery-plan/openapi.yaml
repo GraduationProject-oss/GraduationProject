@@ -86,6 +86,44 @@ paths:
         '409': { $ref: '#/components/responses/DuplicateIdentifier' }
         '422': { $ref: '#/components/responses/ValidationError' }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /api/auth/recovery:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Email a patient a single-use password reset token valid for 15 minutes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202': { description: Accepted regardless of account existence }
+        '503': { description: Email unavailable }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/auth/recovery/confirm:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Replace a patient password and revoke sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, token, password]
+              properties:
+                email: { type: string, format: email }
+                token: { type: string, pattern: '^[a-f0-9]{48}$' }
+                password: { type: string, minLength: 8, format: password }
+      responses:
+        '204': { description: Sign in again }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/auth/login:
     post:
       tags: [Auth]
@@ -604,6 +642,44 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: { code: INVALID_STATE, message: "A selected or expired response cannot be withdrawn.", requestId: "req_13" } }
+  /api/pharmacy/notifications:
+    get:
+      tags: [Pharmacy]
+      summary: One notice per distributed request. Opening inbox detail marks it read.
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: Newest first with the total unread count for this pharmacy.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    required: [data, unreadCount]
+                    properties:
+                      unreadCount: { type: integer }
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, requestId, createdAt, isRead]
+                          properties:
+                            id: { type: string, format: uuid }
+                            requestId: { type: string, format: uuid }
+                            createdAt: { type: string, format: date-time }
+                            isRead: { type: boolean }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/pharmacy/notifications/read:
+    put:
+      tags: [Pharmacy]
+      summary: Mark all request notifications of this pharmacy as read across channels
+      responses:
+        '204': { description: Read state saved }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /api/pharmacy/inbox:
     get:
       tags: [Pharmacy]

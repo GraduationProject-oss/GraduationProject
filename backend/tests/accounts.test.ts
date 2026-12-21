@@ -25,6 +25,21 @@ const password = "Test-Pass-689";
 
 // This suite writes real rows and must be pointed at a migrated, disposable PostgreSQL database.
 describe.runIf(process.env.RUN_ACCOUNT_INTEGRATION === "1")("accounts and pharmacy onboarding", () => {
+  it("accepts an email reset once and revokes existing sessions", async () => {
+    const email = "recover-" + suffix + "@example.test";
+    try {
+      const session = await http.post("/api/auth/register").send({email,password,fullName:"Sample patient"}).expect(201);
+      sendMail.mockResolvedValueOnce({accepted:[email]});
+      await http.post("/api/auth/recovery").send({email}).expect(202);
+      const token = sendMail.mock.calls.at(-1)![0].text.slice(-48);
+      const body = {email,token,password:"New-Password-123"};
+      await http.post("/api/auth/recovery/confirm").send(body).expect(204);
+      await http.post("/api/auth/recovery/confirm").send(body).expect(401);
+      await http.get("/api/users/profile").set(auth(session.body.accessToken)).expect(401);
+      await http.post("/api/auth/login").send({email,password:body.password}).expect(200);
+    } finally { await prisma.user.deleteMany({where:{email}}); }
+  });
+
   const phone = "+2010" + String(Math.floor(10_000_000 + Math.random() * 90_000_000));
   let pharmacyId: string | undefined;
 

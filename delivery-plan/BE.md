@@ -136,7 +136,7 @@ Hand off admin request list and detail reads in Phase 3 for WEB-06. Complete rev
 
 ### BE-13 · Secure, measure, deploy, and operate the services
 
-> **Status:** 🟡 Started — Helmet, CORS allow-list, rate limiting in the contract error shape, zod body validation, request IDs, and `GET /api/health` are in place. Deployment, HTTPS, and latency measurement are not done.
+> **Status:** 🟡 Started — Helmet, CORS allow-list, rate limiting in the contract error shape, zod body validation, request IDs, and `GET /api/health` are in place. The [release handoff](release.md) covers setup, a local integration test runner and timing probes. Hosted HTTPS, live provider checks, agreed-load measurement and uptime remain open.
 
 Configure HTTPS, CORS, Helmet, rate limiting, input validation, and sanitization. Deploy Express on Render or a VPS with cloud PostgreSQL and connect FastAPI, Cloudinary, FCM, and email. Agree on load and the measurement window, then test API and search latency and record OCR latency separately.
 

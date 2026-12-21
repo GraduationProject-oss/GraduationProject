@@ -52,7 +52,35 @@ export const requireOnboardedPharmacy: RequestHandler = (req, res, next) => requ
 });
 
 export const inboxRouter = Router();
-inboxRouter.use("/inbox", authenticate, requireRole("PHARMACY"), requireOnboardedPharmacy);
+inboxRouter.use(["/inbox", "/notifications"], authenticate, requireRole("PHARMACY"), requireOnboardedPharmacy);
+
+// Every recipient has one email record, even when delivery fails or Push is disabled.
+// Use it as the canonical in-app notice. Exclude onboarding messages.
+inboxRouter.get("/notifications", async (req, res) => {
+  const { unread, cursor, limit } = inboxQuery.pick({ cursor: true, limit: true })
+    .extend({ unread: z.enum(["true", "false"]).optional() }).parse(req.query);
+  const scope = { recipientType: "PHARMACY", recipientId: req.user!.id, channel: "EMAIL", requestId: { not: null } } as const;
+  const [rows, unreadCount] = await prisma.$transaction([
+    prisma.notification.findMany({
+      where: { ...scope, ...(unread === "true" && { isRead: false }) },
+      select: { id: true, requestId: true, createdAt: true, isRead: true },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }), take: limit + 1,
+    }),
+    prisma.notification.count({ where: { ...scope, isRead: false } }),
+  ]);
+  const hasMore = rows.length > limit;
+  const data = rows.slice(0, limit);
+  res.json({ data, unreadCount, pageInfo: { hasMore, nextCursor: hasMore ? data.at(-1)!.id : null } });
+});
+
+inboxRouter.put("/notifications/read", async (req, res) => {
+  await prisma.notification.updateMany({
+    where: { recipientType: "PHARMACY", recipientId: req.user!.id, requestId: { not: null }, isRead: false },
+    data: { isRead: true },
+  });
+  res.sendStatus(204);
+});
 
 /** GET /api/pharmacy/inbox — requests distributed to this pharmacy, newest first (WEB-05, BE-07). */
 inboxRouter.get("/inbox", async (req, res) => {

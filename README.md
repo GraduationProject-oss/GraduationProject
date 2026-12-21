@@ -6,13 +6,13 @@ Graduation project, first release limited to Sohag Governorate.
 
 ## Start here
 
-**Phase 1 is in progress as of 14 December 2026.** Follow the [five steps to start](delivery-plan/README.md#where-to-start), then use the [milestones](delivery-plan/milestones.md) and [acceptance tests](delivery-plan/acceptance.md) to check each handoff.
+**Web and API handoff, 21 December 2026.** See the [Node.js release guide](delivery-plan/release.md) for configuration, tests, migrations and remaining external checks. Follow the [five steps to start](delivery-plan/README.md#where-to-start), then use the [milestones](delivery-plan/milestones.md) and [acceptance tests](delivery-plan/acceptance.md) to check each handoff.
 
 | Area | What is available | Next check |
 |---|---|---|
 | Design | [46 screens](screens/README.md) and a [static prototype](design/html/index.html) | Resolve [design and API differences](delivery-plan/decisions.md#design-and-api-differences) with UX |
-| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Live pharmacy inbox with Push and email deep links, availability responses with withdrawal, active responses with countdowns, request history, admin Drug Requests list and detail | Configure Firebase Web Push and finish the remaining [Phase 3](delivery-plan/acceptance.md#phase-3-verification) and [Phase 4](delivery-plan/acceptance.md#phase-4-verification) checks |
-| Backend | Accounts and profiles, pharmacy onboarding, medication search and correction, prescription upload, request creation and reads, distribution to eligible pharmacies with Push and email, pharmacy responses and ranking, reservation, completion, cancellation, expiry and ratings, admin request reads | Connect FastAPI, Cloudinary, FCM and SMTP in the team environment |
+| Web | Live pharmacy and admin sign-in, pharmacy onboarding, profile and weekly hours, patient account management. Pharmacy request notifications with unread filtering and bulk read, live pharmacy inbox with Push and email deep links, availability responses with withdrawal, active responses with countdowns, request history, admin Drug Requests list and detail | Configure Firebase Web Push and finish the remaining [Phase 3](delivery-plan/acceptance.md#phase-3-verification) and [Phase 4](delivery-plan/acceptance.md#phase-4-verification) checks |
+| Backend | Accounts and profiles, pharmacy onboarding, medication search and correction, prescription upload, request creation and reads, distribution to eligible pharmacies with Push and email, pharmacy responses and ranking, reservation, completion, cancellation, expiry and ratings, admin analytics, reviews, settings, delivery log, CSV exports and patient email recovery | Connect FastAPI, Cloudinary, FCM and SMTP in the team environment |
 | Flutter and AI | Model and service [examples](delivery-plan/fixtures/) | Deliver a runnable Flutter app and FastAPI service. Neither implementation is present here yet |
 
 ## Run locally
@@ -53,7 +53,7 @@ npm test
 npm run dev
 ```
 
-Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts and requests tests with `$env:RUN_ACCOUNT_INTEGRATION='1'`, `$env:RUN_REQUEST_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database. Against the remote Supabase database, run the files one at a time with longer timeouts: `npx vitest run --no-file-parallelism --testTimeout=60000 --hookTimeout=120000`.
+Open [API health](http://localhost:3000/api/health) and check that `checks.database` is `ok`. See the [Web guide](web/README.md#switch-to-the-integration-api) to sign in with the API and verify the onboarding flow. Run the database-writing accounts and requests tests with `$env:RUN_ACCOUNT_INTEGRATION='1'`, `$env:RUN_REQUEST_INTEGRATION='1'` and `npm test` against an isolated, migrated PostgreSQL database. The `npm run test:integration` helper in `backend` migrates and seeds a disposable local `pf_test_*` database supplied through `TEST_DATABASE_URL`.
 
 ## Where everything is
 

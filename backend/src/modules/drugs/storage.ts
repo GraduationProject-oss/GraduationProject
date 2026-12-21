@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { env } from "../../config/env.js";
 
@@ -43,7 +43,22 @@ export async function storePrescription(file: { buffer: Buffer; mimetype: string
   return { publicId: `local/${name}`, imageUrl: null, storage: "LOCAL" };
 }
 
-/** A short-lived reference for an authorized reader. Local development files have no URL. */
+export async function destroyImage(publicId: string, storage: string) {
+  if (storage === "LOCAL" && /^local\/[a-f0-9-]{36}\.(png|jpg|jpeg|heic)$/.test(publicId)) {
+    await rm(path.join(env.UPLOAD_DIR, publicId.slice(6)), { force: true });
+    return;
+  }
+  if (storage !== "CLOUDINARY" || !cloudinaryConfigured()) throw Error("Storage unavailable");
+  const params = { invalidate: "true", public_id: publicId, timestamp: String(Math.floor(Date.now()/1000)), type: "authenticated" };
+  const signature = sha1(Object.entries(params).map(([k,v]) => k + "=" + v).join("&") + env.CLOUDINARY_API_SECRET).toString("hex");
+  const response = await fetch("https://api.cloudinary.com/v1_1/" + env.CLOUDINARY_CLOUD_NAME + "/image/destroy", {
+    method: "POST", signal: AbortSignal.timeout(10000),
+    body: new URLSearchParams({ ...params, signature, api_key: env.CLOUDINARY_API_KEY }),
+  });
+  if (!response.ok || !["ok", "not found"].includes((await response.json() as {result:string}).result)) throw Error("Deletion failed");
+}
+
+/** A signed reference for an authorized reader. Local development files have no URL. */
 export function signedImageUrl(publicId: string | null, storage: string = publicId?.startsWith("local/") ? "LOCAL" : "CLOUDINARY") {
   if (!publicId || storage !== "CLOUDINARY" || !cloudinaryConfigured()) return null;
   const signature = sha1(publicId + env.CLOUDINARY_API_SECRET).toString("base64url").slice(0, 8);

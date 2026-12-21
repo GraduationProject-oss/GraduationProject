@@ -86,7 +86,7 @@ requestsRouter.post("/", requireRole("PATIENT"), perUser(20), async (req, res) =
   if (body.imagePublicId) {
     const upload = await prisma.prescriptionUpload.findUnique({ where: { publicId: body.imagePublicId } });
     // DEC-04: only the caller's own accepted upload can be attached; another account's reference reads as unknown.
-    if (!upload || upload.userId !== userId) throw invalid("imagePublicId", "Upload the prescription again.");
+    if (!upload || upload.deletingAt || upload.userId !== userId) throw invalid("imagePublicId", "Upload the prescription again.");
     if (await prisma.drugRequest.findUnique({ where: { imagePublicId: upload.publicId }, select: { id: true } })) {
       throw invalid("imagePublicId", "This prescription is already attached to another request.");
     }
@@ -102,6 +102,11 @@ requestsRouter.post("/", requireRole("PATIENT"), perUser(20), async (req, res) =
   let created;
   try {
     created = await prisma.$transaction(async (tx) => {
+      if (image) {
+        const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM prescription_uploads WHERE public_id = ${image.imagePublicId}
+          AND user_id = ${userId}::uuid AND deleting_at IS NULL FOR UPDATE`;
+        if (!locked.length) throw invalid("imagePublicId", "Upload the prescription again.");
+      }
       const request = await tx.drugRequest.create({
         data: {
           userId, drugName: original, correctedDrugName: confirmed, dictionaryId: dictionary?.id ?? null,

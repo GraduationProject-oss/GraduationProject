@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN reset_hash TEXT, ADD COLUMN reset_until TIMESTAMPTZ;

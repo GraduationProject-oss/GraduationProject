@@ -25,7 +25,10 @@ async function checkDatabase(): Promise<"ok" | "fail"> {
 
 async function checkAi(): Promise<"ok" | "fail" | "unknown"> {
   try {
-    const res = await fetch(`${env.AI_SERVICE_URL}/health`, { signal: AbortSignal.timeout(1500) });
+    const res = await fetch(`${env.AI_SERVICE_URL}/health`, {
+      headers: env.AI_SERVICE_TOKEN ? { Authorization: "Bearer " + env.AI_SERVICE_TOKEN } : {},
+      redirect: "error", signal: AbortSignal.timeout(1500),
+    });
     return res.ok ? "ok" : "fail";
   } catch {
     // The AI service is optional during early phases; manual entry keeps working without it.

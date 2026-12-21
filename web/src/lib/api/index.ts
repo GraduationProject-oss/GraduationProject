@@ -15,7 +15,12 @@ type Login = { email?: string; phone?: string; password: string; remember?: bool
 type Row = AdminPharmacyRow & { credentialsDelivery?: CredentialsDelivery };
 const json = (method: string, body?: unknown) => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
 const queryString = (query: Record<string, string | undefined>) => "?" + new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])));
+type Feed = import("./schema").paths["/api/pharmacy/notifications"]["get"]["responses"][200]["content"]["application/json"];
+export type Notices = Page<Feed["data"][number]> & { unreadCount: number };
+const readKey = () => "pf_read_" + mockSession().id;
 const live = {
+  notices: (unread: boolean, cursor?: string) => apiFetch<Notices>("/api/pharmacy/notifications" + queryString({ unread: String(unread), cursor })),
+  readAll: () => apiFetch<void>("/api/pharmacy/notifications/read", json("PUT")),
   async login(body: Login) {
     clearLocalSession();
     return apiFetch<SessionUser>("/api/auth/login", json("POST", body));
@@ -217,6 +222,13 @@ const mock: typeof live = {
     saveMockSession(user);
     return profile;
   },
+  async notices(unread) {
+    const read = readMock<string[]>(readKey(), []);
+    const rows = mockInbox().flatMap(({ requestId, createdAt }) => requestId && createdAt ? [{ id: requestId, requestId, createdAt, isRead: read.includes(requestId) }] : []);
+    const fresh = rows.filter(r => !r.isRead);
+    return { data: unread ? fresh : rows, unreadCount: fresh.length, pageInfo: { nextCursor: null, hasMore: false } };
+  },
+  async readAll() { localStorage.setItem(readKey(), JSON.stringify(mockInbox().map(r => r.requestId))); },
   async pharmacyInbox(query = {}) {
     await pause();
     const page = mocks.pharmacyInbox as Page<InboxItem>;
@@ -261,6 +273,7 @@ const mock: typeof live = {
     await pause();
     const item = mockInbox().find((row) => row.requestId === requestId);
     if (!item) throw new ApiClientError(404, "NOT_FOUND", "الطلب غير موجود.");
+    localStorage.setItem(readKey(), JSON.stringify([...new Set([...readMock<string[]>(readKey(), []), requestId])]));
     const request = mocks.requestWithTwoResponses.id === requestId ? mocks.requestWithTwoResponses : null;
     return {
       ...item, imageUrl: null, originalDrugName: request?.originalDrugName ?? null, allowedDurations: [30, 60, 120, 240, 1440],

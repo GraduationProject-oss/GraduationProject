@@ -103,6 +103,13 @@ describe.runIf(process.env.RUN_REQUEST_INTEGRATION === "1")("admin reviews, noti
     expect(empty.body).toMatchObject({ data: [], summary: { reviewCount: 0, averageRating: null } });
   });
 
+  it("keeps support read-only across account mutations and delivery retries", async () => {
+    const pharmacy = "/api/admin/pharmacies/" + ids.pharmacies[0];
+    await http.patch(pharmacy + "/status").set(support.headers).send({isActive:false}).expect(403);
+    await http.post(pharmacy + "/credentials").set(support.headers).expect(403);
+    await http.patch("/api/admin/users/" + randomUUID() + "/status").set(support.headers).send({isActive:false}).expect(403);
+  });
+
   it("logs deliveries with recipient names and status counts", async () => {
     const res = await http.get("/api/admin/notifications").query({ requestId: ids.requests[0] }).set(support.headers);
     expect(res.status).toBe(200);

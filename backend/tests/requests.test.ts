@@ -165,7 +165,8 @@ describe.runIf(process.env.RUN_REQUEST_INTEGRATION === "1")("requests, prescript
     expect(after.find((n) => n.channel === "EMAIL")!.attempts).toBe(2);
     expect(setup.sendPush).toHaveBeenCalledTimes(1);
     expect(await prisma.requestRecipient.count({ where: { requestId } })).toBe(1);
-    expect(setup.sendMail.mock.calls.at(-1)![0].text).toContain(`/pharmacy/inbox/${requestId}`);
+    // Other open requests may also be retried. Both attempts must point to this request.
+    expect(setup.sendMail.mock.calls.filter(([mail]) => mail.text.includes(`/pharmacy/inbox/${requestId}`))).toHaveLength(2);
 
     const otherKey = await http.post("/api/requests").set(other.headers).set("Idempotency-Key", key).send(body);
     expect(otherKey.status).toBe(201);
@@ -208,10 +209,21 @@ describe.runIf(process.env.RUN_REQUEST_INTEGRATION === "1")("requests, prescript
       expect(await prisma.requestRecipient.count({ where: { pharmacyId: quiet.id } })).toBe(0);
     }
 
+    const feed = "/api/pharmacy/notifications";
+    const notices = await http.get(feed).set(nearHeaders);
+    expect(notices.body.unreadCount).toBe(2);
+    expect(notices.body.data).toHaveLength(2);
+    expect((await http.get(feed).set(farHeaders)).body.data).toEqual([]);
+    expect((await http.put(feed + "/read").set(owner.headers)).status).toBe(403);
     const detail = await http.get(`/api/pharmacy/inbox/${requestId}`).set(nearHeaders);
     expect(detail.body).toMatchObject({ requestId, originalDrugName: `zzq${run} 50mg`, imageUrl: null, allowedDurations: [30, 60, 120, 240, 1440] });
     expect(detail.body).not.toHaveProperty("otherResponseCount");
     expect(await prisma.notification.count({ where: { requestId, isRead: false } })).toBe(0);
+    expect((await http.get(feed + "?unread=true").set(nearHeaders)).body.data).toHaveLength(1);
+    await http.put(feed + "/read").set(farHeaders).expect(204);
+    expect((await http.get(feed).set(nearHeaders)).body.unreadCount).toBe(1);
+    await http.put(feed + "/read").set(nearHeaders).expect(204);
+    expect((await http.get(feed).set(nearHeaders)).body.unreadCount).toBe(0);
     expect((await http.get(`/api/pharmacy/inbox/${requestId}`).set(farHeaders)).status).toBe(404);
     expect((await http.get("/api/pharmacy/inbox").set(owner.headers)).status).toBe(403);
 
@@ -258,6 +270,27 @@ describe.runIf(process.env.RUN_REQUEST_INTEGRATION === "1")("requests, prescript
     expect(down.body.error.code).toBe("AI_UNAVAILABLE");
     aiMode = "ok";
     expect(await prisma.prescriptionUpload.count({ where: { userId: owner.id } })).toBe(1);
+  });
+
+  it("retries failed storage cleanup and preserves open requests", async () => {
+    const { cleanupUploads } = await import("../src/modules/drugs/cleanup.js");
+    const owner = await patient();
+    const upload = async () => (await http.post("/api/ocr").set(owner.headers).attach("image", png, "test.png")).body.imagePublicId;
+    const unused = await upload();
+    const used = await upload();
+    const body = { drugName: "Test", location: point, imagePublicId: used };
+    const created = await http.post("/api/requests").set(owner.headers).send(body).expect(201);
+    const later = Date.now() + 2 * 86400000;
+    const lookup = (publicId: string) => prisma.prescriptionUpload.findUnique({ where: { publicId } });
+    await cleanupUploads(later, 1, 1, async () => { throw Error("offline"); });
+    expect((await lookup(unused))?.deletingAt).toBeTruthy();
+    expect((await lookup(used))?.deletingAt).toBeNull();
+    await http.post("/api/requests").set(owner.headers).send({...body, imagePublicId:unused}).expect(422);
+    await http.put("/api/requests/" + created.body.id + "/cancel").set(owner.headers).send({}).expect(200);
+    await cleanupUploads(later, 1, 1);
+    expect(await lookup(unused)).toBeNull();
+    expect(await lookup(used)).toBeNull();
+    expect((await prisma.drugRequest.findUniqueOrThrow({ where:{ id:created.body.id } })).imagePublicId).toBeNull();
   });
 
   it("registers device tokens per owner and removes only the caller's token", async () => {

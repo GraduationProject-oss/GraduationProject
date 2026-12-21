@@ -5,6 +5,9 @@ import { prisma } from "./config/prisma.js";
 import { settleDeliveries, startDeliveryRetries } from "./modules/distribution/distribution.js";
 import { startExpiryJob } from "./modules/lifecycle/lifecycle.js";
 
+import { startCleanup } from "./modules/drugs/cleanup.js";
+
+const stopCleanup = startCleanup();
 const server = createApp().listen(env.PORT, () => {
   logger.info(`Pharma Finder API listening on http://localhost:${env.PORT}`);
 });
@@ -15,6 +18,7 @@ const stopExpiry = startExpiryJob();
 
 async function shutdown(signal: string) {
   logger.info(`${signal} received, shutting down`);
+  stopCleanup();
   stopRetries();
   stopExpiry();
   server.close();

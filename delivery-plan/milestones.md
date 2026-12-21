@@ -1,6 +1,6 @@
 # Phases, Milestones, and Estimates
 
-Use the [delivery plan](README.md) to split work and the [acceptance tests](acceptance.md) to close each milestone. Target dates and estimates remain open until agreed by the team. Status below reflects repository evidence on 14 December 2026. Work on later tasks can start before an earlier milestone passes.
+Use the [delivery plan](README.md) to split work and the [acceptance tests](acceptance.md) to close each milestone. Target dates and estimates remain open until agreed by the team. The table records the 14 December 2026 baseline. See the [21 December release handoff](release.md) for subsequent API and Web work. Work on later tasks can start before an earlier milestone passes.
 
 ## Milestone table (to be filled by the project lead)
 

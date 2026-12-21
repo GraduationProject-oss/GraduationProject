@@ -43,7 +43,7 @@ usersRouter.put("/profile", async (req, res) => {
         !(body.phone === undefined ? currentPhone : body.phone) && !googleSub) {
       throw new ApiError(422, "VALIDATION_ERROR", "Keep at least one sign-in identifier.");
     }
-    return tx.user.update({ where: { id }, data: body, select: profile });
+    return tx.user.update({ where: { id }, data: { ...body, ...(body.email !== undefined && body.email !== currentEmail && {resetHash:null, resetUntil:null}) }, select: profile });
   }));
   res.json(serialize(updated));
 });

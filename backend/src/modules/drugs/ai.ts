@@ -34,13 +34,18 @@ const names = (value: unknown): AiName[] => Array.isArray(value)
 async function call(kind: "correct" | "ocr", init: RequestInit) {
   let res: Response;
   try {
-    res = await fetch(`${env.AI_SERVICE_URL.replace(/\/$/, "")}/${kind}`, { ...init, signal: AbortSignal.timeout(env.AI_TIMEOUT_MS) });
+    const headers = new Headers(init.headers);
+    if (env.AI_SERVICE_TOKEN) headers.set("Authorization", "Bearer " + env.AI_SERVICE_TOKEN);
+    res = await fetch(`${env.AI_SERVICE_URL.replace(/\/$/, "")}/${kind}`, { ...init, headers, redirect: "error", signal: AbortSignal.timeout(env.AI_TIMEOUT_MS) });
   } catch {
     throw unavailable(kind);
   }
   if (!res.ok) throw unavailable(kind);
   try {
-    return await res.json() as Record<string, unknown>;
+    const result = await res.json() as Record<string, unknown>;
+    if (kind === "ocr" && typeof result.text !== "string") throw unavailable(kind);
+    if (!Array.isArray(kind === "ocr" ? result.names ?? result.suggestions : result.suggestions)) throw unavailable(kind);
+    return result;
   } catch {
     throw unavailable(kind);
   }

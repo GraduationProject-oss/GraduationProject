@@ -90,6 +90,8 @@ model AuthSession {
 }
 
 model User {
+  resetHash    String? @map("reset_hash")
+  resetUntil   DateTime? @map("reset_until") @db.Timestamptz
   id           String   @id @default(uuid()) @db.Uuid
   fullName     String   @map("full_name") @db.VarChar(100)
   email        String?  @unique @db.VarChar(255)
@@ -235,6 +237,7 @@ model RequestRecipient {
 /// BE-05 / DEC-04: a prescription image accepted by POST /api/ocr. A request may attach only an
 /// upload owned by the same patient, and each upload at most once.
 model PrescriptionUpload {
+  deletingAt DateTime? @map("deleting_at") @db.Timestamptz
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @map("user_id") @db.Uuid
   publicId  String   @unique @map("public_id") @db.VarChar(255)
@@ -245,6 +248,7 @@ model PrescriptionUpload {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([deletingAt, createdAt], map: "prescription_cleanup_idx")
   @@map("prescription_uploads")
 }
 
