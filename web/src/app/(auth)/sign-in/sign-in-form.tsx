@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock3, Mail, ShieldCheck, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Brand, SignInArtwork } from "@/components/accounts/brand";
@@ -17,7 +18,6 @@ export function SignInForm() {
   const [error, setError] = useState<string>();
   const [passwordError, setPasswordError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const [help, setHelp] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,9 +62,8 @@ export function SignInForm() {
           <PasswordField name="password" id="password" label="كلمة المرور" autoComplete="current-password" required error={passwordError} />
           <div className="pf-sign-in-options">
             <label className="pf-check"><input type="checkbox" name="remember" defaultChecked /> تذكرني على الجهاز ده</label>
-            <button type="button" className="pf-link" aria-expanded={help} onClick={() => setHelp((shown) => !shown)}>نسيت كلمة المرور؟</button>
+            <Link className="pf-link" href="/forgot-password">نسيت كلمة المرور؟</Link>
           </div>
-          {help && <p className="pf-note">كلّم إدارة Pharma Finder عشان تساعدك تسترجع الدخول لحسابك.</p>}
           <button type="submit" className="pf-btn pf-btn-primary pf-btn-large" disabled={pending}>{pending ? "جاري تسجيل الدخول…" : "تسجيل الدخول"}</button>
         </form>
         <div className="pf-note"><ShieldCheck size={18} /><span>حسابات الصيدليات بتتعمل من الإدارة. لو معندكش بيانات دخول، كلّم إدارة Pharma Finder في سوهاج.</span></div>

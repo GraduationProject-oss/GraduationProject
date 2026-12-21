@@ -126,6 +126,10 @@
 .pf-first-password { max-width: 600px; display: grid; gap: 20px; }
 .pf-first-password-form { display: grid; gap: 14px; }
 .pf-first-password-form .pf-subtle:has(+ .pf-field) { margin-top: -8px; }
+.pf-password-panel { max-width: 560px; display: grid; gap: 18px; }
+.pf-password-panel h2 { font-size: 18px; font-weight: 700; }
+.pf-role-select { min-height: 40px; padding: 6px 12px; border: 1px solid var(--pf-border); border-radius: 10px; background: white; font: inherit; }
+.pf-role-select:focus-visible { outline: 2px solid var(--pf-teal-ink); outline-offset: 2px; }
 .pf-steps { display: flex; align-items: center; gap: 10px; width: 100%; white-space: nowrap; font-size: 13px; }
 .pf-steps > span { display: flex; align-items: center; gap: 8px; color: var(--pf-subtle); }
 .pf-steps > span[aria-current] { color: var(--pf-ink); font-weight: 700; }

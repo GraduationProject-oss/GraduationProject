@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from "node:crypto";
 import { mailer } from "../../config/mailer.js";
 import bcrypt from "bcryptjs";
 import { Router } from "express";
@@ -7,9 +6,11 @@ import { OAuth2Client } from "google-auth-library";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { prisma } from "../../config/prisma.js";
-import { authenticate, requireRole } from "../../middleware/auth.js";
+import { authenticate } from "../../middleware/auth.js";
+import { clientKey } from "../../utils/clientIp.js";
 import { ApiError } from "../../utils/errors.js";
-import { email, isUniqueError, password, phone, withUniqueIdentifiers } from "./identity.js";
+import { email, isUniqueError, password, phone, staffPassword, withUniqueIdentifiers } from "./identity.js";
+import { confirmRecovery, prepareRecovery } from "./recovery.js";
 import { assertActive, loadAccount, revokeRefresh, rotateSession, sessionUser, startSession } from "./sessions.js";
 
 const name = z.string().trim().min(1).max(100);
@@ -33,7 +34,8 @@ const registerSchema = z.object({
 });
 const refreshSchema = z.object({ refreshToken: z.string().min(1).max(128) });
 const changePasswordSchema = z.object({
-  password: password.refine((value) => value.length >= 10 && /[0-9]/.test(value), "Use at least 10 characters and one number."),
+  password,
+  currentPassword: z.string().max(72).optional(),
 });
 const dummyHash = bcrypt.hashSync("unused-password-for-unknown-accounts", 10);
 
@@ -43,6 +45,7 @@ const authLimit = rateLimit({
   limit: env.NODE_ENV === "test" ? 1000 : 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+  keyGenerator: clientKey,
   handler: (_req, _res, next) => next(new ApiError(429, "RATE_LIMITED", "Too many attempts. Try again later.")),
 });
 authRouter.use((_req, res, next) => {
@@ -96,41 +99,18 @@ authRouter.post("/register", authLimit, async (req, res) => {
   res.status(201).json(await startSession(account));
 });
 
-const resetDigest = (token: string) => createHash("sha256").update(token).digest("hex");
-
+/** Emails a single-use code. The answer never says whether the account exists. */
 authRouter.post("/recovery", authLimit, async (req, res) => {
-  const address = email.parse(req.body?.email);
+  const { email: address } = z.object({ email }).parse(req.body);
   if (!mailer) throw new ApiError(503, "INTERNAL_ERROR", "Email unavailable.");
-  const token = randomBytes(24).toString("hex");
-  const resetHash = resetDigest(token);
-  const { count } = await prisma.user.updateMany({
-    where: { email:address, isActive:true, passwordHash:{not:null},
-      OR:[{resetUntil:null},{resetUntil:{lte:new Date(Date.now() + 14 * 60000)}}] },
-    data: { resetHash, resetUntil: new Date(Date.now() + 15 * 60000) },
-  });
+  const send = await prepareRecovery(address);
   res.sendStatus(202);
-  if (!count) return;
-  try {
-    const sent = await mailer.sendMail({from:env.MAIL_FROM, to:address, subject:"استعادة حساب Pharma Finder",
-      text: "انسخ الرمز التالي في التطبيق خلال ١٥ دقيقة. لو ما طلبتش تغيير كلمة المرور تجاهل الرسالة.\n" + token });
-    if (!sent.accepted.length) throw Error("Rejected");
-  } catch {
-    await prisma.user.updateMany({where:{email:address,resetHash}, data:{resetHash:null,resetUntil:null}});
-  }
+  await send?.();
 });
 
 authRouter.post("/recovery/confirm", authLimit, async (req, res) => {
-  const body = z.object({email, token:z.string().regex(/^[a-f0-9]{48}$/), password}).parse(req.body);
-  const resetHash = resetDigest(body.token);
-  const passwordHash = await bcrypt.hash(body.password, 10);
-  await prisma.$transaction(async tx => {
-    const users = await tx.user.updateManyAndReturn({
-      where:{email:body.email, resetHash, resetUntil:{gt:new Date()}, isActive:true},
-      data:{passwordHash, resetHash:null, resetUntil:null}, select:{id:true},
-    });
-    if (!users.length) throw ApiError.unauthorized("Invalid or expired code.");
-    await tx.authSession.deleteMany({where:{role:"PATIENT", accountId:users[0].id}});
-  });
+  const body = z.object({ email, token: z.string().regex(/^[a-f0-9]{48}$/), password }).parse(req.body);
+  await confirmRecovery(body.email, body.token, body.password);
   res.sendStatus(204);
 });
 
@@ -171,23 +151,38 @@ authRouter.get("/session", authenticate, async (req, res) => {
   res.json(sessionUser(account));
 });
 
-authRouter.put("/password", authenticate, requireRole("PHARMACY"), authLimit, async (req, res) => {
+/**
+ * Replaces the caller's password. A pharmacy holding a temporary password sends only the new one;
+ * everyone else also proves the current one. Other sessions for the account are revoked.
+ */
+authRouter.put("/password", authenticate, authLimit, async (req, res) => {
+  const { role, id, sessionId } = req.user!;
   const body = changePasswordSchema.parse(req.body);
-  const account = await prisma.pharmacy.findUniqueOrThrow({ where: { id: req.user!.id } });
-  if (!account.mustChangePassword) throw ApiError.forbidden("A temporary password is required for this operation.");
-  if (await bcrypt.compare(body.password, account.passwordHash)) {
-    throw new ApiError(422, "VALIDATION_ERROR", "Choose a password different from the temporary password.");
+  if (role !== "PATIENT") z.object({ password: staffPassword }).parse(body);
+  const account = await loadAccount(role, id);
+  assertActive(account);
+  const current = account.passwordHash;
+  if (!current) throw ApiError.forbidden("This account signs in with Google.");
+  const temporary = "mustChangePassword" in account && account.mustChangePassword;
+  if (!temporary && !(body.currentPassword && await bcrypt.compare(body.currentPassword, current))) {
+    throw new ApiError(422, "VALIDATION_ERROR", "The current password is incorrect.",
+      [{ field: "currentPassword", message: "Incorrect password." }]);
   }
-  const passwordHash = await bcrypt.hash(body.password, 10);
+  if (await bcrypt.compare(body.password, current)) {
+    throw new ApiError(422, "VALIDATION_ERROR", "Choose a password different from the current password.",
+      [{ field: "password", message: "Choose a different password." }]);
+  }
+  const passwordHash = await bcrypt.hash(body.password, role === "ADMIN" ? 12 : 10);
   await prisma.$transaction(async (tx) => {
-    const changed = await tx.pharmacy.updateMany({
-      where: { id: account.id, passwordHash: account.passwordHash, mustChangePassword: true, isActive: true },
-      data: { passwordHash, mustChangePassword: false },
-    });
-    if (!changed.count) throw ApiError.conflict("CONFLICT", "The password has changed. Sign in again.");
-    await tx.authSession.deleteMany({ where: { accountId: account.id, role: "PHARMACY", id: { not: req.user!.sessionId } } });
+    const where = { id, passwordHash: current, isActive: true };
+    const data = { passwordHash, resetHash: null, resetUntil: null };
+    const { count } = role === "ADMIN" ? await tx.adminUser.updateMany({ where, data })
+      : role === "PHARMACY" ? await tx.pharmacy.updateMany({ where, data: { ...data, mustChangePassword: false } })
+        : await tx.user.updateMany({ where, data });
+    if (!count) throw ApiError.conflict("CONFLICT", "The password has changed. Sign in again.");
+    await tx.authSession.deleteMany({ where: { accountId: id, role, id: { not: sessionId } } });
   });
-  const updated = await loadAccount("PHARMACY", account.id);
+  const updated = await loadAccount(role, id);
   assertActive(updated);
   res.json(sessionUser(updated));
 });

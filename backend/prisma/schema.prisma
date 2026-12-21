@@ -126,6 +126,8 @@ model Pharmacy {
   latitude          Decimal?  @db.Decimal(10, 8)
   longitude         Decimal?  @db.Decimal(11, 8)
   mustChangePassword Boolean  @default(false) @map("must_change_password")
+  resetHash         String?   @map("reset_hash")
+  resetUntil        DateTime? @map("reset_until") @db.Timestamptz
   profileCompletedAt DateTime? @map("profile_completed_at") @db.Timestamptz
   rating            Decimal   @default(0) @db.Decimal(2, 1)
   isActive          Boolean   @default(true) @map("is_active")
@@ -322,6 +324,8 @@ model AdminUser {
   fullName     String    @map("full_name") @db.VarChar(100)
   email        String    @unique @db.VarChar(255)
   passwordHash String    @map("password_hash")
+  resetHash    String?   @map("reset_hash")
+  resetUntil   DateTime? @map("reset_until") @db.Timestamptz
   role         AdminRole
   isActive     Boolean   @default(true) @map("is_active")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz

@@ -90,7 +90,11 @@ paths:
     post:
       tags: [Auth]
       security: []
-      summary: Email a patient a single-use password reset token valid for 15 minutes
+      summary: Email a single-use password reset valid for 15 minutes
+      description: |
+        Works for every role with a password and an email. A patient receives a code to paste in the app.
+        A pharmacy or administrator receives a `/reset-password` dashboard link that carries the email and
+        code in its fragment. At most one email a minute is sent to an account.
       requestBody:
         required: true
         content:
@@ -108,7 +112,8 @@ paths:
     post:
       tags: [Auth]
       security: []
-      summary: Replace a patient password and revoke sessions
+      summary: Replace a password with an emailed code and revoke every session
+      description: Pharmacy and administrator passwords need at least 10 characters and one digit. This also replaces a pharmacy's temporary password.
       requestBody:
         required: true
         content:
@@ -230,7 +235,10 @@ paths:
   /api/auth/password:
     put:
       tags: [Auth]
-      summary: Replace a pharmacy's temporary password during its first sign-in
+      summary: Change the signed-in account's password
+      description: |
+        A pharmacy with `mustChangePassword` sends only the new password. Every other caller also sends
+        `currentPassword`; a wrong one returns 422 with `details[].field` set to `currentPassword`.
       requestBody:
         required: true
         content:
@@ -239,7 +247,8 @@ paths:
               type: object
               required: [password]
               properties:
-                password: { type: string, minLength: 10, description: Must contain at least one digit and differ from the temporary password. Maximum 72 UTF-8 bytes. }
+                password: { type: string, minLength: 8, description: Must differ from the current password. Maximum 72 UTF-8 bytes. Pharmacies and administrators need at least 10 characters and one digit. }
+                currentPassword: { type: string, description: Required unless the account holds a temporary password. }
       responses:
         '200':
           description: Updated session identity. Other sessions for this account are revoked.
@@ -925,6 +934,110 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AdminUserRow' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/admin/admins:
+    get:
+      tags: [Admin]
+      summary: List dashboard team accounts
+      x-required-admin-roles: [SUPER_ADMIN]
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 100 } }
+        - { name: status, in: query, required: false, schema: { type: string, enum: [ACTIVE, SUSPENDED] } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: A page of accounts, newest first.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Paginated'
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: '#/components/schemas/AdminTeamRow' } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create a team account and email a link to choose its password
+      description: The link is valid for 24 hours. The account is kept when the email fails, so the invitation can be sent again.
+      x-required-admin-roles: [SUPER_ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, role]
+              properties:
+                fullName: { type: string, maxLength: 100 }
+                email: { type: string, format: email }
+                role: { $ref: '#/components/schemas/AdminRole' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/AdminTeamRow'
+                  - type: object
+                    required: [invitation]
+                    properties:
+                      invitation: { $ref: '#/components/schemas/AdminInvitation' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/DuplicateIdentifier' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/admin/admins/{adminId}:
+    patch:
+      tags: [Admin]
+      summary: Change a team member's role or suspend them
+      description: Suspension revokes current sessions. A super admin cannot change their own account, so one always remains.
+      x-required-admin-roles: [SUPER_ADMIN]
+      parameters:
+        - { name: adminId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                role: { $ref: '#/components/schemas/AdminRole' }
+                isActive: { type: boolean }
+      responses:
+        '200':
+          description: Updated account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminTeamRow' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The caller tried to change their own account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/admin/admins/{adminId}/invitation:
+    post:
+      tags: [Admin]
+      summary: Email a new 24-hour link to choose a password
+      x-required-admin-roles: [SUPER_ADMIN]
+      parameters:
+        - { name: adminId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Delivery result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminInvitation' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The account is suspended.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /api/admin/pharmacies:
     get:
       tags: [Admin]
@@ -1695,6 +1808,24 @@ components:
         ownerId: { type: string, format: uuid }
         platform: { type: string, enum: [WEB, ANDROID, IOS] }
         lastSeenAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    AdminRole:
+      type: string
+      enum: [SUPER_ADMIN, ADMIN, SUPPORT]
+    AdminInvitation:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [SENT, FAILED] }
+    AdminTeamRow:
+      type: object
+      required: [id, fullName, email, role, isActive, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        fullName: { type: string }
+        email: { type: string }
+        role: { $ref: '#/components/schemas/AdminRole' }
+        isActive: { type: boolean }
         createdAt: { type: string, format: date-time }
     AdminUserRow:
       type: object

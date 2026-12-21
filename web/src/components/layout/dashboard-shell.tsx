@@ -25,6 +25,7 @@ export function useDashboardUser() {
 
 const subtitles: Record<string, string> = {
   "/admin/users": "إدارة حسابات المرضى وحالة الوصول",
+  "/admin/admins": "حسابات المشرفين والدعم الفني وصلاحياتهم",
   "/admin/pharmacies": "إدارة حسابات الصيدليات في سوهاج ومتابعة إرسال بيانات الدخول",
   "/pharmacy/profile": "البيانات دي بتظهر للمرضى بعد ما ترد على طلباتهم",
   "/pharmacy/inbox": "طلبات المرضى اللي وصلت لصيدليتك حسب نطاق التوزيع",
@@ -61,7 +62,7 @@ export function DashboardShell({ area, children }: { area: "pharmacy" | "admin";
   const [actions, setActions] = useState<HTMLDivElement | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
-  const nav = area === "admin" ? adminNav : pharmacyNav;
+  const nav = (area === "admin" ? adminNav : pharmacyNav).filter((item) => !item.superAdminOnly || user?.adminRole === "SUPER_ADMIN");
   const gated = user?.role === "PHARMACY" && (user.mustChangePassword || user.profileSetupRequired);
   const ready = Boolean(user && !gated && user.role === (area === "admin" ? "ADMIN" : "PHARMACY"));
 

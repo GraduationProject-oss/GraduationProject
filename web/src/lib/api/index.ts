@@ -5,7 +5,7 @@ import { config } from "@/lib/config";
 import { clearLocalSession, clearMockSession, getMockSession, saveMockSession } from "@/lib/auth/session";
 import { apiDownload, apiFetch, ApiClientError, type Download } from "./client";
 import type {
-  AccountQuery, AdminPharmacyRow, AdminRequestQuery, AdminUserRow, Analytics, CredentialsDelivery, DeviceToken,
+  AccountQuery, AdminInvitation, AdminPharmacyRow, AdminRequestQuery, AdminRole, AdminTeamRow, AdminUserRow, Analytics, CredentialsDelivery, DeviceToken,
   DrugRequestDetail, DrugRequestSummary, InboxItem, InboxItemDetail, InboxQuery, NewPharmacy, NotificationPage,
   NotificationQuery, NotificationRecord, Page, PharmacyProfile, PharmacyProfileUpdate, PharmacyResponse, ResponseQuery,
   Review, ReviewPage, ReviewQuery, SessionUser, SystemSettings, AnalyticsQuery,
@@ -31,7 +31,14 @@ const live = {
     if (navigator.locks) await navigator.locks.request("pf-session-refresh", revoke);
     else await revoke();
   },
-  changePassword: (password: string) => apiFetch<SessionUser>("/api/auth/password", json("PUT", { password })),
+  changePassword: (password: string, currentPassword?: string) => apiFetch<SessionUser>("/api/auth/password", json("PUT", { password, currentPassword })),
+  requestRecovery: (email: string) => apiFetch<void>("/api/auth/recovery", json("POST", { email })),
+  confirmRecovery: (body: { email: string; token: string; password: string }) => apiFetch<void>("/api/auth/recovery/confirm", json("POST", body)),
+  admins: (query: AccountQuery) => apiFetch<Page<AdminTeamRow>>("/api/admin/admins" + queryString(query)),
+  createAdmin: (body: { fullName: string; email: string; role: AdminRole }) =>
+    apiFetch<AdminTeamRow & { invitation: AdminInvitation }>("/api/admin/admins", json("POST", body)),
+  updateAdmin: (id: string, body: { role?: AdminRole; isActive?: boolean }) => apiFetch<AdminTeamRow>("/api/admin/admins/" + id, json("PATCH", body)),
+  inviteAdmin: (id: string) => apiFetch<AdminInvitation>("/api/admin/admins/" + id + "/invitation", json("POST")),
   pharmacies: (query: AccountQuery) => apiFetch<Page<AdminPharmacyRow>>("/api/admin/pharmacies" + queryString(query)),
   createPharmacy: (body: NewPharmacy) => apiFetch<Row>("/api/admin/pharmacies", json("POST", body)),
   resendCredentials: (id: string) => apiFetch<CredentialsDelivery>("/api/admin/pharmacies/" + id + "/credentials", json("POST")),
@@ -149,7 +156,35 @@ function filtered<T extends { isActive?: boolean }>(rows: T[], query: AccountQue
     (!query.q || searchText(row).toLowerCase().includes(query.q.toLowerCase()))) };
 }
 
+const adminsKey = "pf_mock_admins";
+const seedAdmins: AdminTeamRow[] = [
+  { id: "mock-admin", fullName: "مدير النظام", email: "admin@example.com", role: "SUPER_ADMIN", isActive: true, createdAt: "2026-01-01T00:00:00Z" },
+  { id: "mock-support", fullName: "الدعم الفني", email: "support@example.com", role: "SUPPORT", isActive: true, createdAt: "2026-01-01T00:00:00Z" },
+];
+const readAdmins = () => readMock(adminsKey, seedAdmins);
+
 const mock: typeof live = {
+  async requestRecovery() { await pause(); },
+  async confirmRecovery() { await pause(); },
+  async admins(query) {
+    await pause();
+    return filtered(readAdmins(), query, (row) => row.fullName + " " + row.email);
+  },
+  async createAdmin(body) {
+    await pause();
+    const rows = readAdmins();
+    if (rows.some((row) => row.email === body.email)) throw new ApiClientError(409, "DUPLICATE_IDENTIFIER", "البريد مسجّل بالفعل.");
+    const row: AdminTeamRow = { ...body, id: crypto.randomUUID(), isActive: true, createdAt: new Date().toISOString() };
+    localStorage.setItem(adminsKey, JSON.stringify([row, ...rows]));
+    return { ...row, invitation: { status: "SENT" } };
+  },
+  async updateAdmin(id, body) {
+    await pause();
+    const rows = readAdmins().map((row) => row.id === id ? { ...row, ...body } : row);
+    localStorage.setItem(adminsKey, JSON.stringify(rows));
+    return rows.find((row) => row.id === id)!;
+  },
+  async inviteAdmin() { await pause(); return { status: "SENT" }; },
   async login({ email, phone, password }) {
     await pause();
     if (!password) throw new ApiClientError(422, "VALIDATION_ERROR", "أدخل كلمة المرور.");

@@ -14,6 +14,10 @@ const schema = z.object({
   JWT_REFRESH_SECRET: z.string().min(8),
   JWT_ACCESS_EXPIRES_IN: z.coerce.number().int().positive().default(900),
   JWT_REFRESH_EXPIRES_IN: z.coerce.number().int().positive().default(2_592_000),
+  // Shared with the web server so rate limits count each dashboard visitor separately. Empty disables it.
+  WEB_PROXY_SECRET: z.string().default("").refine((v) => !v || v.length >= 32, "Use at least 32 characters."),
+  // Reverse proxies in front of the API, used to read the caller's address.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   AI_SERVICE_URL: z.string().url().default("http://localhost:8000"),
   AI_SERVICE_TOKEN: z.string().default(""),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
@@ -40,7 +44,8 @@ const schema = z.object({
   EXPIRY_SWEEP_SECONDS: z.coerce.number().int().min(0).default(30),
 });
 
-const parsed = schema.safeParse(process.env);
+// Hosting dashboards store a skipped value as an empty string. Treat it as unset so defaults apply.
+const parsed = schema.safeParse(Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== "")));
 if (!parsed.success) {
   console.error("Invalid environment configuration:", z.treeifyError(parsed.error));
   process.exit(1);

@@ -6,8 +6,10 @@ import {
   ClipboardList,
   History,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   Settings,
+  ShieldCheck,
   Star,
   Store,
   Timer,
@@ -19,6 +21,8 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  /** Hidden from other administrators. The API enforces it. */
+  superAdminOnly?: boolean;
 }
 
 export const pharmacyNav: NavItem[] = [
@@ -27,6 +31,7 @@ export const pharmacyNav: NavItem[] = [
   { href: "/pharmacy/history", label: "سجل الطلبات", icon: History },
   { href: "/pharmacy/profile", label: "الملف ومواعيد العمل", icon: Store },
   { href: "/pharmacy/notifications", label: "الإشعارات", icon: Bell },
+  { href: "/pharmacy/account", label: "كلمة المرور", icon: KeyRound },
 ];
 
 export const adminNav: NavItem[] = [
@@ -38,4 +43,6 @@ export const adminNav: NavItem[] = [
   { href: "/admin/analytics", label: "التحليلات والتقارير", icon: BarChart3 },
   { href: "/admin/notifications", label: "سجل الإشعارات", icon: Activity },
   { href: "/admin/settings", label: "الإعدادات", icon: Settings },
+  { href: "/admin/admins", label: "فريق الإدارة", icon: ShieldCheck, superAdminOnly: true },
+  { href: "/admin/account", label: "كلمة المرور", icon: KeyRound },
 ];

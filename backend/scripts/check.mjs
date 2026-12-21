@@ -17,7 +17,9 @@ for(const key of ["JWT_ACCESS_SECRET","JWT_REFRESH_SECRET"]) check(e[key]?.lengt
 for(const key of ["WEB_URL","AI_SERVICE_URL"]) check(https(e[key]),key);
 check(e.CORS_ORIGINS?.split(",").map(v=>v.trim()).includes(e.WEB_URL) && https(e.WEB_URL),"CORS_ORIGINS");
 for(const key of ["UNUSED_UPLOAD_HOURS","CLOSED_UPLOAD_DAYS"]) check(Number(e[key])>0,key);
+check(e.WEB_PROXY_SECRET?.length>=32,"WEB_PROXY_SECRET");
 if (!process.argv.includes("--backend")) {
+  check(web.WEB_PROXY_SECRET===e.WEB_PROXY_SECRET,"WEB_PROXY_SECRET mismatch");
   check(web.NEXT_PUBLIC_DATA_SOURCE==="api","NEXT_PUBLIC_DATA_SOURCE");
   for(const key of ["API_URL","NEXT_PUBLIC_API_URL","WEB_ORIGIN"]) check(https(web[key]),key);
   check(web.WEB_ORIGIN===e.WEB_URL,"WEB_ORIGIN / WEB_URL");

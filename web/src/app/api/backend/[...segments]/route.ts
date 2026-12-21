@@ -38,19 +38,27 @@ async function handler(req: NextRequest, context: { params: Promise<{ segments: 
   const login = req.method === "POST" && path === "auth/login";
   const refresh = req.method === "POST" && path === "auth/refresh";
   const logout = req.method === "POST" && path === "auth/logout";
-  if (segments[0] === "auth" && !login && !refresh && !logout &&
+  // Password recovery works signed out and never sends this browser's session.
+  const recovery = req.method === "POST" && (path === "auth/recovery" || path === "auth/recovery/confirm");
+  if (segments[0] === "auth" && !login && !recovery && !refresh && !logout &&
       path !== "auth/session" && path !== "auth/password") {
     return errorResponse(404, "NOT_FOUND", "Route not found.");
   }
   const accessToken = req.cookies.get(ACCESS)?.value;
   const refreshToken = req.cookies.get(REFRESH)?.value;
-  if (!login && (!accessToken || !refreshToken)) {
+  if (!login && !recovery && (!accessToken || !refreshToken)) {
     return logout ? clearSession(new NextResponse(null, { status: 204, headers: noStore }))
       : errorResponse(401, "UNAUTHORIZED", "Sign in to continue.");
   }
 
   const headers = new Headers({ "Accept-Language": "ar-EG" });
-  if (accessToken && !login) headers.set("Authorization", `Bearer ${accessToken}`);
+  if (accessToken && !login && !recovery) headers.set("Authorization", `Bearer ${accessToken}`);
+  // Lets the API rate-limit each visitor instead of this server. The host must set x-real-ip itself, as Vercel does.
+  const clientIp = req.headers.get("x-real-ip");
+  if (process.env.WEB_PROXY_SECRET && clientIp) {
+    headers.set("X-Pf-Client-Ip", clientIp);
+    headers.set("X-Pf-Proxy-Secret", process.env.WEB_PROXY_SECRET);
+  }
   const contentType = req.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
   let body = writing ? await req.text() : undefined;

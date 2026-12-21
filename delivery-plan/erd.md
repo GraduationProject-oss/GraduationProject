@@ -57,6 +57,8 @@ erDiagram
         TIMESTAMP credentials_sent_at "nullable"
         TIMESTAMP created_at
         TIMESTAMP updated_at
+        TEXT reset_hash "one-use email token digest, nullable"
+        TIMESTAMPTZ reset_until "nullable"
     }
 
     PHARMACY_SCHEDULE {
@@ -175,6 +177,8 @@ erDiagram
         BOOLEAN is_active "default true"
         TIMESTAMP created_at
         TIMESTAMP updated_at
+        TEXT reset_hash "one-use email token digest, nullable"
+        TIMESTAMPTZ reset_until "nullable"
     }
 
     SYSTEM_SETTINGS {

@@ -67,6 +67,10 @@ export const requireAdminWrite: RequestHandler = (req, _res, next) => {
   next(ApiError.forbidden());
 };
 
+export const requireSuperAdmin: RequestHandler = (req, _res, next) => {
+  next(req.user?.adminRole === "SUPER_ADMIN" ? undefined : ApiError.forbidden());
+};
+
 export const requirePermanentPassword: RequestHandler = (req, _res, next) => {
   if (req.user?.mustChangePassword) {
     return next(new ApiError(403, "PASSWORD_CHANGE_REQUIRED", "Change your temporary password first."));

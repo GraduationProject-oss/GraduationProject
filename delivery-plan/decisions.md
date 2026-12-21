@@ -34,6 +34,7 @@ Use this log with the [contract](openapi.yaml), [state transitions](state-machin
 | Read users, pharmacies, requests, reviews, notification log and settings | Yes | Yes | Yes |
 | Read analytics and download CSV | Yes | Yes | Yes |
 | Create pharmacies, change user or pharmacy status, update settings | Yes | Yes | No |
+| List, invite, suspend and change the role of team accounts | Yes | No | No |
 
 Check `x-required-admin-roles` on the server for each operation. The common session role is `ADMIN`. The separate `adminRole` distinguishes the three columns. Navigation visibility alone cannot grant permission.
 
@@ -50,7 +51,7 @@ Use the [screen catalog](../screens/README.md) and [HTML prototype](../design/ht
 
 | Screens | Contract coverage and next action |
 |---|---|
-| Web auth 04, mobile 21, admin 03 | First-login password change and failed pharmacy credential retry are covered by the contract. Patient password recovery uses an emailed, single-use token for password accounts with email. Flutter still needs the two recovery screens. |
+| Web auth 04, mobile 21, admin 03 | First-login password change and failed pharmacy credential retry are covered by the contract. Password recovery uses an emailed, single-use token for every role: patients paste a code, pharmacies and administrators open a dashboard link. Flutter still needs the two recovery screens. |
 | Pharmacy 01, 03 | A response means **available**. There is no negative response payload. Do not send a positive response for “unavailable”. Withdrawal is a separate action under DEC-14. |
 | Pharmacy 04–06, mobile 20 | The inbox, device tokens and admin delivery log cover part of these designs. The pharmacy feed provides one row per request and read state. Patient feeds, preferences and further history totals remain open. |
 | Mobile 14–15 | Cancellation stores the optional reason in `cancellation_reason`, shown to the patient and admins. A review accepts stars and an optional comment. Tags have no contract field. |

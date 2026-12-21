@@ -68,6 +68,6 @@ export default function FirstSignInPage() {
               </form>
             </>}
     </section>
-    <p className="pf-subtle text-xs">لو كلمة المرور المؤقتة مش شغّالة، كلّم إدارة Pharma Finder.</p>
+    <p className="pf-subtle text-xs">لو كلمة المرور المؤقتة مش شغّالة، استخدم «نسيت كلمة المرور؟» في صفحة الدخول.</p>
   </main>;
 }

@@ -1,0 +1,43 @@
+# Render Blueprint for the API. Values marked `sync: false` are typed in the Render dashboard.
+# Guide: delivery-plan/deploy.md
+services:
+  - type: web
+    name: pharma-finder-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    rootDir: backend
+    # The free plan has no pre-deploy step, so migrations run at the end of the build.
+    buildCommand: npm run release:build && npm run db:deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "24" }
+      - { key: JWT_ACCESS_SECRET, generateValue: true }
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+      - { key: WEB_PROXY_SECRET, generateValue: true }
+      - { key: TRUST_PROXY_HOPS, value: "1" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DIRECT_URL, sync: false }
+      - { key: WEB_URL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_PORT, value: "2525" }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASS, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
+      - { key: GOOGLE_CLIENT_ID_WEB, sync: false }
+      - { key: GOOGLE_CLIENT_ID_ANDROID, sync: false }
+      - { key: GOOGLE_CLIENT_ID_IOS, sync: false }
+      - { key: AI_SERVICE_URL, sync: false }
+      - { key: AI_SERVICE_TOKEN, sync: false }
+      # Upload the service account as a Render secret file named firebase.json.
+      - { key: FCM_SERVICE_ACCOUNT_PATH, value: /etc/secrets/firebase.json }
+      # Deletion of prescription images stays off until the team approves retention (DEC-04).
+      - { key: UNUSED_UPLOAD_HOURS, value: "0" }
+      - { key: CLOSED_UPLOAD_DAYS, value: "0" }

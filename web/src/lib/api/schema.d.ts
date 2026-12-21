@@ -59,7 +59,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Email a patient a single-use password reset token valid for 15 minutes */
+        /**
+         * Email a single-use password reset valid for 15 minutes
+         * @description Works for every role with a password and an email. A patient receives a code to paste in the app.
+         *     A pharmacy or administrator receives a `/reset-password` dashboard link that carries the email and
+         *     code in its fragment. At most one email a minute is sent to an account.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -108,7 +113,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Replace a patient password and revoke sessions */
+        /**
+         * Replace a password with an emailed code and revoke every session
+         * @description Pharmacy and administrator passwords need at least 10 characters and one digit. This also replaces a pharmacy's temporary password.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -390,7 +398,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace a pharmacy's temporary password during its first sign-in */
+        /**
+         * Change the signed-in account's password
+         * @description A pharmacy with `mustChangePassword` sends only the new password. Every other caller also sends
+         *     `currentPassword`; a wrong one returns 422 with `details[].field` set to `currentPassword`.
+         */
         put: {
             parameters: {
                 query?: never;
@@ -401,8 +413,10 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @description Must contain at least one digit and differ from the temporary password. Maximum 72 UTF-8 bytes. */
+                        /** @description Must differ from the current password. Maximum 72 UTF-8 bytes. Pharmacies and administrators need at least 10 characters and one digit. */
                         password: string;
+                        /** @description Required unless the account holds a temporary password. */
+                        currentPassword?: string;
                     };
                 };
             };
@@ -1878,6 +1892,196 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/admin/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List dashboard team accounts */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    status?: "ACTIVE" | "SUSPENDED";
+                    limit?: components["parameters"]["Limit"];
+                    /** @description Opaque cursor from `pageInfo.nextCursor`. */
+                    cursor?: components["parameters"]["Cursor"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of accounts, newest first. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Paginated"] & {
+                            data?: components["schemas"]["AdminTeamRow"][];
+                        };
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        /**
+         * Create a team account and email a link to choose its password
+         * @description The link is valid for 24 hours. The account is kept when the email fails, so the invitation can be sent again.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fullName: string;
+                        /** Format: email */
+                        email: string;
+                        role: components["schemas"]["AdminRole"];
+                    };
+                };
+            };
+            responses: {
+                /** @description Created. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTeamRow"] & {
+                            invitation: components["schemas"]["AdminInvitation"];
+                        };
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                409: components["responses"]["DuplicateIdentifier"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/admins/{adminId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a team member's role or suspend them
+         * @description Suspension revokes current sessions. A super admin cannot change their own account, so one always remains.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    adminId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        role?: components["schemas"]["AdminRole"];
+                        isActive?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated account. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTeamRow"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                /** @description The caller tried to change their own account. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/admin/admins/{adminId}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a new 24-hour link to choose a password */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    adminId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Delivery result. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminInvitation"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                /** @description The account is suspended. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pharmacies": {
         parameters: {
             query?: never;
@@ -2901,6 +3105,22 @@ export interface components {
             lastSeenAt?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        /** @enum {string} */
+        AdminRole: "SUPER_ADMIN" | "ADMIN" | "SUPPORT";
+        AdminInvitation: {
+            /** @enum {string} */
+            status: "SENT" | "FAILED";
+        };
+        AdminTeamRow: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            email: string;
+            role: components["schemas"]["AdminRole"];
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
         };
         AdminUserRow: {
             /** Format: uuid */

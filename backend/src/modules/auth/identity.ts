@@ -18,6 +18,10 @@ export const password = z.string().min(8).refine(
   "Password must be at most 72 bytes.",
 );
 
+/** Pharmacies and administrators. */
+export const staffPassword = password.refine(
+  (value) => value.length >= 10 && /[0-9]/.test(value), "Use at least 10 characters and one number.");
+
 export const location = {
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),

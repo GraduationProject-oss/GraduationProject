@@ -1,6 +1,8 @@
 # Pharma Finder release handoff
 
-The API runs as a persistent Node.js 24 service. The web app uses Next.js with a separate root directory. The local verification on 21 December 2026 used isolated PostgreSQL and synthetic accounts. Both new migrations were subsequently applied to the shared Supabase database. All seven migrations are current, and the three new columns and cleanup index were verified. The application has not been deployed.
+The API runs as a persistent Node.js 24 service. The web app uses Next.js with a separate root directory. The local verification on 21 December 2026 used isolated PostgreSQL and synthetic accounts. Both new migrations were subsequently applied to the shared Supabase database. Those seven migrations are current there. The eighth, `20261221200000_staff_recovery`, has run only on disposable databases. Apply it with `npm run db:deploy` before running this version against any other database. The application has not been deployed.
+
+Hosting uses the [Render Blueprint](../render.yaml) and Vercel. Follow the [deployment steps](deploy.md).
 
 ## 1. Configure the two environments
 
@@ -11,6 +13,7 @@ Keep local values in `backend/.env` and `web/.env.local`. Use the matching examp
 | API database | Use a clean PostgreSQL database. Set pooled `DATABASE_URL` for runtime and `DIRECT_URL` for Prisma. Keep development accounts out of production. |
 | API origin | Set `NODE_ENV=production`, `WEB_URL` to the HTTPS dashboard origin without a trailing slash and `CORS_ORIGINS` to allowed origins including that exact origin. Use a trusted reverse proxy with HTTPS and one forwarded hop. |
 | API sessions | Generate separate random `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values of at least 32 characters. Rotation invalidates existing tokens. |
+| Rate limits | Set the same random `WEB_PROXY_SECRET` (32 characters or more) in both services. The web server then forwards each visitor's address, so pharmacies do not share one sign-in limit. Use it only where the host writes `x-real-ip` itself, as Vercel does. `TRUST_PROXY_HOPS` is the number of proxies in front of the API. |
 | Email | Fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and verified `MAIL_FROM`. Verify pharmacy onboarding, failed delivery retry, patient recovery and request links using designated test accounts. |
 | Google | Set `GOOGLE_CLIENT_ID_WEB`, `GOOGLE_CLIENT_ID_ANDROID` and `GOOGLE_CLIENT_ID_IOS` for the corresponding patient clients. Confirm provider sign-in and retries on a device. |
 | Firebase | Mount the service account JSON privately and set `FCM_SERVICE_ACCOUNT_PATH` to its absolute path. Use the same project for Web's five `NEXT_PUBLIC_FIREBASE_*` settings. Test foreground, background, denied permission, logout and the inbox link. |
@@ -39,5 +42,6 @@ The API uses the host's PORT, default 3000. Keep the process running for notific
 
 - From backend, set `TEST_DATABASE_URL` in the shell to an empty disposable loopback PostgreSQL database named pf_test_* and run `npm run test:integration`. The helper migrates, seeds and writes fixtures there. It disables external senders.
 - Run `npm run probe` from backend with `PROBE_URL` and an optional temporary patient `PROBE_TEST_TOKEN` for session and dictionary timings. Use `PROBE_COUNT` and `PROBE_INTERVAL_MS` for sequential sample size and spacing. Remove the temporary token afterwards. A short local sample cannot establish 99% uptime or load capacity.
+- Pharmacies and administrators recover a password from the sign-in page. The emailed `/reset-password` link lasts 15 minutes and works once. A super admin adds team members under `/admin/admins`; their invitation lasts 24 hours.
 - The Flutter team can use POST /api/auth/recovery with email and POST /api/auth/recovery/confirm with email, token and password. Password accounts with email support this flow. Codes expire after 15 minutes, work once, and revoke previous sessions on success.
 - Repeat [AT-01 through AT-13](acceptance.md) on the hosted build with Flutter and the real providers. Compare admin CSV and dashboard over identical timestamps. Record uptime for the agreed observation window and API, search and OCR performance under the agreed load.

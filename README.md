@@ -6,7 +6,7 @@ Graduation project, first release limited to Sohag Governorate.
 
 ## Start here
 
-**Web and API handoff, 21 December 2026.** See the [Node.js release guide](delivery-plan/release.md) for configuration, tests, migrations and remaining external checks. Follow the [five steps to start](delivery-plan/README.md#where-to-start), then use the [milestones](delivery-plan/milestones.md) and [acceptance tests](delivery-plan/acceptance.md) to check each handoff.
+**Web and API handoff, 21 December 2026.** Follow the [Render and Vercel deployment steps](delivery-plan/deploy.md) to host it. See the [Node.js release guide](delivery-plan/release.md) for configuration, tests, migrations and remaining external checks. Follow the [five steps to start](delivery-plan/README.md#where-to-start), then use the [milestones](delivery-plan/milestones.md) and [acceptance tests](delivery-plan/acceptance.md) to check each handoff.
 
 | Area | What is available | Next check |
 |---|---|---|

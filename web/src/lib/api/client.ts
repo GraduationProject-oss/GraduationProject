@@ -40,7 +40,7 @@ async function refreshSession(): Promise<number> {
 export type Download = { blob: Blob; filename: string };
 
 export const apiFetch = <T>(path: string, init: RequestInit = {}) =>
-  send<T>(path, init, async (res) => (res.status === 204 ? undefined : await res.json()) as T);
+  send<T>(path, init, async (res) => (res.headers.get("content-type")?.includes("json") ? await res.json() : undefined) as T);
 
 /** A file from the API (the CSV report), with the server's file name. */
 export const apiDownload = (path: string, fallbackName: string) => send<Download>(path, {}, async (res) => ({
@@ -63,7 +63,7 @@ async function send<T>(path: string, init: RequestInit, read: (res: Response) =>
     if (status >= 500) throw new ApiClientError(status, "INTERNAL_ERROR", "تعذّر تحديث الجلسة.");
   }
 
-  const isProtected = !["/api/auth/login", "/api/auth/logout", "/api/auth/session"].includes(path);
+  const isProtected = !["/api/auth/login", "/api/auth/logout", "/api/auth/session", "/api/auth/recovery", "/api/auth/recovery/confirm"].includes(path);
   if (isProtected && (res.status === 401 || error?.code === "ACCOUNT_SUSPENDED")) {
     const search = new URLSearchParams({ reason: error?.code === "ACCOUNT_SUSPENDED" ? "suspended" : "expired",
       next: location.pathname + location.search });
