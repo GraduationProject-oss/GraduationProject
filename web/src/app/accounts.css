@@ -12,7 +12,8 @@
 .pf-brand { display: flex; align-items: center; gap: 12px; line-height: 1.4; flex-shrink: 0; }
 .pf-brand strong { font-size: 17px; font-weight: 700; white-space: nowrap; }
 .pf-brand small { display: block; font-size: 12px; color: var(--pf-subtle); }
-.pf-brand svg { flex: none; }
+.pf-brand-mark { flex: none; }
+.pf-sidebar .pf-brand-mark, .pf-auth-art .pf-brand-mark { background: white; padding: 3px; border-radius: 27%; }
 .pf-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 42px; padding: 0 17px; border: 1px solid transparent; border-radius: 11px;
@@ -83,6 +84,13 @@
 .pf-sign-in p, .pf-auth-card p { line-height: 1.6; }
 .pf-sign-in > div > p { font-size: 14px; }
 .pf-sign-in-form { display: grid; gap: 20px; }
+.pf-account-help { font-size: 14px; }
+.pf-account-help summary { cursor: pointer; }
+.pf-account-help p { margin: 10px 0 0; }
+.pf-demo-login { border-top: 1px solid #d9e6ea; padding-top: 16px; }
+.pf-demo-login p { font-size: 13px; margin: 0 0 10px; }
+.pf-demo-login > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.pf-demo-login button { flex: 1 1 150px; }
 .pf-sign-in-options { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .pf-mobile-brand { display: none; }
 .pf-auth-art {

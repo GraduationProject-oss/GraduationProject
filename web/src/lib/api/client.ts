@@ -63,7 +63,7 @@ async function send<T>(path: string, init: RequestInit, read: (res: Response) =>
     if (status >= 500) throw new ApiClientError(status, "INTERNAL_ERROR", "تعذّر تحديث الجلسة.");
   }
 
-  const isProtected = !["/api/auth/login", "/api/auth/logout", "/api/auth/session", "/api/auth/recovery", "/api/auth/recovery/confirm"].includes(path);
+  const isProtected = !["/api/auth/login", "/api/auth/register", "/api/auth/logout", "/api/auth/session", "/api/auth/recovery", "/api/auth/recovery/confirm"].includes(path);
   if (isProtected && (res.status === 401 || error?.code === "ACCOUNT_SUSPENDED")) {
     const search = new URLSearchParams({ reason: error?.code === "ACCOUNT_SUSPENDED" ? "suspended" : "expired",
       next: location.pathname + location.search });

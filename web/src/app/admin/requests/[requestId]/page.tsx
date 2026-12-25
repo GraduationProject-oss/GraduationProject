@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailLoading } from "@/components/ui/loading";
+
 import { ArrowRight, MapPin, RefreshCw, Star, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -29,7 +31,7 @@ export default function AdminRequestDetailPage() {
   }, [requestId, tick]);
 
   const back = <Link href="/admin/requests" className="pf-back"><ArrowRight size={16} />كل الطلبات</Link>;
-  if (!state) return <div className="grid gap-4">{back}<p className="pf-subtle" role="status">جاري تحميل الطلب…</p></div>;
+  if (!state) return <div className="grid gap-4">{back}<div className="pf-panel"><DetailLoading /></div></div>;
   if (state.missing) return <div className="grid gap-4">{back}<div className="pf-note pf-note-warning"><TriangleAlert size={18} /><p>مفيش طلب بالرقم ده.</p></div></div>;
   if (state.error || !state.request) return <div className="grid gap-4">{back}<div role="alert" className="pf-note pf-note-error"><TriangleAlert size={18} />
     <p>تعذّر تحميل الطلب. <button className="pf-link" onClick={() => setTick((n) => n + 1)}>إعادة المحاولة</button></p></div></div>;

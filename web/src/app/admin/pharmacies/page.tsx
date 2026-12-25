@@ -1,5 +1,7 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/loading";
+
 import { Ban, Check, Info, Mail, MapPin, MessageCircle, Phone, Plus, RefreshCw, SquarePlus, Star, TriangleAlert, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState, type FormEvent } from "react";
@@ -63,7 +65,7 @@ export default function PharmaciesPage() {
           <table className="pf-table">
             <thead><tr><th>الصيدلية</th><th>الهاتف</th><th>الحساب</th><th>التقييم</th><th>إرسال بيانات الدخول</th>{canWrite && <th>الإجراءات</th>}</tr></thead>
             <tbody>
-              {list.pending && !list.page && <tr><td colSpan={canWrite ? 6 : 5} className="pf-table-empty">جاري تحميل الصيدليات…</td></tr>}
+              {list.pending && !list.page && <TableLoading columns={canWrite ? 6 : 5} />}
               {!list.pending && list.page?.data.length === 0 && <tr><td colSpan={canWrite ? 6 : 5} className="pf-table-empty">مفيش صيدليات بتطابق البحث.</td></tr>}
               {list.page?.data.map((row) => <tr key={row.id} data-delivery-failed={row.credentialsDeliveryStatus === "FAILED"}>
                 <td><AccountName name={row.name} secondary={row.address || row.email} /></td>

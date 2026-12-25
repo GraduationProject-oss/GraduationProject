@@ -1,5 +1,7 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/loading";
+
 import { Ban, Check, Mail, Plus, RefreshCw, TriangleAlert, User } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState, type FormEvent } from "react";
@@ -63,7 +65,7 @@ function Team({ ownId }: { ownId: string }) {
       : <div className="pf-table-card" aria-busy={list.pending}>
         <div className="pf-table-scroll">
           <table className="pf-table"><thead><tr><th>العضو</th><th>الصلاحية</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>
-            {!list.page && list.pending && <tr><td colSpan={4} className="pf-table-empty">جاري تحميل الفريق…</td></tr>}
+            {!list.page && list.pending && <TableLoading columns={4} />}
             {!list.pending && list.page?.data.length === 0 && <tr><td colSpan={4} className="pf-table-empty">مفيش حسابات مطابقة للبحث.</td></tr>}
             {list.page?.data.map((row) => <tr key={row.id}>
               <td><AccountName name={row.fullName} secondary={row.email} /></td>

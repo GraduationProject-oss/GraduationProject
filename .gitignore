@@ -1,0 +1,21 @@
+# Local environment files in every project. Commit sanitized examples only.
+.env
+.env.*
+!.env.example
+
+# Local credentials and key stores
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Local logs and build caches
+*.log
+*.tsbuildinfo
+node_modules/
+dist/
+coverage/

@@ -1,5 +1,7 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/loading";
+
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -86,7 +88,7 @@ export default function PharmacyHistoryPage() {
     <div className="pf-table-card"><div className="pf-table-scroll"><table className="pf-table">
       <thead><tr><th>الطلب</th><th>الدواء</th><th>وقت الرد</th><th>مدة الحجز</th><th>العرض</th><th>الطلب</th><th>النتيجة</th></tr></thead>
       <tbody>
-        {!rows && !error && <tr><td colSpan={7} className="pf-table-empty" role="status">جاري تحميل السجل…</td></tr>}
+        {!rows && !error && <TableLoading columns={7} />}
         {rows?.length === 0 && <tr><td colSpan={7} className="pf-table-empty">مفيش ردود هنا لسه.</td></tr>}
         {rows?.map((r) => <tr key={r.id}>
           <td><Link className="pf-link" href={`/pharmacy/inbox/${r.requestId}`}>{requestCode(r.requestId)}</Link></td>

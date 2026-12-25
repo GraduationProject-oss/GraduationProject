@@ -1,5 +1,7 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/loading";
+
 import { CalendarDays, Search, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
@@ -54,7 +56,7 @@ export default function AdminRequestsPage() {
           <table className="pf-table"><thead><tr>
             <th>رقم الطلب</th><th>الدواء</th><th>وقت الإنشاء</th><th>الردود</th><th>الصيدلية المختارة</th><th>الحالة</th>
           </tr></thead><tbody>
-            {!list.page && list.pending && <tr><td colSpan={6} className="pf-table-empty">جاري تحميل الطلبات…</td></tr>}
+            {!list.page && list.pending && <TableLoading columns={6} />}
             {!list.pending && list.page?.data.length === 0 && <tr><td colSpan={6} className="pf-table-empty">مفيش طلبات مطابقة للفلاتر دي.</td></tr>}
             {list.page?.data.map((row) => <tr key={row.id} className="pf-request-row" onClick={() => router.push(`/admin/requests/${row.id}`)}>
               <td><a className="pf-link" href={`/admin/requests/${row.id}`} title={row.id} onClick={(e) => { e.preventDefault(); router.push(`/admin/requests/${row.id}`); }}>

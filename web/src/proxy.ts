@@ -13,12 +13,11 @@ export function proxy(request: NextRequest) {
   const role = request.cookies.get(appConfig.dataSource === "mock" ? "pf_mock_role" : "pf_role")?.value;
 
   if (pathname === "/") {
-    const target = role === "ADMIN" ? "/admin" : role === "PHARMACY" ? "/pharmacy/inbox" : "/sign-in";
+    const target = role === "ADMIN" ? "/admin" : role === "PHARMACY" ? "/pharmacy/inbox" : role === "PATIENT" ? "/account" : "/sign-in";
     return NextResponse.redirect(new URL(target, request.url));
   }
 
-  const required = pathname.startsWith("/admin") ? "ADMIN" : "PHARMACY";
-  if (!required) return NextResponse.next();
+  const required = pathname.startsWith("/admin") ? "ADMIN" : pathname === "/account" ? "PATIENT" : "PHARMACY";
 
   if (!role) {
     const url = new URL("/sign-in", request.url);
@@ -31,5 +30,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/admin/:path*", "/pharmacy/:path*", "/first-sign-in", "/first-setup"],
+  matcher: ["/", "/account", "/admin/:path*", "/pharmacy/:path*", "/first-sign-in", "/first-setup"],
 };

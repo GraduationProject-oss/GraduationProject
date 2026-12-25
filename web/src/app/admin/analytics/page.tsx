@@ -1,5 +1,7 @@
 "use client";
 
+import { AnalyticsLoading } from "@/components/ui/loading";
+
 import { browser } from "react-dom";
 import { CalendarDays, FileSpreadsheet, Info } from "lucide-react";
 import { Suspense, use, useState, type FormEvent } from "react";
@@ -78,7 +80,7 @@ function SectionView({ section, data }: { section: Section; data: Analytics }) {
 /** Analytics and reports (WEB-10, screens/03-web-admin/07): one period for the views and the CSV. */
 /** The period starts from today's Cairo date, so this view renders only in the browser (no prerendered "now"). */
 export default function AdminAnalyticsPage() {
-  return <Suspense fallback={<div className="pf-panel pf-table-empty">جاري تحميل التحليلات…</div>}><View /></Suspense>;
+  return <Suspense fallback={<AnalyticsLoading />}><View /></Suspense>;
 }
 
 function View() {
@@ -86,7 +88,7 @@ function View() {
   const [period, setPeriod] = useState<AnalyticsQuery>(() => lastDays(30));
   const [section, setSection] = useState<Section>("requests");
   const [rangeError, setRangeError] = useState<string>();
-  const { data, error, pending, reload } = useAnalytics(period);
+  const { data, error, reload } = useAnalytics(period);
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,7 +116,7 @@ function View() {
     </div>
     {error ? <LoadError reload={reload} /> : data
       ? <div className="pf-accounts-page" aria-live="polite"><SectionView section={section} data={data} /></div>
-      : <div className="pf-panel pf-table-empty" aria-busy={pending}>جاري حساب المؤشرات…</div>}
+      : <AnalyticsLoading />}
     <section className="pf-panel pf-report">
       <div className="pf-panel-head"><div><h2>إنشاء تقرير</h2><p>التقرير بيطابق الأرقام المعروضة لنفس الفترة — من نفس حساب الخادم.</p></div>
         <span className="pf-chip pf-chip-neutral"><FileSpreadsheet size={14} />CSV</span></div>

@@ -1,5 +1,8 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/loading";
+
+import { Skeleton } from "@/components/ui/skeleton";
 import { Clock, History, RefreshCw, Timer, TriangleAlert, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -60,9 +63,9 @@ export default function ActiveResponsesPage() {
       <button type="button" className="pf-btn pf-btn-outline" onClick={refresh}><RefreshCw size={16} />تحديث</button>
     </DashboardActions>
     <div className="pf-kpis">
-      <Kpi icon={Clock} label="عروض مستنية اختيار المريض" value={rows ? waiting.length : undefined} />
-      <Kpi icon={UserCheck} label="اختارك المريض" value={rows ? reserved.length : undefined} tone="good" />
-      <Kpi icon={Timer} label="بتنتهي خلال 30 دقيقة" value={rows ? soon.length : undefined} tone="warn" />
+      <Kpi icon={Clock} label="عروض مستنية اختيار المريض" value={error && !rows ? "—" : rows ? waiting.length : undefined} />
+      <Kpi icon={UserCheck} label="اختارك المريض" value={error && !rows ? "—" : rows ? reserved.length : undefined} tone="good" />
+      <Kpi icon={Timer} label="بتنتهي خلال 30 دقيقة" value={error && !rows ? "—" : rows ? soon.length : undefined} tone="warn" />
     </div>
     {reserved.map((r) => <div key={r.id} className="pf-note pf-note-success items-center">
       <UserCheck size={18} />
@@ -74,13 +77,13 @@ export default function ActiveResponsesPage() {
     <div className="pf-table-card"><div className="pf-table-scroll"><table className="pf-table">
       <thead><tr><th>الطلب</th><th>الدواء</th><th>وقت الرد</th><th>مدة الحجز</th><th>ينتهي</th><th>المتبقي</th><th>الحالة</th></tr></thead>
       <tbody>
-        {!rows && !error && <tr><td colSpan={7} className="pf-table-empty" role="status">جاري تحميل الردود…</td></tr>}
+        {!rows && !error && <TableLoading columns={7} />}
         {rows && !live.length && <tr><td colSpan={7} className="pf-table-empty">
           مفيش عروض سارية دلوقتي. <Link className="pf-link" href="/pharmacy/inbox">افتح الطلبات الواردة</Link></td></tr>}
         {live.map((r) => {
           const total = r.reservationMinutes * 60_000;
           const left = new Date(r.expiresAt).getTime() - now;
-          const warn = left <= SOON_MS && r.status === "ACTIVE";
+          const warn = left <= SOON_MS;
           return <tr key={r.id} data-selected={r.status === "SELECTED" || undefined}>
             <td><Link className="pf-link" href={`/pharmacy/inbox/${r.requestId}`}>{requestCode(r.requestId)}</Link></td>
             <td><strong dir="auto">{r.request?.drugName ?? "—"}</strong></td>
@@ -88,7 +91,7 @@ export default function ActiveResponsesPage() {
             <td>{durationLabel(r.reservationMinutes)}</td>
             <td title={formatDateTime(r.expiresAt)}>{time(r.expiresAt)}</td>
             <td><div className="pf-countdown" data-warn={warn || undefined}>
-              <b><bdi>{remaining(r.expiresAt, now)}</bdi></b>
+              <b><bdi>{remaining(r.expiresAt, now)}</bdi>{warn && <small>قرب ينتهي</small>}</b>
               <span className="pf-progress"><span style={{ width: `${Math.max(0, Math.min(100, (left / total) * 100))}%` }} /></span>
             </div></td>
             <td><ResponseChip response={r} now={now} /></td>
@@ -107,9 +110,9 @@ export default function ActiveResponsesPage() {
   </div>;
 }
 
-function Kpi({ icon: Icon, label, value, tone }: { icon: typeof Clock; label: string; value?: number; tone?: "good" | "warn" }) {
+function Kpi({ icon: Icon, label, value, tone }: { icon: typeof Clock; label: string; value?: number | "—"; tone?: "good" | "warn" }) {
   return <div className="pf-kpi" data-tone={tone}>
     <div><span>{label}</span><span className="pf-kpi-icon"><Icon size={18} /></span></div>
-    <strong>{value ?? "—"}</strong>
+    {value == null ? <Skeleton className="h-10 w-12" /> : <strong>{value}</strong>}
   </div>;
 }

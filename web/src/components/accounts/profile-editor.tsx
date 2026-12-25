@@ -1,5 +1,7 @@
 "use client";
 
+import { FormLoading } from "@/components/ui/loading";
+
 import { Check, Info, Lock, MapPin, MessageCircle, Phone, SquarePlus, TriangleAlert, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -39,7 +41,7 @@ export function ProfileEditor({ setup = false }: { setup?: boolean }) {
   if (loadError) return <div className="pf-note pf-note-error" role="alert">تعذّر تحميل بيانات الصيدلية.
     <button className="pf-link" onClick={() => { setLoadError(false); setReload((n) => n + 1); }}>إعادة المحاولة</button>
   </div>;
-  if (!profile) return <p className="pf-subtle" role="status">جاري تحميل بيانات الصيدلية…</p>;
+  if (!profile) return <FormLoading />;
   return <ProfileForm initial={profile} setup={setup} />;
 }
 

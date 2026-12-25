@@ -1,13 +1,11 @@
+import Image from "next/image";
 import { Inbox } from "lucide-react";
 
 export function Brand({ light = false, subtitle }: { light?: boolean; subtitle?: string }) {
   return (
     <div className="pf-brand">
-      <svg aria-hidden="true" width={light ? 48 : 40} height={light ? 48 : 40} viewBox="0 0 48 48">
-        <rect width="48" height="48" rx="13" fill={light ? "white" : "#159A91"} />
-        <path d="M24 8.5c-7.2 0-13 5.6-13 12.6C11 30.5 24 40 24 40s13-9.5 13-18.9C37 14.1 31.2 8.5 24 8.5z" fill={light ? "#159A91" : "white"} />
-        <path d="M24 15.5v10.5m-5.25-5.25h10.5" stroke={light ? "white" : "#159A91"} strokeWidth="4.8" strokeLinecap="round" />
-      </svg>
+      <Image src="/pharma-finder.svg" alt="" width={light ? 48 : 40} height={light ? 48 : 40}
+        className="pf-brand-mark" unoptimized />
       <div><strong lang="en">Pharma Finder</strong>{subtitle && <small>{subtitle}</small>}</div>
     </div>
   );
@@ -43,7 +41,7 @@ export function SignInArtwork() {
       <svg className="pf-auth-rings" aria-hidden="true" viewBox="0 0 900 900" fill="none">
         {[448, 330, 210].map((r) => <circle key={r} cx="450" cy="450" r={r} stroke="#159A91" strokeOpacity=".22" strokeWidth="2" />)}
       </svg>
-      <Brand light subtitle="لوحة الصيدليات والإدارة · سوهاج" />
+      <Brand light subtitle="سوهاج" />
       <div className="pf-auth-illustration" aria-hidden="true">
         <div className="pf-auth-map">
           <MapArt />
@@ -60,8 +58,8 @@ export function SignInArtwork() {
         </div>
       </div>
       <div className="pf-auth-caption">
-        <h2>رُد على طلبات المرضى القريبين في ثواني</h2>
-        <p>كل طلب بيوصلك لحظيًا، تحدد مدة الحجز بضغطة، وتتابع العروض اللي المرضى اختاروها.</p>
+        <h2>دوّر على دواك في صيدليات قريبة منك</h2>
+        <p>اعمل حسابك هنا، واستخدمه في التطبيق عشان تبعت طلبك وتتابع ردود الصيدليات.</p>
       </div>
     </aside>
   );

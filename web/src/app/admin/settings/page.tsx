@@ -1,5 +1,7 @@
 "use client";
 
+import { FormLoading } from "@/components/ui/loading";
+
 import { Check, Clock, Globe, Info, MapPin, Minus, TriangleAlert } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/accounts/fields";
@@ -42,7 +44,7 @@ export default function AdminSettingsPage() {
 
   if (loadError) return <div role="alert" className="pf-note pf-note-error"><TriangleAlert size={18} />
     <p>تعذّر تحميل الإعدادات. <button className="pf-link" onClick={() => setAttempt((n) => n + 1)}>إعادة المحاولة</button></p></div>;
-  if (!draft || !saved) return <div className="pf-panel pf-table-empty">جاري تحميل الإعدادات…</div>;
+  if (!draft || !saved) return <FormLoading />;
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const set = (patch: Partial<SystemSettings>) => { setDraft({ ...draft, ...patch }); setNote(undefined); };

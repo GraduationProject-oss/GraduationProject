@@ -1,6 +1,6 @@
 # Pharma Finder Frontend Web Team
 
-The proposed web scope is the pharmacy and admin dashboards, built with Next.js, TypeScript, Tailwind CSS, and Shadcn UI. One of the two web developers can start with the pharmacy experience while the other starts with administration. Both use shared components and an API client.
+The website supports patient registration, sign-in and account access alongside the pharmacy and admin dashboards. All three roles use shared components and an API client built with Next.js, TypeScript, Tailwind CSS and Shadcn UI.
 
 [Delivery plan](README.md) · [Local Web setup](../web/README.md) · [Design gaps](decisions.md#design-and-api-differences) · [Acceptance tests](acceptance.md)
 
@@ -28,11 +28,13 @@ Use Backend’s sample profiles, requests, responses, and metrics. Include two p
 
 ## Phase 2 — Accounts and Profiles
 
-### WEB-03 · Implement pharmacy and admin sign-in and pharmacy account creation
+### WEB-03 · Implement shared sign-in, patient registration and pharmacy account creation
+
+Patients can open `/register` from `/sign-in`, create an account by email or phone and land on `/account`. Verify sign-in in both directions with [FL-03](FL.md#fl-03--implement-account-registration-sign-in-and-session-handling). Keep pharmacy onboarding at `/first-sign-in` and restrict staff dashboards to their respective roles.
 
 > **Status:** Implemented and verified locally. Browser testing covered live sign-in, role denial, session renewal, pharmacy creation, accepted and rejected email delivery, and first-login password replacement. The retry path passed API testing. The team SMTP configuration is pending. See [Phase 2 verification](acceptance.md#phase-2-verification).
 
-Route each role to its dashboard after sign-in. Add an admin form for creating pharmacy accounts. Show account creation and credential delivery outcomes, and handle duplicate email or phone numbers and delivery failure.
+Route staff to their respective dashboards after sign-in. Add an admin form for creating pharmacy accounts. Show account creation and credential delivery outcomes, and handle duplicate email or phone numbers and delivery failure.
 
 **Acceptance criteria** The pharmacy can sign in with the credentials issued by the admin, and the admin can see and follow up on a delivery failure.
 

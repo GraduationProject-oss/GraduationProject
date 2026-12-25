@@ -1,5 +1,7 @@
 "use client";
 
+import { AnalyticsLoading } from "@/components/ui/loading";
+
 import { browser } from "react-dom";
 import { ArrowLeft, CircleCheck, Pill, Store, Timer, Users } from "lucide-react";
 import Link from "next/link";
@@ -18,7 +20,7 @@ const medicationTabs = [
 /** The admin overview (WEB-10, screens/03-web-admin/01) for a preset period. */
 /** The period starts from today's Cairo date, so this view renders only in the browser (no prerendered "now"). */
 export default function AdminDashboardPage() {
-  return <Suspense fallback={<div className="pf-panel pf-table-empty">جاري تحميل لوحة التحكم…</div>}><View /></Suspense>;
+  return <Suspense fallback={<AnalyticsLoading />}><View /></Suspense>;
 }
 
 function View() {
@@ -45,7 +47,7 @@ function View() {
         <DownloadReport period={period} />
       </div>
     </div>
-    {error ? <LoadError reload={reload} /> : <>
+    {error ? <LoadError reload={reload} /> : !data ? <AnalyticsLoading /> : <>
       <div className="pf-stats" aria-busy={pending}>
         <StatTile label="إجمالي المرضى" icon={<Users size={18} />} value={data ? num(data.users.total) : "…"}
           hint={data && <>جديد {num(data.users.new)} · نشط شهريًا {num(data.users.monthlyActive)}</>} />

@@ -26,9 +26,9 @@ Provide testable interfaces for location, image selection, phone calls, and What
 
 ### FL-03 · Implement account registration, sign-in, and session handling
 
-Implement email and phone authentication with a password and Google sign-in. Show API errors on the relevant fields, store the session securely, and route users when it expires.
+Patients can register in Flutter or on the website at `/register`. Both clients use `POST /api/auth/register` with a full name, password and either email or phone. Use `POST /api/auth/login` for existing accounts. Flutter also supports Google sign-in. Show API errors on the relevant fields, store the session securely, and route users when it expires.
 
-**Acceptance criteria** All authentication methods work against the API. Duplicate and suspended accounts receive clear messages. The patient can sign out and sign in to another account.
+**Acceptance criteria** Register on the web and sign in on Flutter, then repeat in reverse with a different account. Verify the same patient ID on both clients for email and phone, including Egyptian local and international formats. Duplicate and suspended accounts receive clear messages. The patient can sign out and sign in to another account.
 
 **Reference** FR-01, FR-02, UC-01
 

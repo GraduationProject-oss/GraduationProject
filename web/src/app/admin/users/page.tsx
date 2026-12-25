@@ -1,5 +1,7 @@
 "use client";
 
+import { TableLoading } from "@/components/ui/loading";
+
 import { Ban, Check, RefreshCw, TriangleAlert } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
@@ -49,7 +51,7 @@ export default function UsersPage() {
           <table className="pf-table"><thead><tr>
             <th>المستخدم</th><th>الدور</th><th>رقم الهاتف</th><th>تاريخ التسجيل</th><th>آخر نشاط</th><th>الحالة</th>{canWrite && <th>الإجراءات</th>}
           </tr></thead><tbody>
-            {!list.page && list.pending && <tr><td colSpan={canWrite ? 7 : 6} className="pf-table-empty">جاري تحميل المستخدمين…</td></tr>}
+            {!list.page && list.pending && <TableLoading columns={canWrite ? 7 : 6} />}
             {!list.pending && list.page?.data.length === 0 && <tr><td colSpan={canWrite ? 7 : 6} className="pf-table-empty">مفيش مستخدمين مطابقين للبحث.</td></tr>}
             {list.page?.data.map((row) => <tr key={row.id}>
               <td><AccountName name={row.fullName} secondary={row.email} /></td>

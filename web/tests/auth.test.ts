@@ -6,6 +6,7 @@ import { passwordProblem, resetCode } from "@/lib/password";
 const user = (role: SessionUser["role"], extra = {}) => ({ id: "x", role, fullName: "x", ...extra }) as SessionUser;
 
 it("returns only to a path inside the account's own area", () => {
+  expect(destinationFor(user("PATIENT"), "/admin/users")).toBe("/account");
   expect(destinationFor(user("ADMIN"), "/admin/users?q=a")).toBe("/admin/users?q=a");
   for (const next of ["//evil.example", "https://evil.example", "/pharmacy/inbox", "/administrator", "/admin\\@evil"]) {
     expect(destinationFor(user("ADMIN"), next)).toBe("/admin");

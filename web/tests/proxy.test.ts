@@ -35,9 +35,22 @@ it("sends recovery signed out and without the browser's session", async () => {
 
 it("rejects other origins, unknown auth routes and signed-out reads", async () => {
   expect((await call("POST", "auth/recovery", { headers: { origin: "https://evil.example" }, body: {} })).status).toBe(403);
-  expect((await call("POST", "auth/register", { headers: session, body: {} })).status).toBe(404);
+  expect((await call("POST", "auth/unknown", { headers: session, body: {} })).status).toBe(404);
+  expect((await call("POST", "auth/register", { headers: { origin: "https://evil.example" }, body: {} })).status).toBe(403);
   expect((await call("GET", "admin/users")).status).toBe(401);
   expect(upstream).not.toHaveBeenCalled();
+});
+
+it.each(["register", "login"])("starts a patient session through %s without exposing tokens", async action => {
+  const user = { id: "patient", role: "PATIENT" };
+  const status = action === "register" ? 201 : 200;
+  upstream.mockResolvedValueOnce(Response.json({ user, accessToken: "secret", refreshToken: "refresh" }, { status }));
+  const response = await call("POST", "auth/" + action, { body: { fullName: "Test", phone: "01000000000", password: "password" } });
+  expect(response.status).toBe(status);
+  expect(await response.json()).toEqual(user);
+  expect(response.cookies.get("pf_role")?.value).toBe("PATIENT");
+  expect(response.cookies.get("pf_refresh")?.httpOnly).toBe(true);
+  expect(sent().has("authorization")).toBe(false);
 });
 
 it("forwards the visitor address with the shared secret and ignores a client-supplied one", async () => {

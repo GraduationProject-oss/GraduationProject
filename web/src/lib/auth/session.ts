@@ -26,7 +26,7 @@ export function clearMockSession() {
 }
 
 export function homeFor(role: Role): string {
-  return role === "ADMIN" ? "/admin" : role === "PHARMACY" ? "/pharmacy/inbox" : "/access-denied";
+  return role === "ADMIN" ? "/admin" : role === "PHARMACY" ? "/pharmacy/inbox" : "/account";
 }
 
 export function destinationFor(user: SessionUser, next?: string | null) {

@@ -19,6 +19,10 @@ type Feed = import("./schema").paths["/api/pharmacy/notifications"]["get"]["resp
 export type Notices = Page<Feed["data"][number]> & { unreadCount: number };
 const readKey = () => "pf_read_" + mockSession().id;
 const live = {
+  async register(body: { fullName: string; email?: string; phone?: string; password: string }) {
+    clearLocalSession();
+    return apiFetch<SessionUser>("/api/auth/register", json("POST", body));
+  },
   notices: (unread: boolean, cursor?: string) => apiFetch<Notices>("/api/pharmacy/notifications" + queryString({ unread: String(unread), cursor })),
   readAll: () => apiFetch<void>("/api/pharmacy/notifications/read", json("PUT")),
   async login(body: Login) {
@@ -164,6 +168,21 @@ const seedAdmins: AdminTeamRow[] = [
 const readAdmins = () => readMock(adminsKey, seedAdmins);
 
 const mock: typeof live = {
+  async register({ fullName, email, phone }) {
+    await pause();
+    const rows = readUsers();
+    if ([...rows, ...readPharmacies(), ...readAdmins()].some(row =>
+      (email && row.email === email) || (phone && "phone" in row && row.phone === phone))) {
+      throw new ApiClientError(409, "DUPLICATE_IDENTIFIER", "الحساب موجود بالفعل.");
+    }
+    const patient = { id: crypto.randomUUID(), fullName, email, phone };
+    localStorage.setItem(usersKey, JSON.stringify([...rows, {
+      ...patient, isActive: true, requestCount: 0, createdAt: new Date().toISOString(),
+    }]));
+    const user: SessionUser = { ...patient, role: "PATIENT" };
+    saveMockSession(user);
+    return user;
+  },
   async requestRecovery() { await pause(); },
   async confirmRecovery() { await pause(); },
   async admins(query) {
@@ -188,6 +207,13 @@ const mock: typeof live = {
   async login({ email, phone, password }) {
     await pause();
     if (!password) throw new ApiClientError(422, "VALIDATION_ERROR", "أدخل كلمة المرور.");
+    const patient = readUsers().find(row => (email && row.email === email.toLowerCase()) || (phone && row.phone === phone));
+    if (patient?.id) {
+      if (!patient.isActive) throw new ApiClientError(403, "ACCOUNT_SUSPENDED", "الحساب موقوف.");
+      const user: SessionUser = { id: patient.id, fullName: patient.fullName, email, phone, role: "PATIENT" };
+      saveMockSession(user);
+      return user;
+    }
     const isAdmin = email?.toLowerCase().startsWith("admin") || email?.toLowerCase().startsWith("support");
     const pharmacy = readPharmacies().find((p) => p.email === email || p.phone === phone) ?? seedPharmacies[0];
     if (!isAdmin && !pharmacy.isActive) throw new ApiClientError(403, "ACCOUNT_SUSPENDED", "الحساب موقوف.");

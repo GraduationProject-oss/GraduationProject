@@ -35,24 +35,25 @@ async function handler(req: NextRequest, context: { params: Promise<{ segments: 
   if (writing && req.headers.get("origin") !== (process.env.WEB_ORIGIN || req.nextUrl.origin)) {
     return errorResponse(403, "FORBIDDEN", "Request origin does not match this dashboard.");
   }
-  const login = req.method === "POST" && path === "auth/login";
+  const register = req.method === "POST" && path === "auth/register";
+  const startSession = register || (req.method === "POST" && path === "auth/login");
   const refresh = req.method === "POST" && path === "auth/refresh";
   const logout = req.method === "POST" && path === "auth/logout";
   // Password recovery works signed out and never sends this browser's session.
   const recovery = req.method === "POST" && (path === "auth/recovery" || path === "auth/recovery/confirm");
-  if (segments[0] === "auth" && !login && !recovery && !refresh && !logout &&
+  if (segments[0] === "auth" && !startSession && !recovery && !refresh && !logout &&
       path !== "auth/session" && path !== "auth/password") {
     return errorResponse(404, "NOT_FOUND", "Route not found.");
   }
   const accessToken = req.cookies.get(ACCESS)?.value;
   const refreshToken = req.cookies.get(REFRESH)?.value;
-  if (!login && !recovery && (!accessToken || !refreshToken)) {
+  if (!startSession && !recovery && (!accessToken || !refreshToken)) {
     return logout ? clearSession(new NextResponse(null, { status: 204, headers: noStore }))
       : errorResponse(401, "UNAUTHORIZED", "Sign in to continue.");
   }
 
   const headers = new Headers({ "Accept-Language": "ar-EG" });
-  if (accessToken && !login && !recovery) headers.set("Authorization", `Bearer ${accessToken}`);
+  if (accessToken && !startSession && !recovery) headers.set("Authorization", `Bearer ${accessToken}`);
   // Lets the API rate-limit each visitor instead of this server. The host must set x-real-ip itself, as Vercel does.
   const clientIp = req.headers.get("x-real-ip");
   if (process.env.WEB_PROXY_SECRET && clientIp) {
@@ -63,11 +64,13 @@ async function handler(req: NextRequest, context: { params: Promise<{ segments: 
   if (contentType) headers.set("Content-Type", contentType);
   let body = writing ? await req.text() : undefined;
   let remember = req.cookies.get(PERSIST)?.value === "yes";
-  if (login) {
+  if (startSession) {
     try {
       const input = JSON.parse(body ?? "");
-      remember = input?.remember === true;
-      body = JSON.stringify({ ...input, remember });
+      remember = !register && input?.remember === true;
+      body = JSON.stringify(register
+        ? { fullName: input?.fullName, email: input?.email, phone: input?.phone, password: input?.password, platform: "WEB" }
+        : { ...input, remember });
     } catch {
       return errorResponse(400, "VALIDATION_ERROR", "Invalid sign-in request.");
     }
@@ -87,16 +90,9 @@ async function handler(req: NextRequest, context: { params: Promise<{ segments: 
   } catch {
     return errorResponse(502, "INTERNAL_ERROR", "تعذّر الاتصال بالخادم.");
   }
-  if (response.ok && (login || refresh)) {
+  if (response.ok && (startSession || refresh)) {
     const session: AuthSession = await response.json();
-    if (login && session.user.role === "PATIENT") {
-      await fetch(`${upstream.replace(/\/$/, "")}/api/auth/logout`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken: session.refreshToken }), signal: AbortSignal.timeout(5000),
-      }).catch(() => undefined);
-      return errorResponse(403, "FORBIDDEN", "لوحة الويب مخصّصة للصيدليات والإدارة.");
-    }
-    return setSession(NextResponse.json(session.user, { headers: noStore }), session, remember);
+    return setSession(NextResponse.json(session.user, { status: response.status, headers: noStore }), session, remember);
   }
   const outgoing = new Headers(noStore);
   for (const header of ["content-type", "content-disposition", "retry-after", "x-request-id"]) {

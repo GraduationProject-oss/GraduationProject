@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, BellOff, CheckCircle2, FileText, Inbox, Info, Pill, RefreshCw, Send, ShieldCheck, TriangleAlert, Undo2, UserCheck } from "lucide-react";
+import { DetailLoading, InboxLoading } from "@/components/ui/loading";
+import { Bell, BellOff, Check, CheckCircle2, FileText, Inbox, Info, Pill, RefreshCw, Send, ShieldCheck, TriangleAlert, Undo2, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -94,7 +95,7 @@ export default function PharmacyInboxPage() {
         </div>
         {error && <div role="alert" className="pf-note pf-note-error m-3"><TriangleAlert size={18} />
           <p>تعذّر تحميل الطلبات. <button className="pf-link" onClick={refresh}>إعادة المحاولة</button></p></div>}
-        {!items && !error && <div className="pf-inbox-empty" role="status">جاري تحميل الطلبات…</div>}
+        {!items && !error && <InboxLoading />}
         {items?.length === 0 && <div className="pf-inbox-empty">
           <Inbox className="mx-auto mb-2" size={26} />
           {filter === "waiting" ? "مفيش طلبات مستنية ردّك دلوقتي." : "مفيش طلبات هنا لسه."}
@@ -106,23 +107,64 @@ export default function PharmacyInboxPage() {
           </span>
           <div>
             <strong dir="auto">{item.drugName}</strong>
-            <small>{requestCode(item.requestId)} · {formatDistance(item.distanceMeters)}{item.hasImage ? " · روشتة" : ""}</small>
+            <small className="pf-inbox-meta">
+              <bdi>{requestCode(item.requestId)}</bdi>
+              <span>{formatDistance(item.distanceMeters)}</span>
+              {item.hasImage && <span className="pf-request-code">روشتة</span>}
+            </small>
           </div>
-          <div><StatusBadge status={item.status} /><small>{formatDateTime(item.createdAt)}</small></div>
+          <div>
+            {!open(item.status) ? <StatusBadge status={item.status} />
+              : item.myResponse && item.myResponse.status !== "ACTIVE"
+                ? <ResponseChip response={item.myResponse} requestStatus={item.status} />
+                : <span className="pf-reply-state" data-replied={item.myResponse ? "yes" : "no"}>
+                    {item.myResponse ? "تم الرد" : "بانتظار ردّك"}
+                  </span>}
+            <small>{formatDateTime(item.createdAt)}</small>
+          </div>
         </Link>)}
         {pageInfo?.hasMore && <button type="button" className="pf-inbox-more" onClick={loadMore} disabled={loadingMore}>
           {loadingMore ? "جاري التحميل…" : "عرض طلبات أقدم"}</button>}
       </section>
       <section className="pf-panel" aria-live="polite">
-        {selected ? <InboxDetail requestId={selected} tick={tick} onChanged={refresh} />
+        {selected ? <InboxDetail requestId={selected} tick={tick} hasImage={!!items?.find(item => item.requestId === selected)?.hasImage} onChanged={refresh} />
           : <div className="pf-inbox-empty border-0"><Inbox className="mx-auto mb-2" size={28} />اختار طلب من القائمة عشان تشوف تفاصيله.</div>}
       </section>
     </div>
   </div>;
 }
 
-function InboxDetail({ requestId, tick, onChanged }: { requestId: string; tick: number; onChanged: () => void }) {
+// Keep motion local to the changed element. Polling and clock ticks keep the same key.
+function useInboxMotion<T extends HTMLElement>(value: string | number | undefined) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || value === undefined || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let cancelled = false;
+    let revert: (() => void) | undefined;
+    const start = performance.now();
+    void import("gsap").then(({ gsap }) => {
+      // Skip a late entrance if the animation chunk was slow to arrive.
+      if (cancelled || performance.now() - start > 120) return;
+      const motion = gsap.matchMedia();
+      motion.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(element, {
+          ...(typeof value === "number" ? { scale: 0.96, duration: 0.15 } : { y: 4, opacity: 0.75, duration: 0.2 }),
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        });
+      });
+      revert = () => motion.revert();
+    }).catch(() => { /* The controls remain usable if the optional chunk fails to load. */ });
+    return () => { cancelled = true; revert?.(); };
+  }, [value]);
+  return ref;
+}
+
+function InboxDetail({ requestId, tick, hasImage, onChanged }: { requestId: string; tick: number; hasImage?: boolean; onChanged: () => void }) {
   const [state, setState] = useState<{ id: string; item?: InboxItemDetail; missing?: boolean; error?: boolean }>();
+  const heading = useInboxMotion<HTMLElement>(state?.id === requestId && state.item ? requestId : undefined);
 
   useEffect(() => {
     let ignore = false;
@@ -133,7 +175,7 @@ function InboxDetail({ requestId, tick, onChanged }: { requestId: string; tick: 
     return () => { ignore = true; };
   }, [requestId, tick]);
 
-  if (state?.id !== requestId) return <p className="pf-subtle" role="status">جاري تحميل الطلب…</p>;
+  if (state?.id !== requestId) return <DetailLoading image={hasImage} />;
   if (state.missing) return <div className="pf-note pf-note-warning"><TriangleAlert size={18} />
     <p>الطلب ده مش متاح لصيدليتك. ممكن يكون الرابط غلط أو الطلب ما اتوزّعش عليكم.</p></div>;
   if (state.error || !state.item) return <div role="alert" className="pf-note pf-note-error"><TriangleAlert size={18} /><p>تعذّر تحميل تفاصيل الطلب.</p></div>;
@@ -141,7 +183,7 @@ function InboxDetail({ requestId, tick, onChanged }: { requestId: string; tick: 
   const item = state.item;
   const mine = item.myResponse;
   return <article className="pf-request-detail">
-    <header className="pf-request-heading">
+    <header ref={heading} className="pf-request-heading">
       <div>
         <span className="pf-request-code">{requestCode(item.requestId)}</span>
         <h2 dir="auto">{item.drugName}</h2>
@@ -185,7 +227,9 @@ const closedText: Record<string, string> = {
  */
 function RespondForm({ item, onChanged }: { item: InboxItemDetail; onChanged: () => void }) {
   const durations = item.allowedDurations?.length ? item.allowedDurations : [30, 60, 120, 240, 1440];
+  const now = useNow(10_000);
   const [minutes, setMinutes] = useState<number>();
+  const selectedDuration = useInboxMotion<HTMLButtonElement>(minutes);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const key = useRef<string>(undefined);
@@ -220,13 +264,21 @@ function RespondForm({ item, onChanged }: { item: InboxItemDetail; onChanged: ()
     <p className="text-sm">لو الدواء متوفر عندك اختار هتحجزه للمريض قد إيه:</p>
     <div className="pf-durations" role="radiogroup" aria-label="مدة الحجز">
       {durations.map((m) => <button key={m} type="button" role="radio" aria-checked={minutes === m} className="pf-duration"
-        onClick={() => { setMinutes(m); key.current = undefined; }} disabled={busy}>{durationLabel(m)}</button>)}
+        ref={minutes === m ? selectedDuration : undefined}
+        onClick={() => { setMinutes(m); key.current = undefined; }} disabled={busy}>
+        {minutes === m && <Check size={15} aria-hidden />}{durationLabel(m)}
+      </button>)}
     </div>
     {problem && <div role="alert" className="pf-note pf-note-error"><TriangleAlert size={16} /><p>{problem}</p></div>}
     <div className="flex flex-wrap items-center gap-3">
       <button type="button" className="pf-btn pf-btn-teal" disabled={!minutes || busy} onClick={submit}>
         <Send size={16} />{busy ? "جاري الإرسال…" : "متوفر، ابعت الرد"}</button>
-      <small className="pf-subtle">وقت انتهاء العرض بيتحسب من ساعة الخادم لحظة الإرسال.</small>
+      <small className="pf-subtle">
+        {minutes && now ? <>لو بعت دلوقتي، العرض هينتهي تقريبًا <bdi className="pf-request-code">
+          {formatDateTime(new Date(now + minutes * 60_000).toISOString())}
+        </bdi>. </> : null}
+        الوقت النهائي بيتحدد عند الإرسال بتوقيت الخادم.
+      </small>
     </div>
   </div>;
 }

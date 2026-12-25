@@ -1,5 +1,7 @@
 "use client";
 
+import { ReviewsLoading } from "@/components/ui/loading";
+
 import { ArrowLeft, CalendarDays, FileText, Info, Star, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -92,7 +94,7 @@ export default function AdminReviewsPage() {
       {list.error ? <div role="alert" className="pf-note pf-note-error"><TriangleAlert size={18} />
         <p>تعذّر تحميل التقييمات. <button className="pf-link" onClick={() => list.reload()}>إعادة المحاولة</button></p></div>
         : <div className="pf-review-list" aria-busy={list.pending}>
-          {!page && list.pending && <div className="pf-panel pf-table-empty">جاري تحميل التقييمات…</div>}
+          {!page && list.pending && <ReviewsLoading />}
           {!list.pending && page?.data.length === 0 && <div className="pf-panel pf-table-empty">مفيش تقييمات مطابقة للفلاتر دي.</div>}
           {page?.data.map((review) => <ReviewCard key={review.id} review={review} />)}
           {page && <div className="pf-table-card"><AccountPager noun="تقييم" count={page.data.length} next={page.pageInfo.hasMore}

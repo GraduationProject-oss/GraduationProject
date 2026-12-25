@@ -9,7 +9,11 @@
 .pf-inbox-item:hover { background: var(--pf-soft); }
 .pf-inbox-item[aria-current="true"] { background: #e6f5f3; box-shadow: inset -3px 0 0 var(--pf-teal); }
 .pf-inbox-item > div:nth-child(2) { flex: 1; min-width: 0; }
-.pf-inbox-item strong { display: block; font-size: 14px; font-weight: 750; overflow-wrap: anywhere; }
+.pf-inbox-item[aria-current="true"] strong { color: var(--pf-teal-ink); }
+.pf-inbox-item .pf-inbox-meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; }
+.pf-reply-state { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #98520b; background: #fcf0dd; }
+.pf-reply-state[data-replied="yes"] { background: #e0f3f1; color: var(--pf-teal-ink); }
+.pf-inbox-item strong { display: block; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
 .pf-inbox-item small, .pf-inbox-meta { color: var(--pf-subtle); font-size: 12px; }
 .pf-inbox-item > div:last-child { display: grid; gap: 4px; justify-items: end; flex: none; }
 .pf-inbox-tile { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #fcf0dd; color: #98520b; flex: none; }
@@ -43,9 +47,9 @@
 .pf-back { display: inline-flex; align-items: center; gap: 6px; color: var(--pf-teal-ink); font-size: 13px; font-weight: 700; }
 
 /* Responses: availability form, active offers and history (WEB-07, WEB-08). */
-.pf-duration { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #aec8d0; background: white; color: var(--pf-ink); font-size: 13px; font-weight: 650; }
-.pf-duration:hover:not(:disabled) { background: var(--pf-soft); }
-.pf-duration[aria-checked="true"] { background: var(--pf-teal-ink); border-color: var(--pf-teal-ink); color: white; }
+.pf-duration { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #aec8d0; background: white; color: var(--pf-ink); font-size: 13px; font-weight: 650; }
+.pf-duration:hover:not(:disabled):not([aria-checked="true"]) { background: var(--pf-soft); }
+.pf-duration[aria-checked="true"] { padding-inline: 6px 7px; background: var(--pf-teal-ink); border-color: var(--pf-teal-ink); color: white; }
 .pf-duration:disabled { opacity: .6; }
 .pf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .pf-kpi { display: grid; gap: 8px; padding: 16px 18px; border: 1px solid var(--pf-border); background: white; border-radius: 16px; box-shadow: 0 1px 2px #1b435214; }
@@ -56,7 +60,9 @@
 .pf-kpi[data-tone="warn"] .pf-kpi-icon { background: #fcf0dd; color: #98520b; }
 .pf-countdown { display: grid; gap: 4px; min-width: 120px; }
 .pf-countdown b { font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
-.pf-countdown[data-warn] b { color: #98520b; }
+.pf-countdown[data-warn] b { display: flex; gap: 8px; align-items: center; justify-content: space-between; color: #98520b; }
+.pf-countdown small { direction: rtl; white-space: nowrap; font-size: 11px; }
+.pf-table tbody tr[data-selected] td:first-child { box-shadow: inset -3px 0 var(--pf-teal); }
 .pf-progress { display: block; height: 6px; border-radius: 999px; background: #e6eff2; overflow: hidden; }
 .pf-progress > span { display: block; height: 100%; background: var(--pf-teal-ink); border-radius: inherit; }
 .pf-countdown[data-warn] .pf-progress > span { background: #e59a2b; }
