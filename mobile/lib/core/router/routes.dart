@@ -5,6 +5,7 @@ class Routes {
   static const String login = '/login';
   static const String requests = '/requests';
   static const String profile = '/profile';
+  static const String newRequest = '/new-request';
 
   
   static String requestDetails(String id) => '/requests/$id';

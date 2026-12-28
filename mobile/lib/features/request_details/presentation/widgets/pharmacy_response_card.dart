@@ -4,6 +4,8 @@ import 'package:pharmafinder/core/theme/app_spacing.dart';
 import 'package:pharmafinder/core/theme/app_text_styles.dart';
 import 'package:pharmafinder/features/requests/domain/entities/pharmacy_response.dart';
 
+import 'contact_buttons.dart';
+
 // كارت رد صيدلية واحدة
 class PharmacyResponseCard extends StatelessWidget {
   const PharmacyResponseCard({super.key, required this.response});
@@ -81,6 +83,12 @@ class PharmacyResponseCard extends StatelessWidget {
                 text: 'حجز $_reservation',
               ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+
+          ContactButtons(
+            phone: response.phone,
+            whatsapp: response.whatsapp ?? '',
           ),
         ],
       ),

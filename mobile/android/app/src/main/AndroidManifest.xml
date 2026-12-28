@@ -1,6 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- الموقع أثناء استخدام التطبيق بس (من غير ACCESS_BACKGROUND_LOCATION).
+         الكاميرا والاتصال بيفتحوا تطبيقات الموبايل نفسها، فمش محتاجين إذن هنا. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+
+    <!-- allowBackup + dataExtractionRules: بيانات المريض ما تتنسخش بره الموبايل -->
     <application
-        android:label="pharmafinder"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="Pharma Finder"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

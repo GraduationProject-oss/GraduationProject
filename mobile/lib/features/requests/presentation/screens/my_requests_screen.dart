@@ -33,6 +33,12 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('طلباتي')),
+      // مؤقت: مكانه في التصميم «الرئيسية»
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(Routes.newRequest),
+        icon: const Icon(Icons.add),
+        label: const Text('طلب جديد'),
+      ),
       body: FutureBuilder<List<RequestSummary>>(
         future: _future,
         builder: (context, snapshot) {

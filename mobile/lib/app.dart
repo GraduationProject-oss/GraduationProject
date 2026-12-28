@@ -13,6 +13,7 @@ class PharmaFinderApp extends StatelessWidget {
       title: 'Pharma Finder',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      restorationScopeId: 'app', // يحفظ اللي اتكتب لو Android قفل التطبيق
 
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
