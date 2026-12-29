@@ -12,11 +12,13 @@ class PhoneField extends StatelessWidget {
     required this.controller,
     this.errorText,
     this.error,
+    this.readOnly = false,
   });
 
   final TextEditingController controller;
   final String? errorText;
   final Widget? error;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,7 @@ class PhoneField extends StatelessWidget {
           textDirection: TextDirection.ltr,
           textAlign: TextAlign.left,
           maxLength: 40,
+          readOnly: readOnly,
           suffix: international ? null : const _EgyptCode(),
         );
       },

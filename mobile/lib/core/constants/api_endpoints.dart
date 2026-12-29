@@ -10,4 +10,5 @@ class ApiEndpoints {
   static const String session = '/api/auth/session';
   static const String recovery = '/api/auth/recovery';
   static const String recoveryConfirm = '/api/auth/recovery/confirm';
+  static const String profile = '/api/users/profile';
 }

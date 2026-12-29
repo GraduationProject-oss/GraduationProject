@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:pharmafinder/core/network/auth_interceptor.dart';
 import 'package:pharmafinder/core/network/dio_client.dart';
 import 'package:pharmafinder/core/services/google_sign_in_service.dart';
@@ -8,6 +9,9 @@ import 'package:pharmafinder/core/storage/secure_storage.dart';
 import 'package:pharmafinder/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:pharmafinder/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:pharmafinder/features/auth/domain/repositories/auth_repository.dart';
+import 'package:pharmafinder/features/profile/data/datasources/profile_remote_data_source.dart';
+import 'package:pharmafinder/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:pharmafinder/features/profile/domain/repositories/profile_repository.dart';
 import 'package:pharmafinder/features/requests/data/datasources/requests_mock_data_source.dart';
 import 'package:pharmafinder/features/requests/data/repositories/requests_repository_impl.dart';
 import 'package:pharmafinder/features/requests/domain/repositories/requests_repository.dart';
@@ -23,24 +27,29 @@ final LocationService locationService = GeolocatorLocationService();
 final ImagePickerService imagePickerService = DeviceImagePickerService();
 final LauncherService launcherService = UrlLauncherService();
 
-// الحسابات
-final AuthRepository authRepository = _createAuthRepository();
+// الاتصال بالسيرفر: _publicDio من غير token، و _apiDio للي مسجل دخول
+const _storage = SessionStorage();
+final Dio _publicDio = createDio();
+final Dio _apiDio = createDio()..interceptors.add(_interceptor);
+final AuthRemoteDataSource _authRemote = AuthRemoteDataSource(
+  publicDio: _publicDio,
+  apiDio: _apiDio,
+);
+final AuthInterceptor _interceptor = AuthInterceptor(
+  storage: _storage,
+  refresh: (token) async => (await _authRemote.refresh(token)).tokens,
+  retryDio: _publicDio,
+);
 
-AuthRepository _createAuthRepository() {
-  const storage = SessionStorage();
-  final publicDio = createDio();
-  final apiDio = createDio();
-  final remote = AuthRemoteDataSource(publicDio: publicDio, apiDio: apiDio);
-  final interceptor = AuthInterceptor(
-    storage: storage,
-    refresh: (token) async => (await remote.refresh(token)).tokens,
-    retryDio: publicDio,
-  );
-  apiDio.interceptors.add(interceptor);
-  return AuthRepositoryImpl(
-    remote: remote,
-    storage: storage,
-    interceptor: interceptor,
-    google: DeviceGoogleSignInService(),
-  );
-}
+// الحسابات
+final AuthRepository authRepository = AuthRepositoryImpl(
+  remote: _authRemote,
+  storage: _storage,
+  interceptor: _interceptor,
+  google: DeviceGoogleSignInService(),
+);
+
+// بيانات المريض
+final ProfileRepository profileRepository = ProfileRepositoryImpl(
+  ProfileRemoteDataSource(_apiDio),
+);

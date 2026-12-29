@@ -22,6 +22,7 @@ class AppColors {
   static const Color successLight = Color(0xFFE3F5EA);
   static const Color warningLight = Color(0xFFFDF1E2);
   static const Color dangerLight = Color(0xFFFBE7E5);
+  static const Color dangerDark = Color(0xFF5A1F1D); // رسالة فشل الحفظ
   static const Color greyLight = Color(0xFFE8EEF0);
 
   //  حدود و disabled

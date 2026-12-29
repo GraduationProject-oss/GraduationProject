@@ -31,6 +31,15 @@ class ApiException implements Exception {
     );
   }
 
+  // بيشغّل الطلب، وأي فشل من dio بيتحول لـ ApiException
+  static Future<T> guard<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   // أكواد السيرفر اللي بنستخدمها (openapi.yaml)
   static const String unauthorized = 'UNAUTHORIZED';
   static const String accountSuspended = 'ACCOUNT_SUSPENDED';

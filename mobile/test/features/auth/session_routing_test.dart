@@ -10,13 +10,17 @@ import 'package:pharmafinder/features/auth/presentation/screens/login_screen.dar
 import 'package:pharmafinder/features/request_details/presentation/screens/request_details_screen.dart';
 import 'package:pharmafinder/features/requests/presentation/screens/my_requests_screen.dart';
 
+import '../profile/fake_profile_repository.dart';
 import 'fake_auth_repository.dart';
 
 void main() {
   late FakeAuthRepository repository;
+  final profile = FakeProfileRepository(patient);
 
   Future<void> open(WidgetTester tester) async {
-    await tester.pumpWidget(PharmaFinderApp(auth: repository));
+    await tester.pumpWidget(
+      PharmaFinderApp(auth: repository, profile: profile),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -69,7 +73,7 @@ void main() {
     await open(tester);
     await tester.tap(find.text('حسابي'));
     await tester.pumpAndSettle();
-    expect(find.text('منى أحمد'), findsOneWidget);
+    expect(find.text('منى أحمد'), findsWidgets);
 
     await tester.tap(find.text('تسجيل الخروج'));
     await tester.pumpAndSettle();
@@ -77,10 +81,11 @@ void main() {
     expect(repository.saved, isNull);
 
     repository.next = otherPatient;
+    profile.user = otherPatient;
     await login(tester);
     await tester.tap(find.text('حسابي'));
     await tester.pumpAndSettle();
-    expect(find.text('علي حسن'), findsOneWidget);
+    expect(find.text('علي حسن'), findsWidgets);
     expect(find.text('منى أحمد'), findsNothing);
   });
 

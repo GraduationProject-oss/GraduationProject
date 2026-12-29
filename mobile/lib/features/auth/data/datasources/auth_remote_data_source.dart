@@ -50,7 +50,7 @@ class AuthRemoteDataSource {
   }
 
   Future<void> logout(String refreshToken) {
-    return _guard(
+    return ApiException.guard(
       () => _publicDio.post<void>(
         ApiEndpoints.logout,
         data: {'refreshToken': refreshToken},
@@ -60,7 +60,7 @@ class AuthRemoteDataSource {
 
   // السيرفر بيرد بنجاح دايمًا، حتى لو الإيميل مش مسجل
   Future<void> requestRecovery(String email) {
-    return _guard(
+    return ApiException.guard(
       () =>
           _publicDio.post<void>(ApiEndpoints.recovery, data: {'email': email}),
     );
@@ -71,7 +71,7 @@ class AuthRemoteDataSource {
     required String code,
     required String password,
   }) {
-    return _guard(
+    return ApiException.guard(
       () => _publicDio.post<void>(
         ApiEndpoints.recoveryConfirm,
         data: {'email': email, 'token': code, 'password': password},
@@ -80,7 +80,7 @@ class AuthRemoteDataSource {
   }
 
   Future<UserModel> getCurrentUser() {
-    return _guard(() async {
+    return ApiException.guard(() async {
       final response = await _apiDio.get<Map<String, dynamic>>(
         ApiEndpoints.session,
       );
@@ -89,20 +89,12 @@ class AuthRemoteDataSource {
   }
 
   Future<AuthSessionModel> _session(String path, Map<String, dynamic> body) {
-    return _guard(() async {
+    return ApiException.guard(() async {
       final response = await _publicDio.post<Map<String, dynamic>>(
         path,
         data: body,
       );
       return AuthSessionModel.fromJson(response.data!);
     });
-  }
-
-  Future<T> _guard<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on DioException catch (error) {
-      throw ApiException.fromDio(error);
-    }
   }
 }

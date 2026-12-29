@@ -20,6 +20,7 @@ class AppTextField extends StatelessWidget {
     this.textAlign = TextAlign.right,
     this.obscureText = false,
     this.maxLength,
+    this.readOnly = false,
   });
 
   final TextEditingController controller;
@@ -35,6 +36,7 @@ class AppTextField extends StatelessWidget {
   final TextAlign textAlign;
   final bool obscureText;
   final int? maxLength;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +66,7 @@ class AppTextField extends StatelessWidget {
           textAlign: textAlign,
           obscureText: obscureText,
           maxLength: maxLength,
+          readOnly: readOnly,
           style: AppTextStyles.body,
           decoration: InputDecoration(
             hintText: hint,
