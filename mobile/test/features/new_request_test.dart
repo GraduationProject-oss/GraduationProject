@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmafinder/app.dart';
-import 'package:pharmafinder/core/router/app_router.dart';
 import 'package:pharmafinder/core/router/routes.dart';
 import 'package:pharmafinder/core/services/image_picker_service.dart';
 import 'package:pharmafinder/core/services/location_service.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pharmafinder/features/medication_search/presentation/screens/search_screen.dart';
+import 'package:pharmafinder/features/requests/presentation/screens/my_requests_screen.dart';
+
+import 'auth/fake_auth_repository.dart';
 
 class _FakeImages implements ImagePickerService {
   ImageResult camera = const ImageSuccess('photo.jpg');
@@ -153,15 +156,21 @@ void main() {
   });
 
   testWidgets('Android قفل التطبيق: نفس الشاشة والاسم يرجعوا', (tester) async {
-    await tester.pumpWidget(const PharmaFinderApp());
+    await tester.pumpWidget(
+      PharmaFinderApp(auth: FakeAuthRepository(saved: patient)),
+    );
     await tester.pumpAndSettle();
-    appRouter.push(Routes.newRequest);
+    GoRouter.of(
+      tester.element(find.byType(MyRequestsScreen)),
+    ).push(Routes.newRequest);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Panadol');
     await tester.pump();
 
     await tester.restartAndRestore();
     await tester.pumpAndSettle();
+    // تأخير البيانات التجريبية في «طلباتي» اللي تحت الشاشة
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(SearchScreen), findsOneWidget);
     expectNameKept();

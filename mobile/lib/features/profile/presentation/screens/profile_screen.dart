@@ -1,25 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:pharmafinder/core/router/routes.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pharmafinder/core/theme/app_colors.dart';
 import 'package:pharmafinder/core/theme/app_spacing.dart';
 import 'package:pharmafinder/core/theme/app_text_styles.dart';
-import 'package:pharmafinder/features/auth/domain/entities/user.dart';
-
-
-const _mockUser = User(
-  id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-  fullName: 'ياسا جابر',
-  phone: '+201000000001',
-  email: 'patient@example.com',
-);
+import 'package:pharmafinder/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:pharmafinder/features/auth/presentation/cubit/auth_state.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const user = _mockUser;
+    final auth = context.watch<AuthCubit>();
+    final state = auth.state;
+    // لحظة الخروج قبل ما الشاشة تتقفل
+    if (state is! SignedIn) return const SizedBox.shrink();
+    final user = state.user;
 
     return Scaffold(
       appBar: AppBar(title: const Text('حسابي')),
@@ -67,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
               foregroundColor: AppColors.danger,
               side: const BorderSide(color: AppColors.danger),
             ),
-            onPressed: () => context.go(Routes.login),
+            onPressed: auth.logout,
             child: const Text('تسجيل الخروج'),
           ),
         ],

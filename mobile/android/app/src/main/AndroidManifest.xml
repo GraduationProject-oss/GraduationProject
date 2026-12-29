@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- الموقع أثناء استخدام التطبيق بس (من غير ACCESS_BACKGROUND_LOCATION).
          الكاميرا والاتصال بيفتحوا تطبيقات الموبايل نفسها، فمش محتاجين إذن هنا. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
