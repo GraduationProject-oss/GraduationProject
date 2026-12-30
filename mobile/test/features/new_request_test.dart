@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pharmafinder/app.dart';
 import 'package:pharmafinder/core/router/routes.dart';
 import 'package:pharmafinder/core/services/image_picker_service.dart';
 import 'package:pharmafinder/core/services/location_service.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pharmafinder/features/medication_search/domain/repositories/drug_repository.dart';
 import 'package:pharmafinder/features/medication_search/presentation/screens/search_screen.dart';
 import 'package:pharmafinder/features/requests/presentation/screens/my_requests_screen.dart';
 
 import 'auth/fake_auth_repository.dart';
+import 'medication_search/fake_drug_repository.dart';
 
 class _FakeImages implements ImagePickerService {
   ImageResult camera = const ImageSuccess('photo.jpg');
@@ -62,7 +65,12 @@ void main() {
   // بيفتح الشاشة ويكتب اسم الدواء
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(home: SearchScreen(images: images, location: location)),
+      RepositoryProvider<DrugRepository>.value(
+        value: FakeDrugRepository(),
+        child: MaterialApp(
+          home: SearchScreen(images: images, location: location),
+        ),
+      ),
     );
     await tester.enterText(find.byType(TextField), 'Panadol');
   }
@@ -73,10 +81,7 @@ void main() {
   }
 
   void expectNameKept() => expect(
-    find.descendant(
-      of: find.byType(TextField),
-      matching: find.text('Panadol'),
-    ),
+    find.descendant(of: find.byType(TextField), matching: find.text('Panadol')),
     findsOneWidget,
   );
 
@@ -157,7 +162,10 @@ void main() {
 
   testWidgets('Android قفل التطبيق: نفس الشاشة والاسم يرجعوا', (tester) async {
     await tester.pumpWidget(
-      PharmaFinderApp(auth: FakeAuthRepository(saved: patient)),
+      PharmaFinderApp(
+        auth: FakeAuthRepository(saved: patient),
+        drugs: FakeDrugRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     GoRouter.of(

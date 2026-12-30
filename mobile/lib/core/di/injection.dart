@@ -9,6 +9,9 @@ import 'package:pharmafinder/core/storage/secure_storage.dart';
 import 'package:pharmafinder/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:pharmafinder/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:pharmafinder/features/auth/domain/repositories/auth_repository.dart';
+import 'package:pharmafinder/features/medication_search/data/datasources/drug_remote_data_source.dart';
+import 'package:pharmafinder/features/medication_search/data/repositories/drug_repository_impl.dart';
+import 'package:pharmafinder/features/medication_search/domain/repositories/drug_repository.dart';
 import 'package:pharmafinder/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:pharmafinder/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:pharmafinder/features/profile/domain/repositories/profile_repository.dart';
@@ -52,4 +55,9 @@ final AuthRepository authRepository = AuthRepositoryImpl(
 // بيانات المريض
 final ProfileRepository profileRepository = ProfileRepositoryImpl(
   ProfileRemoteDataSource(_apiDio),
+);
+
+// البحث عن الأدوية
+final DrugRepository drugRepository = DrugRepositoryImpl(
+  DrugRemoteDataSource(_apiDio),
 );

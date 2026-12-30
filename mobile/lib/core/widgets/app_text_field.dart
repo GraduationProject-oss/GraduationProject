@@ -21,6 +21,8 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.maxLength,
     this.readOnly = false,
+    this.autocorrect = true,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -37,6 +39,8 @@ class AppTextField extends StatelessWidget {
   final bool obscureText;
   final int? maxLength;
   final bool readOnly;
+  final bool autocorrect;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +71,8 @@ class AppTextField extends StatelessWidget {
           obscureText: obscureText,
           maxLength: maxLength,
           readOnly: readOnly,
+          autocorrect: autocorrect,
+          onChanged: onChanged,
           style: AppTextStyles.body,
           decoration: InputDecoration(
             hintText: hint,

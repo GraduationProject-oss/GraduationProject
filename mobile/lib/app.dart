@@ -12,14 +12,16 @@ import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/auth/presentation/cubit/auth_state.dart';
 import 'features/auth/presentation/widgets/session_check_view.dart';
+import 'features/medication_search/domain/repositories/drug_repository.dart';
 import 'features/profile/domain/repositories/profile_repository.dart';
 
 class PharmaFinderApp extends StatefulWidget {
-  const PharmaFinderApp({super.key, this.auth, this.profile});
+  const PharmaFinderApp({super.key, this.auth, this.profile, this.drugs});
 
   // بيتبعتوا في الاختبارات بس
   final AuthRepository? auth;
   final ProfileRepository? profile;
+  final DrugRepository? drugs;
 
   @override
   State<PharmaFinderApp> createState() => _PharmaFinderAppState();
@@ -49,6 +51,9 @@ class _PharmaFinderAppState extends State<PharmaFinderApp> {
         BlocProvider.value(value: _auth),
         RepositoryProvider<ProfileRepository>.value(
           value: widget.profile ?? profileRepository,
+        ),
+        RepositoryProvider<DrugRepository>.value(
+          value: widget.drugs ?? drugRepository,
         ),
       ],
       child: MaterialApp.router(
