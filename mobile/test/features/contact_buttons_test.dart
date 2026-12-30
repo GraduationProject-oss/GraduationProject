@@ -24,13 +24,16 @@ class _FakeLauncher implements LauncherService {
 void main() {
   late _FakeLauncher launcher;
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    String? phone = '+201000000101',
+  }) async {
     launcher = _FakeLauncher();
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: ContactButtons(
-            phone: '+201000000101',
+            phone: phone,
             whatsapp: '+201000000102',
             launcher: launcher,
           ),
@@ -61,6 +64,23 @@ void main() {
     await tester.tap(find.widgetWithText(SnackBarAction, 'اتصال'));
     await tester.pumpAndSettle();
     expect(launcher.opened.last, 'call +201000000101');
+  });
+
+  testWidgets('مفيش رقم: زرار الاتصال مش موجود', (tester) async {
+    await open(tester, phone: null);
+    expect(find.byTooltip('اتصال'), findsNothing);
+
+    launcher.whatsAppResult = const LaunchFailure(
+      LaunchFailureReason.whatsAppMissing,
+    );
+    await tester.tap(find.byTooltip('واتساب'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(LaunchFailureReason.whatsAppMissing.message),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBarAction), findsNothing);
   });
 
   testWidgets('الاتصال ما فتحش: السبب يظهر', (tester) async {
