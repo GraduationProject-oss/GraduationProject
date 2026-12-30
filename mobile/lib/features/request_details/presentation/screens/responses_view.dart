@@ -14,8 +14,13 @@ class ResponsesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // نسخة مرتبة — من غير ما نغيّر الـ list الأصلية
+    // اللي مسافتها مش معروفة بتنزل في الآخر
     final sorted = [...responses]
-      ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+      ..sort(
+        (a, b) => (a.distanceMeters ?? double.infinity).compareTo(
+          b.distanceMeters ?? double.infinity,
+        ),
+      );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
