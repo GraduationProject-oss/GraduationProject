@@ -47,11 +47,16 @@ class ApiException implements Exception {
   static const String validationError = 'VALIDATION_ERROR';
   static const String duplicateIdentifier = 'DUPLICATE_IDENTIFIER';
   static const String rateLimited = 'RATE_LIMITED';
+  static const String fileTooLarge = 'FILE_TOO_LARGE';
+  static const String unsupportedMediaType = 'UNSUPPORTED_MEDIA_TYPE';
+  static const String aiUnavailable = 'AI_UNAVAILABLE';
 
-  // مش من السيرفر: الطلب ما وصلش، أو الحساب مش حساب مريض، أو مشكلة في Google
+  // مش من السيرفر: الطلب ما وصلش، أو الحساب مش حساب مريض، أو مشكلة في Google،
+  // أو الصورة اتمسحت من الموبايل
   static const String noConnection = 'NO_CONNECTION';
   static const String notPatient = 'NOT_PATIENT';
   static const String googleFailed = 'GOOGLE_FAILED';
+  static const String imageMissing = 'IMAGE_MISSING';
 
   final String code;
   final int? status; // رقم HTTP، أو null لو السيرفر ما ردش

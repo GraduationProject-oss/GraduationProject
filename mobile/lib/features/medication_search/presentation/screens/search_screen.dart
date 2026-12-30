@@ -15,11 +15,13 @@ import 'package:pharmafinder/features/medication_search/presentation/cubit/searc
 import 'package:pharmafinder/features/medication_search/presentation/cubit/search_state.dart';
 import 'package:pharmafinder/features/medication_search/presentation/widgets/did_you_mean_banner.dart';
 import 'package:pharmafinder/features/medication_search/presentation/widgets/final_name_field.dart';
+import 'package:pharmafinder/features/medication_search/presentation/widgets/request_mode_tabs.dart';
 import 'package:pharmafinder/features/medication_search/presentation/widgets/suggestion_tile.dart';
+import 'package:pharmafinder/features/prescription/presentation/screens/prescription_screen.dart';
 import 'package:pharmafinder/features/prescription/presentation/widgets/prescription_source_sheet.dart';
 import 'package:pharmafinder/features/requests/presentation/widgets/location_permission_banner.dart';
 
-// طلب دواء جديد. FL-06 هيضيف رفع الصورة، وFL-07 الإرسال
+// طلب دواء جديد: بالاسم أو بصورة الروشتة. FL-07 هيضيف الإرسال
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.images, this.location});
 
@@ -39,7 +41,11 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
 
   final _drugName = RestorableTextEditingController(); // اللي المريض كتبه
   final _finalName = RestorableTextEditingController(); // اللي هيتبعت
-  final _imagePath = RestorableStringN(null);
+  final _imagePath = RestorableStringN(null); // روشتة لسه بتتراجع
+
+  // الصورة اللي هتترفق مع الطلب، زي ما السيرفر سماها (للإرسال في FL-07)
+  final _imageUrl = RestorableStringN(null);
+  final _imagePublicId = RestorableStringN(null);
 
   late final _search = SearchCubit(context.read<DrugRepository>());
 
@@ -57,6 +63,8 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
     registerForRestoration(_drugName, 'drug_name');
     registerForRestoration(_finalName, 'final_name');
     registerForRestoration(_imagePath, 'image_path');
+    registerForRestoration(_imageUrl, 'image_url');
+    registerForRestoration(_imagePublicId, 'image_public_id');
     _search.queryChanged(_drugName.value.text);
   }
 
@@ -72,6 +80,8 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
     _drugName.dispose();
     _finalName.dispose();
     _imagePath.dispose();
+    _imageUrl.dispose();
+    _imagePublicId.dispose();
     super.dispose();
   }
 
@@ -106,11 +116,24 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
     setState(() => _imagePath.value = image.path);
   }
 
-  Future<void> _chooseImage() async {
+  void _closePrescription() => setState(() => _imagePath.value = null);
+
+  void _usePrescription(PrescriptionChoice choice) {
+    _drugName.value.text = choice.originalName;
+    _onNameChanged(choice.originalName);
+    setState(() {
+      _finalName.value.text = choice.name;
+      _imageUrl.value = choice.image?.imageUrl;
+      _imagePublicId.value = choice.image?.imagePublicId;
+      _imagePath.value = null;
+    });
+  }
+
+  Future<void> _chooseImage(String drugName) async {
     final result = await showPrescriptionSourceSheet(
       context,
       images: _images,
-      drugName: _drugName.value.text.trim(),
+      drugName: drugName,
     );
     if (!mounted) return;
 
@@ -143,6 +166,16 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (_imagePath.value case final path?) {
+      return PrescriptionScreen(
+        imagePath: path,
+        maxNameLength: _maxNameLength,
+        onRetake: _chooseImage,
+        onClose: _closePrescription,
+        onDone: _usePrescription,
+      );
+    }
+
     final location = _locationResult;
     final hasName = _drugName.value.text.trim().isNotEmpty;
 
@@ -151,6 +184,10 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
+          RequestModeTabs(
+            onPrescription: () => _chooseImage(_drugName.value.text.trim()),
+          ),
+          const SizedBox(height: AppSpacing.xl),
           AppTextField(
             controller: _drugName.value,
             label: 'اسم الدواء',
@@ -196,13 +233,10 @@ class _SearchScreenState extends State<SearchScreen> with RestorationMixin {
           ],
           const SizedBox(height: AppSpacing.xl),
 
-          OutlinedButton.icon(
-            onPressed: _chooseImage,
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('صوّر الروشتة'),
-          ),
-          if (_imagePath.value != null) const _DoneRow('صورة الروشتة محفوظة'),
-          const SizedBox(height: AppSpacing.xl),
+          if (_imagePublicId.value != null) ...[
+            const _DoneRow('صورة الروشتة محفوظة'),
+            const SizedBox(height: AppSpacing.xl),
+          ],
 
           // مؤقت: الموقع هيتنقل لشاشة الخريطة في FL-07
           OutlinedButton.icon(

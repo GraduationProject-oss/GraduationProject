@@ -8,10 +8,13 @@ import 'package:pharmafinder/core/services/location_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pharmafinder/features/medication_search/domain/repositories/drug_repository.dart';
 import 'package:pharmafinder/features/medication_search/presentation/screens/search_screen.dart';
+import 'package:pharmafinder/features/prescription/domain/repositories/prescription_repository.dart';
+import 'package:pharmafinder/features/prescription/presentation/screens/prescription_screen.dart';
 import 'package:pharmafinder/features/requests/presentation/screens/my_requests_screen.dart';
 
 import 'auth/fake_auth_repository.dart';
 import 'medication_search/fake_drug_repository.dart';
+import 'prescription/fake_prescription_repository.dart';
 
 class _FakeImages implements ImagePickerService {
   ImageResult camera = const ImageSuccess('photo.jpg');
@@ -65,8 +68,13 @@ void main() {
   // بيفتح الشاشة ويكتب اسم الدواء
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
-      RepositoryProvider<DrugRepository>.value(
-        value: FakeDrugRepository(),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<DrugRepository>.value(value: FakeDrugRepository()),
+          RepositoryProvider<PrescriptionRepository>.value(
+            value: FakePrescriptionRepository(),
+          ),
+        ],
         child: MaterialApp(
           home: SearchScreen(images: images, location: location),
         ),
@@ -85,12 +93,14 @@ void main() {
     findsOneWidget,
   );
 
-  testWidgets('اختيار صورة: النتيجة تظهر والاسم موجود', (tester) async {
+  testWidgets('اختيار صورة: شاشة الروشتة تفتح، والرجوع بالاسم', (tester) async {
     await open(tester);
     await tap(tester, 'صوّر الروشتة');
     await tap(tester, 'اختار من المعرض');
 
-    expect(find.text('صورة الروشتة محفوظة'), findsOneWidget);
+    expect(find.byType(PrescriptionScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expectNameKept();
   });
 
@@ -115,7 +125,9 @@ void main() {
     expect(images.settingsOpened, 1);
 
     await tap(tester, 'اختار من المعرض');
-    expect(find.text('صورة الروشتة محفوظة'), findsOneWidget);
+    expect(find.byType(PrescriptionScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expectNameKept();
   });
 
@@ -157,7 +169,7 @@ void main() {
     await open(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('صورة الروشتة محفوظة'), findsOneWidget);
+    expect(find.byType(PrescriptionScreen), findsOneWidget);
   });
 
   testWidgets('Android قفل التطبيق: نفس الشاشة والاسم يرجعوا', (tester) async {

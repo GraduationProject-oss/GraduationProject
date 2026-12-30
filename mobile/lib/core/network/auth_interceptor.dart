@@ -59,6 +59,9 @@ class AuthInterceptor extends Interceptor {
       final tokens = await _validTokens(sent as String);
       if (tokens == null) return handler.next(err);
       options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+      // طلب رفع الصورة بيتبعت مرة واحدة بس، فالإعادة محتاجة نسخة جديدة منه
+      final data = options.data;
+      if (data is FormData) options.data = data.clone();
       handler.resolve(await _retryDio.fetch<dynamic>(options));
     } on ApiException catch (error) {
       handler.next(DioException(requestOptions: options, error: error));

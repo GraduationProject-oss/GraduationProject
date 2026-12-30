@@ -12,6 +12,9 @@ import 'package:pharmafinder/features/auth/domain/repositories/auth_repository.d
 import 'package:pharmafinder/features/medication_search/data/datasources/drug_remote_data_source.dart';
 import 'package:pharmafinder/features/medication_search/data/repositories/drug_repository_impl.dart';
 import 'package:pharmafinder/features/medication_search/domain/repositories/drug_repository.dart';
+import 'package:pharmafinder/features/prescription/data/datasources/ocr_remote_data_source.dart';
+import 'package:pharmafinder/features/prescription/data/repositories/prescription_repository_impl.dart';
+import 'package:pharmafinder/features/prescription/domain/repositories/prescription_repository.dart';
 import 'package:pharmafinder/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:pharmafinder/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:pharmafinder/features/profile/domain/repositories/profile_repository.dart';
@@ -61,3 +64,7 @@ final ProfileRepository profileRepository = ProfileRepositoryImpl(
 final DrugRepository drugRepository = DrugRepositoryImpl(
   DrugRemoteDataSource(_apiDio),
 );
+
+// قراءة صورة الروشتة
+final PrescriptionRepository prescriptionRepository =
+    PrescriptionRepositoryImpl(OcrRemoteDataSource(_apiDio));

@@ -13,4 +13,5 @@ class ApiEndpoints {
   static const String profile = '/api/users/profile';
   static const String drugSearch = '/api/drugs/search';
   static const String drugCorrect = '/api/drugs/correct';
+  static const String ocr = '/api/ocr';
 }
