@@ -33,12 +33,12 @@ class PharmacyResponseModel extends PharmacyResponse {
       rating: (pharmacy['rating'] as num).toDouble(),
       reviewCount: pharmacy['reviewCount'] as int,
       address: pharmacy['address'] as String?,
-      latitude: (pharmacy['latitude'] as num).toDouble(),
-      longitude: (pharmacy['longitude'] as num).toDouble(),
-      distanceMeters: pharmacy['distanceMeters'] as int,
-      phone: pharmacy['phone'] as String,
+      latitude: (pharmacy['latitude'] as num?)?.toDouble(),
+      longitude: (pharmacy['longitude'] as num?)?.toDouble(),
+      distanceMeters: pharmacy['distanceMeters'] as int?,
+      phone: pharmacy['phone'] as String?,
       whatsapp: pharmacy['whatsapp'] as String?,
-      isOpenNow: pharmacy['isOpenNow'] as bool,
+      isOpenNow: pharmacy['isOpenNow'] as bool?,
 
       closingTime: todayHours?['closingTime'] as String?,
 
