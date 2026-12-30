@@ -13,14 +13,19 @@ class PharmacyResponseCard extends StatelessWidget {
   final PharmacyResponse response;
 
   // 420 → "420 م"   |   1180 → "1.2 كم"
-  String get _distance {
+  // null = المسافة مش معروفة، فمش بنعرضها
+  String? get _distance {
     final meters = response.distanceMeters;
+    if (meters == null) return null;
     if (meters < 1000) return '$meters م';
     return '${(meters / 1000).toStringAsFixed(1)} كم';
   }
 
-  String get _openStatus {
-    if (!response.isOpenNow) return 'مقفولة دلوقتي';
+  // null = مش معروف مفتوحة ولا لأ، فمش بنعرضها
+  String? get _openStatus {
+    final isOpen = response.isOpenNow;
+    if (isOpen == null) return null;
+    if (!isOpen) return 'مقفولة دلوقتي';
     final closing = response.closingTime;
     return closing != null ? 'مفتوحة لحد $closing' : 'مفتوحة دلوقتي';
   }
@@ -76,8 +81,10 @@ class PharmacyResponseCard extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              _InfoPill(icon: Icons.place_outlined, text: _distance),
-              _InfoPill(icon: Icons.access_time, text: _openStatus),
+              if (_distance case final text?)
+                _InfoPill(icon: Icons.place_outlined, text: text),
+              if (_openStatus case final text?)
+                _InfoPill(icon: Icons.access_time, text: text),
               _InfoPill(
                 icon: Icons.bookmark_outline,
                 text: 'حجز $_reservation',

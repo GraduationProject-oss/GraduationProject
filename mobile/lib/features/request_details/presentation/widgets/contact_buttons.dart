@@ -13,13 +13,13 @@ class ContactButtons extends StatelessWidget {
     this.launcher,
   });
 
-  final String phone;
+  final String? phone; // null = مفيش رقم، فزرار الاتصال بيختفي
   final String whatsapp;
   final LauncherService? launcher; // بيتبعت في الاختبارات بس
 
   LauncherService get _launcher => launcher ?? launcherService;
 
-  Future<void> _call(ScaffoldMessengerState messenger) async {
+  Future<void> _call(ScaffoldMessengerState messenger, String phone) async {
     _showFailure(messenger, await _launcher.call(phone));
   }
 
@@ -30,21 +30,24 @@ class ContactButtons extends StatelessWidget {
   void _showFailure(ScaffoldMessengerState messenger, LaunchResult result) {
     if (result is! LaunchFailure || !messenger.mounted) return;
 
-    final offerCall = result.reason == LaunchFailureReason.whatsAppMissing;
+    // بديل الواتساب هو الاتصال، بس لو معانا رقم
+    final callPhone = result.reason == LaunchFailureReason.whatsAppMissing
+        ? phone
+        : null;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(
-            offerCall
+            callPhone != null
                 // \u2066 و \u2069 عشان الرقم يتقري من الشمال لليمين
-                ? '${result.reason.message} تقدر تكلّم الصيدلية على \u2066$phone\u2069'
+                ? '${result.reason.message} تقدر تكلّم الصيدلية على \u2066$callPhone\u2069'
                 : result.reason.message,
           ),
-          action: offerCall
+          action: callPhone != null
               ? SnackBarAction(
                   label: 'اتصال',
-                  onPressed: () => _call(messenger),
+                  onPressed: () => _call(messenger, callPhone),
                 )
               : null,
         ),
@@ -54,15 +57,18 @@ class ContactButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final messenger = ScaffoldMessenger.of(context);
+    final phone = this.phone;
 
     return Row(
       children: [
-        IconButton.outlined(
-          tooltip: 'اتصال',
-          onPressed: () => _call(messenger),
-          icon: const Icon(Icons.phone_outlined),
-        ),
-        const SizedBox(width: AppSpacing.sm),
+        if (phone != null) ...[
+          IconButton.outlined(
+            tooltip: 'اتصال',
+            onPressed: () => _call(messenger, phone),
+            icon: const Icon(Icons.phone_outlined),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         IconButton(
           tooltip: 'واتساب',
           style: IconButton.styleFrom(

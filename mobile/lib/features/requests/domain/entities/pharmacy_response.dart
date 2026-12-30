@@ -27,12 +27,13 @@ class PharmacyResponse {
   final double rating;
   final int reviewCount;
   final String? address;
-  final double latitude;
-  final double longitude;
-  final int distanceMeters;
-  final String phone;
+  // السيرفر ممكن يبعت دول null
+  final double? latitude;
+  final double? longitude;
+  final int? distanceMeters;
+  final String? phone;
   final String? whatsapp;
-  final bool isOpenNow;
+  final bool? isOpenNow;
   final String? closingTime;
 
   
